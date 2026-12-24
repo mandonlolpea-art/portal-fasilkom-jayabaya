@@ -1,0 +1,743 @@
+/* # File CSS global: Tailwind CSS v4, palet resmi FASILKOM (#1e56d9/#0e296b/#4f86ff/#f2f6ff/#ff9a1f/#0b1733), Bento glassmorphism & utilitas gerak */
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Lora", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-primary: #1e56d9;
+  --color-primary-dark: #0e296b;
+  --color-electric: #4f86ff;
+  --color-soft: #f2f6ff;
+  --color-accent: #ff9408;
+  --color-ink: #0b1733;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    scroll-padding-top: 112px;
+    color: var(--color-ink);
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deep Sapphire Architectural Surfaces — tenang, tajam, kontras tinggi */
+.bg-mesh-sapphire {
+  background-color: #08183e;
+  background-image:
+    radial-gradient(56% 52% at 14% 16%, rgba(59, 130, 246, 0.22) 0%, transparent 65%),
+    radial-gradient(48% 50% at 88% 12%, rgba(30, 64, 175, 0.38) 0%, transparent 62%),
+    radial-gradient(46% 48% at 78% 90%, rgba(245, 166, 35, 0.08) 0%, transparent 62%),
+    linear-gradient(160deg, #071433 0%, #0b1f50 52%, #102b6d 100%);
+}
+
+.bg-sapphire-depth {
+  background-color: #071434;
+  background-image:
+    radial-gradient(54% 46% at 84% 14%, rgba(37, 99, 235, 0.24) 0%, transparent 64%),
+    radial-gradient(50% 50% at 12% 88%, rgba(56, 189, 248, 0.1) 0%, transparent 62%),
+    linear-gradient(170deg, #06112c 0%, #0a1c4a 52%, #0e2866 100%);
+}
+
+.bg-blueprint-cool {
+  background-color: #f1f5fb;
+  background-image: linear-gradient(180deg, #f8fafd 0%, #eef3fa 100%);
+}
+
+/* Kanvas Dashboard Admin: slate-mist sejuk agar bersih namun tidak datar/putih polos */
+.admin-canvas {
+  background-color: #e6ecf4;
+  background-image:
+    radial-gradient(58% 42% at 18% 0%, rgba(30, 86, 217, 0.08) 0%, transparent 60%),
+    radial-gradient(44% 38% at 92% 4%, rgba(245, 166, 35, 0.06) 0%, transparent 60%),
+    linear-gradient(180deg, #e9eff7 0%, #e1e8f2 100%);
+}
+
+/* Kanvas netral terang modern yang bersih tanpa grid atau ornamen ramai */
+.bg-white-silicon {
+  background-color: #f6f8fc;
+}
+
+.bg-grid-silicon {
+  background-image: none;
+}
+
+.bg-grid-faint {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.hero-horizon-grid {
+  background-image:
+    linear-gradient(to right, rgba(147, 197, 253, 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(147, 197, 253, 0.12) 1px, transparent 1px);
+  background-size: 56px 36px;
+  transform: perspective(640px) rotateX(62deg);
+  transform-origin: bottom center;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 92%);
+}
+
+.bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(14, 41, 107, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 41, 107, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-dot-matrix-light {
+  background-image: radial-gradient(rgba(14, 41, 107, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-noise-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 0.75px, transparent 0.75px);
+  background-size: 20px 20px;
+  opacity: 0.18;
+}
+
+/* Permukaan kaca safir halus & ringan (60fps tanpa blur berat) */
+.glass-surface {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(191, 219, 254, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tech-glass-card {
+  background-color: rgba(16, 40, 96, 0.78);
+  border: 1px solid rgba(147, 197, 253, 0.22);
+  box-shadow: 0 12px 28px -18px rgba(4, 12, 34, 0.55);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tech-glass-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(245, 184, 46, 0.55);
+  background-color: rgba(20, 50, 118, 0.9);
+  box-shadow: 0 18px 36px -18px rgba(4, 12, 34, 0.68);
+}
+
+.bento-surface {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 10px 28px -20px rgba(11, 31, 80, 0.14);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms ease;
+}
+
+.bento-surface:hover {
+  border-color: rgba(30, 86, 217, 0.2);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.04),
+    0 16px 32px -20px rgba(11, 31, 80, 0.18);
+}
+
+.bento-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Tipografi judul biru safir arsitektural */
+.hero-gradient-text {
+  background: linear-gradient(125deg, #e0f2fe 0%, #bae6fd 52%, #7dd3fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.heading-jayabaya-blue {
+  color: #0b1f50;
+}
+
+/* CTA Emas Akademik Jayabaya yang tegas dan bersih */
+.btn-pill-cta {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #f8b326 0%, #f08a00 100%);
+  color: #091533;
+  box-shadow: 0 8px 20px -8px rgba(240, 138, 0, 0.55);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.btn-pill-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-pill-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 12px 24px -8px rgba(240, 138, 0, 0.65);
+}
+
+.btn-pill-cta:hover::after {
+  transform: translateX(280%) skewX(-18deg);
+}
+
+.btn-pill-cta:active {
+  transform: translateY(0) scale(0.985);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0%);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes circuitPulse {
+  0% {
+    stroke-dashoffset: 260;
+    opacity: 0.15;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.15;
+  }
+}
+
+@keyframes heroSlideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 6.5s ease-in-out infinite;
+}
+
+@keyframes serviceIconFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  35% {
+    transform: translateY(-6px) scale(1.06);
+  }
+  65% {
+    transform: translateY(1px) scale(0.97);
+  }
+}
+
+@keyframes serviceIconSway {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-4px) rotate(-11deg) scale(1.06);
+  }
+  50% {
+    transform: translateY(-1px) rotate(0deg) scale(1.02);
+  }
+  75% {
+    transform: translateY(-4px) rotate(11deg) scale(1.06);
+  }
+}
+
+@keyframes serviceIconPulseBob {
+  0%,
+  100% {
+    transform: scale(1) translateY(0px);
+  }
+  30% {
+    transform: scale(1.16) translateY(-4px);
+  }
+  55% {
+    transform: scale(0.96) translateY(0px);
+  }
+  78% {
+    transform: scale(1.08) translateY(-2px);
+  }
+}
+
+@keyframes serviceIconSpinSlow {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  35% {
+    transform: rotate(180deg) scale(1.07);
+  }
+  70% {
+    transform: rotate(360deg) scale(1);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes serviceRingPulse {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.92);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(1.12);
+  }
+}
+
+.service-icon-float {
+  animation: serviceIconFloat 1.55s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.service-icon-sway {
+  animation: serviceIconSway 1.7s ease-in-out infinite;
+}
+
+.service-icon-pulse-bob {
+  animation: serviceIconPulseBob 1.5s ease-in-out infinite;
+}
+
+.service-icon-spin-slow {
+  animation: serviceIconSpinSlow 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.service-ring-pulse {
+  animation: serviceRingPulse 1.55s ease-in-out infinite;
+}
+
+.group:hover .service-icon-float,
+.group:hover .service-icon-sway,
+.group:hover .service-icon-pulse-bob,
+.group:hover .service-icon-spin-slow,
+.group:hover .service-ring-pulse {
+  animation-duration: 0.95s;
+}
+
+.circuit-pulse-line {
+  stroke-dasharray: 42 220;
+  animation: circuitPulse 5.5s linear infinite;
+}
+
+.circuit-pulse-delay {
+  animation-delay: 2.2s;
+}
+
+.hero-slide-progress-fill {
+  transform-origin: left center;
+  animation-name: heroSlideProgress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Kursor berkedip lembut untuk animasi ketik nama universitas di hero */
+@keyframes heroCaretBlink {
+  0%, 48% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.hero-caret-blink {
+  animation: heroCaretBlink 0.72s steps(1, end) infinite;
+}
+
+.hero-caret-blink-soft {
+  animation: heroCaretBlink 1.15s steps(1, end) 3 forwards;
+  opacity: 0;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track,
+.marquee-wrapper:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Tactile button & GPU-composited 3D card motion */
+.btn-lift {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.btn-lift:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-lift:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
+}
+
+.card-lift {
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 42px -12px rgba(14, 41, 107, 0.14);
+}
+
+.tilt-card-perspective {
+  perspective: 1100px;
+}
+
+.tilt-card-inner {
+  transform-style: preserve-3d;
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tilt-card-inner:hover {
+  box-shadow:
+    0 10px 22px rgba(14, 41, 107, 0.07),
+    0 24px 48px rgba(30, 86, 217, 0.12);
+}
+
+.hero-unified-scrim {
+  background:
+    radial-gradient(
+      58% 54% at 50% 47%,
+      rgba(7, 18, 48, 0.46) 0%,
+      rgba(7, 18, 48, 0.22) 62%,
+      rgba(7, 18, 48, 0.04) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(7, 18, 48, 0.34) 0%,
+      rgba(7, 18, 48, 0.12) 44%,
+      rgba(5, 14, 38, 0.54) 100%
+    );
+}
+
+@media (max-width: 1023px) {
+  .hero-unified-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(7, 18, 48, 0.44) 0%,
+      rgba(7, 18, 48, 0.5) 52%,
+      rgba(5, 14, 38, 0.68) 100%
+    );
+  }
+}
+
+/* Horizontal scroll-snap helper with clean subtle scrollbar */
+.scroll-snap-row {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(30, 86, 217, 0.35) transparent;
+}
+
+.scroll-snap-row::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scroll-snap-row::-webkit-scrollbar-thumb {
+  background: rgba(30, 86, 217, 0.32);
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tilt-card-inner,
+  .animate-float-slow,
+  .service-icon-float,
+  .service-icon-sway,
+  .service-icon-pulse-bob,
+  .service-icon-spin-slow,
+  .service-ring-pulse,
+  .circuit-pulse-line,
+  .marquee-track {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .hero-caret-blink,
+  .hero-caret-blink-soft {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .header-light-sweep-track,
+  .header-node-pulse,
+  .hero-swipe-sheen {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Kilau cahaya swipe horizontal saat berganti slide artikel/berita di Hero (murni transform + opacity) */
+@keyframes heroSwipeSheenForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0) skewX(-18deg);
+  }
+  28% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(165%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes heroSwipeSheenBackward {
+  0% {
+    opacity: 0;
+    transform: translate3d(165%, 0, 0) skewX(18deg);
+  }
+  28% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-115%, 0, 0) skewX(18deg);
+  }
+}
+
+.hero-swipe-sheen {
+  will-change: transform, opacity;
+  animation-duration: 780ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+.hero-swipe-sheen-fwd {
+  animation-name: heroSwipeSheenForward;
+}
+
+.hero-swipe-sheen-bwd {
+  animation-name: heroSwipeSheenBackward;
+}
+
+/* Animasi cahaya gerak halus di Header (murni GPU transform translate3d agar 60fps tanpa lag) */
+@keyframes headerLightSweep {
+  0% {
+    transform: translate3d(-120%, 0, 0);
+  }
+  100% {
+    transform: translate3d(320%, 0, 0);
+  }
+}
+
+@keyframes headerNodePulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+.header-light-sweep-track {
+  will-change: transform;
+  animation: headerLightSweep var(--sweep-duration, 6.5s) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.header-light-sweep-delay {
+  animation-delay: 2.4s;
+}
+
+.header-node-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: headerNodePulse 2.8s ease-in-out infinite;
+}
+
+/* Kilau tipis tombol Daftar PMB di header */
+.btn-pmb-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-pmb-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.48) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-pmb-shimmer:hover::after {
+  transform: translateX(300%) skewX(-18deg);
+}
+
+/* Animasi zoom halus pada foto Sambutan Dekan */
+@keyframes deanPortraitZoom {
+  0% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+.dean-portrait-zoom {
+  transform: scale(1.03);
+  transform-origin: center 22%;
+  animation: deanPortraitZoom 13s ease-in-out infinite alternate;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.group:hover .dean-portrait-zoom {
+  animation-play-state: paused;
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dean-portrait-zoom {
+    animation: none;
+    transform: none;
+  }
+  .group:hover .dean-portrait-zoom {
+    transform: none;
+  }
+}
+
+
+@page {
+  size: A4 portrait;
+  margin: 14mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0b1733 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .bg-white-silicon,
+  .bg-grid-silicon,
+  .bento-surface {
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}
+

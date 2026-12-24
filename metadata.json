@@ -1,0 +1,6 @@
+{
+  "name": "Fakultas Ilmu Komputer — Universitas Jayabaya",
+  "description": "Portal resmi Fakultas Ilmu Komputer Universitas Jayabaya dengan informasi program studi, berita akademik, agenda fakultas, pendaftaran mahasiswa baru, dan sistem manajemen artikel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
