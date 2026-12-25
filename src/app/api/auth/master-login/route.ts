@@ -7,8 +7,8 @@ import {
 import { ensureSeeded } from '@/db/seed.ts';
 import {
   consumeCaptchaNonce,
-  DUMMY_SCRYPT_HASH,
   getClientIp,
+  getDummyScryptHash,
   handleNextApiError,
   jsonNoStore,
   masterLoginThrottle,
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
         masterPasswordOk = verifyPasswordScrypt(parsed.data.password, state.passwordHash);
         sessionPwdVer = computePasswordVersion(state.passwordHash);
       } else {
-        verifyPasswordScrypt(parsed.data.password, DUMMY_SCRYPT_HASH);
+        verifyPasswordScrypt(parsed.data.password, getDummyScryptHash());
       }
 
       if (!masterPasswordOk) {
@@ -115,7 +115,7 @@ export async function POST(req: Request) {
       const subPasswordOk =
         subAdmin && subAdmin.passwordHash
           ? verifyPasswordScrypt(parsed.data.password, subAdmin.passwordHash)
-          : (verifyPasswordScrypt(parsed.data.password, DUMMY_SCRYPT_HASH), false);
+          : (verifyPasswordScrypt(parsed.data.password, getDummyScryptHash()), false);
 
       if (!subAdmin || !subPasswordOk) {
         masterLoginThrottle.recordFailure(clientIp);

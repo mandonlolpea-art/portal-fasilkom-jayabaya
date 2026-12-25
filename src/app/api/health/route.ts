@@ -1,7 +1,15 @@
-import { jsonNoStore } from '@/lib/nextApiAuth.ts';
+import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return jsonNoStore({ status: 'ok', service: 'fasilkom-unjaya-portal', framework: 'nextjs' });
+  return NextResponse.json(
+    { status: 'ok', service: 'fasilkom-unjaya-portal', framework: 'nextjs' },
+    {
+      headers: {
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    },
+  );
 }

@@ -8,7 +8,6 @@ import {
   syncVerifiedUser,
 } from '@/db/portalRepo.ts';
 import { ensureSeeded } from '@/db/seed.ts';
-import { adminAuth } from '@/lib/firebase-admin.ts';
 import type { AdminUserRecord } from '@/types/faculty.ts';
 import {
   computePasswordVersion,
@@ -45,9 +44,13 @@ export const masterLoginThrottle =
     maxBurstRequests: 30,
   }));
 
-export const DUMMY_SCRYPT_HASH =
-  globalSecurity._fikDummyScryptHash ??
-  (globalSecurity._fikDummyScryptHash = hashPasswordScrypt('timing-padding-reference-key'));
+/** Buat hash acak scrypt satu kali secara lazy untuk mitigasi timing attack */
+export function getDummyScryptHash(): string {
+  if (!globalSecurity._fikDummyScryptHash) {
+    globalSecurity._fikDummyScryptHash = hashPasswordScrypt('timing-padding-reference-key');
+  }
+  return globalSecurity._fikDummyScryptHash;
+}
 
 const usedCaptchaNonces =
   globalSecurity._fikUsedCaptchaNonces ??
@@ -304,6 +307,8 @@ export async function authorizeRequest(
     masterSession = payload;
   } else {
     try {
+      const { getAdminAuth } = await import('@/lib/firebase-admin.ts');
+      const adminAuth = await getAdminAuth();
       firebaseUser = await adminAuth.verifyIdToken(token);
     } catch (error) {
       console.error('Firebase ID token verification failed:', error);
