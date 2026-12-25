@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
+import { findUploadedMedia } from '@/db/uploadedmediarepo.ts';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,6 +11,12 @@ const MIME_BY_EXT: Record<string, string> = {
   jpg: 'image/jpeg',
   png: 'image/png',
   webp: 'image/webp',
+};
+
+const SECURITY_HEADERS = {
+  'Cache-Control': 'public, max-age=604800, immutable',
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': "default-src 'none'; sandbox",
 };
 
 export async function GET(
@@ -23,6 +30,24 @@ export async function GET(
     return NextResponse.json({ error: 'Berkas tidak ditemukan.' }, { status: 404 });
   }
 
+  // Utama: baca dari PostgreSQL (permanen di Vercel + Neon maupun server kampus)
+  try {
+    const stored = await findUploadedMedia(cleanName);
+    if (stored) {
+      const buffer = Buffer.from(stored.dataBase64, 'base64');
+      return new NextResponse(buffer, {
+        status: 200,
+        headers: {
+          ...SECURITY_HEADERS,
+          'Content-Type': stored.mimeType || MIME_BY_EXT[match[1]] || 'application/octet-stream',
+        },
+      });
+    }
+  } catch {
+    // Lanjut cek disk lokal bila tabel belum tersedia
+  }
+
+  // Cadangan: baca dari disk lokal public/uploads/
   const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads');
   const filePath = path.resolve(uploadsDir, cleanName);
   if (!filePath.startsWith(uploadsDir + path.sep)) {
@@ -34,10 +59,8 @@ export async function GET(
     return new NextResponse(data, {
       status: 200,
       headers: {
+        ...SECURITY_HEADERS,
         'Content-Type': MIME_BY_EXT[match[1]] ?? 'application/octet-stream',
-        'Cache-Control': 'public, max-age=604800, immutable',
-        'X-Content-Type-Options': 'nosniff',
-        'Content-Security-Policy': "default-src 'none'; sandbox",
       },
     });
   } catch {

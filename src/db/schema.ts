@@ -210,6 +210,15 @@ export const portalCounters = pgTable('portal_counters', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
+// # Tabel penyimpanan media gambar unggahan CMS agar permanen di hosting serverless (Vercel + Neon) maupun server kampus
+export const uploadedMedia = pgTable('uploaded_media', {
+  filename: text('filename').primaryKey(),
+  mimeType: text('mime_type').notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   articles: many(articles),
   activityLogs: many(adminActivityLogs),

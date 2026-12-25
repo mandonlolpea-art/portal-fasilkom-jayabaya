@@ -6,6 +6,7 @@
 
 BEGIN;
 
+DROP TABLE IF EXISTS uploaded_media CASCADE;
 DROP TABLE IF EXISTS admin_activity_logs CASCADE;
 DROP TABLE IF EXISTS faculty_settings CASCADE;
 DROP TABLE IF EXISTS articles CASCADE;
@@ -324,5 +325,13 @@ CREATE TABLE IF NOT EXISTS portal_counters (
 INSERT INTO portal_counters (counter_key, total_count) VALUES
   ('calendar_pdf_downloads', 0)
 ON CONFLICT (counter_key) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS uploaded_media (
+  filename TEXT PRIMARY KEY,
+  mime_type TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  data_base64 TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
 
 COMMIT;
