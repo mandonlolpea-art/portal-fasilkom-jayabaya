@@ -1,10 +1,9 @@
 // # File halaman Arsip Artikel & Berita (/artikel): memisahkan Artikel Terbaru (bento asimetris kanan/kiri) dan Berita Kampus dengan paginasi kotak
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Calendar,
-  ChevronsLeft,
-  ChevronsRight,
   Search,
   Tag,
 } from 'lucide-react';
@@ -24,6 +23,7 @@ import { getTranslation, type SiteLang } from '../utils/i18n';
 import { PageHeaderBackdrop } from './PageHeaderBanner';
 import { ResilientImage } from './ResilientImage';
 import { ScrollReveal } from './ScrollReveal';
+import { SquarePagination } from './SquarePagination';
 
 interface ArticlesPageProps {
   articles: Article[];
@@ -33,66 +33,24 @@ interface ArticlesPageProps {
 
 const ITEMS_PER_PAGE = 6;
 
-function SquarePagination({
-  currentPage,
-  totalPages,
-  onChange,
-  ariaLabel,
-}: {
-  currentPage: number;
-  totalPages: number;
-  onChange: (page: number) => void;
-  ariaLabel: string;
-}) {
-  const pages = Array.from({ length: totalPages }, (_, idx) => idx + 1);
-  const canPrev = currentPage > 1;
-  const canNext = currentPage < totalPages;
+function handleTiltMove(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+  el.style.setProperty('--rx', `${((0.5 - y) * 4.5).toFixed(2)}deg`);
+  el.style.setProperty('--ry', `${((x - 0.5) * 5.5).toFixed(2)}deg`);
+  el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+  el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+}
 
-  return (
-    <nav
-      aria-label={ariaLabel}
-      className="flex items-center justify-center gap-1.5 pt-4"
-    >
-      <button
-        type="button"
-        disabled={!canPrev}
-        onClick={() => onChange(Math.max(1, currentPage - 1))}
-        aria-label="Halaman sebelumnya"
-        className="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-600 hover:border-[#0e296b] hover:text-[#0e296b] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer"
-      >
-        <ChevronsLeft className="w-4 h-4" aria-hidden="true" />
-      </button>
-
-      {pages.map((page) => {
-        const isActive = page === currentPage;
-        return (
-          <button
-            key={page}
-            type="button"
-            onClick={() => onChange(page)}
-            aria-current={isActive ? 'page' : undefined}
-            className={`w-9 h-9 rounded-lg border text-xs font-bold font-mono tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
-              isActive
-                ? 'bg-[#0e296b] border-[#0e296b] text-white shadow-xs'
-                : 'bg-white border-slate-300 text-slate-700 hover:border-[#0e296b] hover:text-[#0e296b]'
-            }`}
-          >
-            {page}
-          </button>
-        );
-      })}
-
-      <button
-        type="button"
-        disabled={!canNext}
-        onClick={() => onChange(Math.min(totalPages, currentPage + 1))}
-        aria-label="Halaman berikutnya"
-        className="w-9 h-9 rounded-lg border border-slate-300 bg-white text-slate-600 hover:border-[#0e296b] hover:text-[#0e296b] disabled:opacity-40 disabled:pointer-events-none flex items-center justify-center transition-colors cursor-pointer"
-      >
-        <ChevronsRight className="w-4 h-4" aria-hidden="true" />
-      </button>
-    </nav>
-  );
+function handleTiltLeave(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  el.style.setProperty('--rx', '0deg');
+  el.style.setProperty('--ry', '0deg');
+  el.style.setProperty('--gx', '50%');
+  el.style.setProperty('--gy', '50%');
 }
 
 function WideOverlayCard({
@@ -110,7 +68,11 @@ function WideOverlayCard({
   const detailHref = viewToPathname(detailView);
 
   return (
-    <article className="lg:col-span-2 group relative rounded-2xl overflow-hidden border border-slate-200 bg-[#0b2358] min-h-[290px] sm:min-h-[320px] shadow-[0_8px_24px_-16px_rgba(11,31,84,0.3)] flex flex-col justify-end">
+    <article
+      onMouseMove={handleTiltMove}
+      onMouseLeave={handleTiltLeave}
+      className="tilt-3d-card lg:col-span-2 group relative rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#ffb72b]/55 bg-[#061332] min-h-[290px] sm:min-h-[320px] shadow-[0_14px_34px_-18px_rgba(11,31,84,0.38)] hover:shadow-[0_24px_48px_-20px_rgba(11,31,84,0.48)] flex flex-col justify-end"
+    >
       <a
         href={detailHref}
         onClick={(e) => {
@@ -123,20 +85,24 @@ function WideOverlayCard({
         <ResilientImage
           src={article.foto}
           alt={article.judul}
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
           fallbackTitle={article.judul}
         />
         <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(7,22,58,0.08) 0%, rgba(7,22,58,0.45) 48%, rgba(7,22,58,0.92) 100%)',
-          }}
+          className="absolute inset-0 editorial-photo-scrim"
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 tilt-3d-sheen pointer-events-none"
           aria-hidden="true"
         />
       </a>
 
       <div className="relative z-10 p-5 sm:p-6 space-y-2 text-white pointer-events-none">
+        <span
+          aria-hidden="true"
+          className="block w-10 h-[2px] rounded-full bg-[#ffb72b]"
+        />
         <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-wide text-[#FFE2B5]">
           <span className="inline-flex items-center gap-1 tabular-nums">
             <Calendar className="w-3 h-3" aria-hidden="true" />
@@ -159,11 +125,15 @@ function CompactArticleCard({
   article,
   catLabel,
   titleText,
+  indexLabel,
+  readLabel,
   onNavigate,
 }: {
   article: Article;
   catLabel: string;
   titleText: string;
+  indexLabel?: string;
+  readLabel?: string;
   onNavigate: (view: AppView) => void;
 }) {
   const detailView: AppView = { name: 'article-detail', slug: article.slug };
@@ -174,18 +144,26 @@ function CompactArticleCard({
   };
 
   return (
-    <article className="lg:col-span-1 group bg-white rounded-2xl border border-slate-200 hover:border-[#1e56d9]/40 shadow-[0_6px_20px_-16px_rgba(11,31,84,0.2)] overflow-hidden flex flex-col transition-all duration-200">
+    <article className="top-rule-sweep hover-lift-card lg:col-span-1 group bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/40 shadow-[0_6px_20px_-16px_rgba(11,31,84,0.2)] flex flex-col">
       <a
         href={detailHref}
         onClick={openArticle}
-        className="block aspect-[16/10] bg-slate-100 overflow-hidden"
+        className="relative block aspect-[16/10] bg-slate-100 overflow-hidden"
       >
         <ResilientImage
           src={article.foto}
           alt={article.judul}
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-400"
+          className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-500"
           fallbackTitle={article.judul}
         />
+        {indexLabel && (
+          <span
+            aria-hidden="true"
+            className="absolute top-3 left-3 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#061332]/75 text-[#ffd166] backdrop-blur-sm"
+          >
+            {indexLabel}
+          </span>
+        )}
       </a>
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
         <div className="space-y-2">
@@ -209,6 +187,15 @@ function CompactArticleCard({
             </a>
           </h3>
         </div>
+        {readLabel && (
+          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-500">
+            <span className="tabular-nums">{readLabel}</span>
+            <ArrowRight
+              className="w-3.5 h-3.5 text-[var(--color-primary)] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+              aria-hidden="true"
+            />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -293,7 +280,7 @@ export function ArticlesPage({
   const row2Compact = row2.slice(1, 3);
 
   return (
-    <div className="bg-[#f8faff] min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
+    <div className="editorial-grid-bg min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
       {/* Banner Header dengan Foto Gedung Jayabaya */}
       <section className="relative bg-[#0b2358] text-white border-b border-white/15 overflow-hidden">
         <PageHeaderBackdrop
@@ -349,13 +336,21 @@ export function ArticlesPage({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`py-1.5 text-xs sm:text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                  className={`relative py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-[var(--color-accent)] text-[var(--color-primary-dark)] font-bold'
-                      : 'border-transparent text-slate-500 hover:text-slate-900 font-medium'
+                      ? 'text-[var(--color-primary-dark)] font-bold'
+                      : 'text-slate-500 hover:text-slate-900 font-medium'
                   }`}
                 >
                   {t.articlesPage.catLabels[cat]}
+                  {isSelected && (
+                    <motion.span
+                      layoutId="articles-page-tab-underline"
+                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[var(--color-accent)]"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -435,12 +430,14 @@ export function ArticlesPage({
             )}
             {row1.length === 2 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-                {row1.map((article) => (
+                {row1.map((article, idx) => (
                   <CompactArticleCard
                     key={article.id}
                     article={article}
                     catLabel={t.articlesPage.catLabels[article.kategori]}
                     titleText={tr(article.judul)}
+                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 1).padStart(2, '0')}
+                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
                     onNavigate={onNavigate}
                   />
                 ))}
@@ -448,12 +445,14 @@ export function ArticlesPage({
             )}
             {row1.length === 3 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
-                {row1Compact.map((article) => (
+                {row1Compact.map((article, idx) => (
                   <CompactArticleCard
                     key={article.id}
                     article={article}
                     catLabel={t.articlesPage.catLabels[article.kategori]}
                     titleText={tr(article.judul)}
+                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 1).padStart(2, '0')}
+                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
                     onNavigate={onNavigate}
                   />
                 ))}
@@ -481,12 +480,14 @@ export function ArticlesPage({
             )}
             {row2.length === 2 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-                {row2.map((article) => (
+                {row2.map((article, idx) => (
                   <CompactArticleCard
                     key={article.id}
                     article={article}
                     catLabel={t.articlesPage.catLabels[article.kategori]}
                     titleText={tr(article.judul)}
+                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 4).padStart(2, '0')}
+                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
                     onNavigate={onNavigate}
                   />
                 ))}
@@ -502,12 +503,14 @@ export function ArticlesPage({
                     onNavigate={onNavigate}
                   />
                 )}
-                {row2Compact.map((article) => (
+                {row2Compact.map((article, idx) => (
                   <CompactArticleCard
                     key={article.id}
                     article={article}
                     catLabel={t.articlesPage.catLabels[article.kategori]}
                     titleText={tr(article.judul)}
+                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 5).padStart(2, '0')}
+                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
                     onNavigate={onNavigate}
                   />
                 ))}
@@ -517,6 +520,9 @@ export function ArticlesPage({
             <SquarePagination
               currentPage={artikelPaged.safePage}
               totalPages={artikelPaged.totalPages}
+              lang={lang}
+              totalItems={filteredArtikel.length}
+              itemLabel={isEn ? 'articles' : 'artikel'}
               ariaLabel={isEn ? 'Articles pagination' : 'Halaman artikel'}
               onChange={(nextPage) => {
                 setArticlePage(nextPage);
@@ -573,8 +579,8 @@ export function ArticlesPage({
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-                {beritaPaged.pageItems.map((article) => {
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
+                {beritaPaged.pageItems.map((article, idx) => {
                   const detailView: AppView = {
                     name: 'article-detail',
                     slug: article.slug,
@@ -584,28 +590,37 @@ export function ArticlesPage({
                     e.preventDefault();
                     onNavigate(detailView);
                   };
+                  const itemNum = String(
+                    (beritaPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 1,
+                  ).padStart(2, '0');
 
                   return (
                     <article
                       key={article.id}
-                      className="group bg-[#f8faff] rounded-2xl border border-slate-200 hover:border-[#1e56d9]/40 overflow-hidden flex flex-col transition-all duration-200"
+                      className="ledger-row-accent hover-lift-card group bg-[#f8faff] hover:bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/40 overflow-hidden flex flex-col sm:flex-row items-stretch transition-colors"
                     >
                       <a
                         href={detailHref}
                         onClick={openArticle}
-                        className="block aspect-[16/10] bg-slate-100 overflow-hidden"
+                        className="relative sm:w-48 lg:w-52 aspect-[16/10] sm:aspect-auto bg-slate-100 overflow-hidden shrink-0"
                       >
                         <ResilientImage
                           src={article.foto}
                           alt={article.judul}
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-400"
+                          className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
                           fallbackTitle={article.judul}
                         />
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-2.5 left-2.5 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#061332]/75 text-[#ffd166] backdrop-blur-sm"
+                        >
+                          {itemNum}
+                        </span>
                       </a>
 
-                      <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div className="p-5 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
                         <div className="space-y-2">
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide text-slate-500">
                             <span className="font-bold text-[var(--color-primary)]">
                               {t.articlesPage.catLabels[article.kategori]}
                             </span>
@@ -615,7 +630,7 @@ export function ArticlesPage({
                             </span>
                           </div>
 
-                          <h3 className="font-display text-base font-bold leading-snug line-clamp-2">
+                          <h3 className="font-display text-base sm:text-[17px] font-bold leading-snug line-clamp-2">
                             <a
                               href={detailHref}
                               onClick={openArticle}
@@ -625,13 +640,13 @@ export function ArticlesPage({
                             </a>
                           </h3>
 
-                          <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
-                            {tr(getExcerpt(article.isi, 110))}
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+                            {tr(getExcerpt(article.isi, 105))}
                           </p>
                         </div>
 
-                        <div className="pt-3.5 border-t border-slate-200/80 flex items-center justify-between gap-3 text-xs text-slate-500">
-                          <span className="truncate">
+                        <div className="pt-3 border-t border-slate-200/75 flex items-center justify-between gap-3 text-xs text-slate-500">
+                          <span className="truncate font-mono text-[11px] tabular-nums">
                             {estimateReadMinutes(article.isi)}{' '}
                             {t.articlesPage.readMinutes}
                           </span>
@@ -641,7 +656,10 @@ export function ArticlesPage({
                             className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] whitespace-nowrap shrink-0"
                           >
                             <span>{isEn ? 'Read' : 'Baca'}</span>
-                            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            <ArrowRight
+                              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
                           </a>
                         </div>
                       </div>
@@ -653,6 +671,9 @@ export function ArticlesPage({
               <SquarePagination
                 currentPage={beritaPaged.safePage}
                 totalPages={beritaPaged.totalPages}
+                lang={lang}
+                totalItems={filteredBerita.length}
+                itemLabel={isEn ? 'news' : 'berita'}
                 ariaLabel={isEn ? 'Campus news pagination' : 'Halaman berita kampus'}
                 onChange={(nextPage) => {
                   setNewsPage(nextPage);

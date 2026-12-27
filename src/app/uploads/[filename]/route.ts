@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse } from 'next/server';
-import { findUploadedMedia } from '@/db/uploadedmediarepo.ts';
+import { findUploadedMedia } from '@/db/uploadedMediaRepo.ts';
 
 export const dynamic = 'force-dynamic';
 

@@ -74,7 +74,95 @@ import { HeroCampusShowcase } from './HeroCampusShowcase';
 import { ResilientImage } from './ResilientImage';
 import { AccentRuleReveal, ScrollReveal } from './ScrollReveal';
 
-const PERSON_AVATAR = '/images/avatar-kosong.png';
+const SAMPLE_AI_PORTRAIT = '/images/dekan-hendra-wijaya.jpg';
+const DEAN_PORTRAIT = SAMPLE_AI_PORTRAIT;
+
+function resolveAlumniPortrait(alumni: { id?: string; nama: string; foto?: string }): string {
+  if (alumni.foto?.trim()) return alumni.foto.trim();
+  return SAMPLE_AI_PORTRAIT;
+}
+
+type ServiceCategoryFilter =
+  | 'Semua'
+  | 'Mahasiswa'
+  | 'Dosen & Riset'
+  | 'Pendaftaran PMB';
+
+const SERVICE_FILTER_TABS: Array<{
+  key: ServiceCategoryFilter;
+  labelId: string;
+  labelEn: string;
+}> = [
+  { key: 'Semua', labelId: 'Semua Layanan', labelEn: 'All Services' },
+  { key: 'Mahasiswa', labelId: 'Mahasiswa', labelEn: 'Students' },
+  { key: 'Dosen & Riset', labelId: 'Dosen & Riset', labelEn: 'Faculty & Research' },
+  { key: 'Pendaftaran PMB', labelId: 'Pendaftaran PMB', labelEn: 'Admissions' },
+];
+
+function extractServiceHost(url: string): string {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return url.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  }
+}
+
+function getServiceAccent(kategori: string) {
+  if (kategori === 'Pendaftaran PMB') {
+    return {
+      bar: 'from-[#ffb72b]/90 via-[#ffd166]/65 to-transparent',
+      code: 'text-[#ffd166]',
+      iconBorder: 'border-[#ffb72b]/30 group-hover:border-[#ffb72b]/65',
+      title: 'text-white group-hover:text-[#ffe2a8]',
+      dot: 'bg-[#ffb72b]',
+    };
+  }
+  if (kategori === 'Dosen & Riset') {
+    return {
+      bar: 'from-[#60a5fa]/90 via-[#93c5fd]/55 to-transparent',
+      code: 'text-[#93c5fd]',
+      iconBorder: 'border-[#60a5fa]/30 group-hover:border-[#93c5fd]/65',
+      title: 'text-white group-hover:text-[#bfdbfe]',
+      dot: 'bg-[#60a5fa]',
+    };
+  }
+  return {
+    bar: 'from-[#38bdf8]/90 via-[#7dd3fc]/55 to-transparent',
+    code: 'text-[#7dd3fc]',
+    iconBorder: 'border-[#38bdf8]/30 group-hover:border-[#7dd3fc]/65',
+    title: 'text-white group-hover:text-[#bae6fd]',
+    dot: 'bg-[#38bdf8]',
+  };
+}
+
+function handleSpotlightMove(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}
+
+function handleTiltMove(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  const x = (e.clientX - rect.left) / rect.width;
+  const y = (e.clientY - rect.top) / rect.height;
+  const rx = ((0.5 - y) * 5.2).toFixed(2);
+  const ry = ((x - 0.5) * 6.2).toFixed(2);
+  el.style.setProperty('--rx', `${rx}deg`);
+  el.style.setProperty('--ry', `${ry}deg`);
+  el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+  el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+}
+
+function handleTiltLeave(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  el.style.setProperty('--rx', '0deg');
+  el.style.setProperty('--ry', '0deg');
+  el.style.setProperty('--gx', '50%');
+  el.style.setProperty('--gy', '50%');
+}
 
 function renderPortalAnimatedIcon(id: string) {
   const cls =
@@ -146,6 +234,8 @@ export function HomePage({
     ArticleCategory | 'Semua'
   >('Semua');
   const [newsQuery, setNewsQuery] = useState('');
+  const [serviceCategory, setServiceCategory] =
+    useState<ServiceCategoryFilter>('Semua');
 
   // Alumni auto-carousel state
   const alumniSectionRef = useRef<HTMLElement | null>(null);
@@ -449,35 +539,56 @@ export function HomePage({
             <ScrollReveal delayMs={90} className="lg:col-span-6">
               <div className="grid grid-cols-12 gap-4 items-stretch">
                 <div className="col-span-12 sm:col-span-7 flex flex-col gap-4">
-                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_12px_28px_-18px_rgba(11,31,80,0.22)] bg-slate-100 group">
+                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_16px_36px_-18px_rgba(11,31,80,0.28)] bg-slate-100 group">
                     <ResilientImage
                       src={CAMPUS_OVERVIEW_PHOTOS[0].foto}
                       alt={CAMPUS_OVERVIEW_PHOTOS[0].judul}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                       fallbackTitle={CAMPUS_OVERVIEW_PHOTOS[0].judul}
                     />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#061332]/82 via-[#061332]/28 to-transparent pointer-events-none"
+                    />
+                    <p className="absolute left-4 bottom-3 text-[11px] font-semibold text-white/95 tracking-wide drop-shadow-sm">
+                      {isEn ? 'Pulomas Main Building' : 'Gedung Utama Pulomas'}
+                    </p>
                   </div>
-                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_12px_28px_-18px_rgba(11,31,80,0.22)] bg-slate-100 group">
+                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_16px_36px_-18px_rgba(11,31,80,0.28)] bg-slate-100 group">
                     <ResilientImage
                       src={CAMPUS_OVERVIEW_PHOTOS[1].foto}
                       alt={CAMPUS_OVERVIEW_PHOTOS[1].judul}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                       fallbackTitle={CAMPUS_OVERVIEW_PHOTOS[1].judul}
                     />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#061332]/82 via-[#061332]/28 to-transparent pointer-events-none"
+                    />
+                    <p className="absolute left-4 bottom-3 text-[11px] font-semibold text-white/95 tracking-wide drop-shadow-sm">
+                      {isEn ? 'Software & Data Lab' : 'Laboratorium Software & Data'}
+                    </p>
                   </div>
                 </div>
 
                 <div className="col-span-12 sm:col-span-5 flex flex-col gap-2.5">
                   <motion.div
                     style={prefersReducedMotion ? undefined : { y: aboutTallY }}
-                    className="relative flex-1 min-h-[260px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_12px_28px_-18px_rgba(11,31,80,0.22)] bg-slate-100 group will-change-transform"
+                    className="relative flex-1 min-h-[260px] rounded-2xl overflow-hidden border border-slate-200/90 shadow-[0_16px_36px_-18px_rgba(11,31,80,0.28)] bg-slate-100 group will-change-transform"
                   >
                     <ResilientImage
                       src={CAMPUS_OVERVIEW_PHOTOS[2].foto}
                       alt={CAMPUS_OVERVIEW_PHOTOS[2].judul}
-                      className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-500"
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.04] transition-transform duration-500"
                       fallbackTitle={CAMPUS_OVERVIEW_PHOTOS[2].judul}
                     />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#061332]/85 via-[#061332]/30 to-transparent pointer-events-none"
+                    />
+                    <p className="absolute left-4 bottom-3 text-[11px] font-semibold text-white/95 tracking-wide drop-shadow-sm">
+                      {isEn ? 'Rectorate Complex' : 'Kawasan Rektorat'}
+                    </p>
                   </motion.div>
                   <p className="font-mono text-[11px] text-slate-500 tracking-wide px-1 tabular-nums">
                     {isEn ? 'Pulomas Campus · East Jakarta' : 'Kampus Pulomas · Jakarta Timur'}
@@ -499,17 +610,25 @@ export function HomePage({
       {/* 4. FOKUS VISI & MISI FAKULTAS — Editorial biru safir arsitektural */}
       <section id="visi-misi" className="relative py-20 lg:py-24 bg-sapphire-depth text-white overflow-hidden">
         <div
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f5b82e]/40 to-transparent pointer-events-none"
+          aria-hidden="true"
+          className="vision-aurora pointer-events-none absolute inset-0"
+        />
+        <div
+          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f5b82e]/55 to-transparent pointer-events-none"
           aria-hidden="true"
         />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             <ScrollReveal className="lg:col-span-5 lg:pr-8 lg:border-r lg:border-white/12 flex flex-col gap-7">
-              <div className="space-y-4">
+              <div className="relative pl-5 pt-3 pb-2 space-y-4">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 top-0 w-4 h-4 border-l-2 border-t-2 border-[#f5b82e]/75"
+                />
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f5c451]">
                   {isEn ? 'Faculty Vision 2030' : 'Visi Fakultas 2030'}
                 </p>
-                <p className="font-serif text-xl sm:text-[1.45rem] leading-[1.55] text-white">
+                <p className="font-serif text-xl sm:text-[1.48rem] leading-[1.55] text-white">
                   &ldquo;{tr(visi)}&rdquo;
                 </p>
               </div>
@@ -563,12 +682,14 @@ export function HomePage({
                       delay: idx * 0.08,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="py-4 first:pt-0 last:pb-0 flex items-start gap-5 text-sm sm:text-[15.5px] text-slate-100/92"
+                    className="group py-4 px-3 -mx-3 first:pt-2 last:pb-2 rounded-xl hover:bg-white/[0.05] flex items-start gap-5 text-sm sm:text-[15.5px] text-slate-100/92 transition-colors"
                   >
-                    <span className="font-mono text-xs font-bold text-[#f5b82e] tabular-nums pt-1 shrink-0">
+                    <span className="font-mono text-xs font-bold text-[#f5b82e] group-hover:scale-110 tabular-nums pt-1 shrink-0 transition-transform">
                       0{idx + 1}
                     </span>
-                    <span className="leading-relaxed">{tr(itemMisi)}</span>
+                    <span className="leading-relaxed group-hover:translate-x-1 transition-transform duration-200">
+                      {tr(itemMisi)}
+                    </span>
                   </motion.li>
                 ))}
               </ol>
@@ -604,12 +725,16 @@ export function HomePage({
                 style={prefersReducedMotion ? undefined : { y: deanPortraitY }}
                 className="relative z-10 flex flex-col items-center w-full will-change-transform"
               >
-                <div className="relative w-56 sm:w-64 lg:w-full max-w-[260px] aspect-[3/4] rounded-2xl overflow-hidden ring-2 ring-[#f5b82e]/60 ring-offset-4 ring-offset-[#0b1f50] shadow-[0_22px_40px_-18px_rgba(0,0,0,0.68)] bg-[#142d6b]">
+                <div className="relative w-56 sm:w-64 lg:w-full max-w-[268px] aspect-[3/4] rounded-2xl overflow-hidden ring-2 ring-[#f5b82e]/70 ring-offset-4 ring-offset-[#0b1f50] shadow-[0_24px_48px_-18px_rgba(0,0,0,0.72)] bg-[#142d6b]">
                   <ResilientImage
-                    src={PERSON_AVATAR}
+                    src={DEAN_PORTRAIT}
                     alt="Dr. Ir. Hendra Wijaya, M.Kom. — Dekan Fakultas Ilmu Komputer"
-                    className="w-full h-full object-cover object-center dean-portrait-zoom"
+                    className="w-full h-full object-cover object-top dean-portrait-zoom"
                     fallbackTitle="Dekan Fakultas Ilmu Komputer"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#061230]/55 to-transparent"
                   />
                 </div>
                 <div className="mt-6 space-y-1 max-w-[260px]">
@@ -689,7 +814,7 @@ export function HomePage({
       {/* 6. ARTIKEL & BERITA FAKULTAS (Kanvas slate lembut agar ritme visual tegas) */}
       <section
         id="artikel"
-        className="relative py-20 lg:py-24 bg-[#f4f7fb] border-b border-slate-200/80 overflow-hidden"
+        className="relative py-20 lg:py-24 editorial-grid-bg border-b border-slate-200/80 overflow-hidden"
       >
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-slate-200 mb-10">
@@ -787,7 +912,7 @@ export function HomePage({
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
-                    {artikelCompact.map((article) => {
+                    {artikelCompact.map((article, idx) => {
                       const detailView: AppView = {
                         name: 'article-detail',
                         slug: article.slug,
@@ -802,19 +927,29 @@ export function HomePage({
                       return (
                         <article
                           key={article.id}
-                          className="lg:col-span-1 group bg-white rounded-2xl border border-slate-200 hover:border-[#1e56d9]/40 shadow-[0_6px_20px_-16px_rgba(11,31,84,0.2)] overflow-hidden flex flex-col transition-all duration-200"
+                          className="lg:col-span-1 group relative bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/45 shadow-[0_6px_20px_-16px_rgba(11,31,84,0.2)] hover:shadow-[0_18px_36px_-20px_rgba(11,31,84,0.28)] overflow-hidden flex flex-col transition-all duration-200"
                         >
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#1e56d9] to-[#ffb72b] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 z-10"
+                          />
                           <a
                             href={detailHref}
                             onClick={openArticle}
-                            className="block aspect-[16/10] bg-slate-100 overflow-hidden"
+                            className="relative block aspect-[16/10] bg-slate-100 overflow-hidden"
                           >
                             <ResilientImage
                               src={article.foto}
                               alt={article.judul}
-                              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-400"
+                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                               fallbackTitle={article.judul}
                             />
+                            <span
+                              aria-hidden="true"
+                              className="absolute top-3 left-3 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#061332]/75 text-[#ffd166] backdrop-blur-sm"
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
                           </a>
                           <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
                             <div className="space-y-1.5">
@@ -837,6 +972,15 @@ export function HomePage({
                                 </a>
                               </h4>
                             </div>
+                            <p className="pt-2 border-t border-slate-100 text-[11px] font-medium text-slate-500 flex items-center justify-between gap-2">
+                              <span className="tabular-nums">
+                                {estimateReadMinutes(article.isi)} {isEn ? 'min read' : 'mnt baca'}
+                              </span>
+                              <ArrowRight
+                                className="w-3.5 h-3.5 text-[var(--color-primary)] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
+                                aria-hidden="true"
+                              />
+                            </p>
                           </div>
                         </article>
                       );
@@ -849,7 +993,11 @@ export function HomePage({
                       };
                       const detailHref = viewToPathname(detailView);
                       return (
-                        <article className="lg:col-span-2 group relative rounded-2xl overflow-hidden border border-slate-200 bg-[#0b2358] min-h-[280px] sm:min-h-[300px] shadow-[0_8px_24px_-16px_rgba(11,31,84,0.3)] flex flex-col justify-end">
+                        <article
+                          onMouseMove={handleTiltMove}
+                          onMouseLeave={handleTiltLeave}
+                          className="tilt-3d-card lg:col-span-2 group relative rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#ffb72b]/55 bg-[#0b2358] min-h-[290px] sm:min-h-[320px] shadow-[0_14px_34px_-18px_rgba(11,31,84,0.38)] hover:shadow-[0_24px_48px_-20px_rgba(11,31,84,0.48)] flex flex-col justify-end"
+                        >
                           <a
                             href={detailHref}
                             onClick={(e) => {
@@ -862,26 +1010,37 @@ export function HomePage({
                             <ResilientImage
                               src={artikelWide.foto}
                               alt={artikelWide.judul}
-                              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                               fallbackTitle={artikelWide.judul}
                             />
                             <div
-                              className="absolute inset-0"
-                              style={{
-                                background:
-                                  'linear-gradient(180deg, rgba(7,22,58,0.08) 0%, rgba(7,22,58,0.45) 48%, rgba(7,22,58,0.92) 100%)',
-                              }}
+                              className="absolute inset-0 editorial-photo-scrim"
+                              aria-hidden="true"
+                            />
+                            <div
+                              className="absolute inset-0 tilt-3d-sheen pointer-events-none"
                               aria-hidden="true"
                             />
                           </a>
-                          <div className="relative z-10 p-5 sm:p-6 space-y-2 text-white pointer-events-none">
+                          <div className="relative z-10 p-5 sm:p-7 space-y-2.5 text-white pointer-events-none">
+                            <span
+                              aria-hidden="true"
+                              className="block w-10 h-[2px] rounded-full bg-[#ffb72b]"
+                            />
                             <p className="text-[11px] font-semibold uppercase tracking-wide text-[#FFE2B5] tabular-nums">
                               {formatTanggalIndonesia(artikelWide.tanggal)} ·{' '}
                               {t.articlesPage.catLabels[artikelWide.kategori]}
                             </p>
-                            <h4 className="font-display text-lg sm:text-xl font-bold leading-snug line-clamp-2 group-hover:text-[#FFE2B5] transition-colors">
+                            <h4 className="font-display text-lg sm:text-2xl font-bold leading-snug line-clamp-2 group-hover:text-[#FFE2B5] transition-colors">
                               {tr(artikelWide.judul)}
                             </h4>
+                            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ffd166] pt-1">
+                              <span>{isEn ? 'Read Article' : 'Baca Selengkapnya'}</span>
+                              <ArrowRight
+                                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                                aria-hidden="true"
+                              />
+                            </p>
                           </div>
                         </article>
                       );
@@ -890,100 +1049,189 @@ export function HomePage({
                 </div>
               )}
 
-              {/* Sub-bagian 2: Berita Kampus (Dipisah dari Artikel) */}
-              {visibleBerita.length > 0 && (
-                <div className="space-y-5 pt-8 border-t border-slate-200">
-                  <div className="flex items-end justify-between gap-4">
-                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#0e296b]">
-                      {isEn ? 'Campus ' : 'Berita '}
-                      <span className="text-[var(--color-accent)]">
-                        {isEn ? 'News' : 'Kampus'}
+              {/* Sub-bagian 2: Berita Kampus (Gaya Majalah Editorial: 1 Unggulan + Daftar Bernomor) */}
+              {visibleBerita.length > 0 && (() => {
+                const leadBerita = visibleBerita[0];
+                const restBerita = visibleBerita.slice(1);
+                const leadDetailView: AppView = {
+                  name: 'article-detail',
+                  slug: leadBerita.slug,
+                };
+                const leadDetailHref = viewToPathname(leadDetailView);
+                const hasRest = restBerita.length > 0;
+                return (
+                  <div className="space-y-6 pt-10 border-t border-slate-200/90">
+                    <div className="flex items-end justify-between gap-4">
+                      <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#0e296b]">
+                        {isEn ? 'Campus ' : 'Berita '}
+                        <span className="text-[var(--color-accent)]">
+                          {isEn ? 'News' : 'Kampus'}
+                        </span>
+                      </h3>
+                      <span className="text-xs font-mono text-slate-500 tabular-nums">
+                        {visibleBerita.length} {isEn ? 'news' : 'berita'}
                       </span>
-                    </h3>
-                    <span className="text-xs font-mono text-slate-500 tabular-nums">
-                      {visibleBerita.length} {isEn ? 'news' : 'berita'}
-                    </span>
-                  </div>
+                    </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-                    {visibleBerita.map((article, idx) => {
-                      const detailView: AppView = {
-                        name: 'article-detail',
-                        slug: article.slug,
-                      };
-                      const detailHref = viewToPathname(detailView);
-                      const openArticle = (
-                        e: React.MouseEvent<HTMLAnchorElement>,
-                      ) => {
-                        e.preventDefault();
-                        onNavigate(detailView);
-                      };
-                      return (
-                        <ScrollReveal
-                          key={article.id}
-                          delayMs={idx * 60}
-                          className="h-full"
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
+                      {/* Berita Utama Kiri */}
+                      <ScrollReveal
+                        className={hasRest ? 'lg:col-span-7 h-full' : 'lg:col-span-12 h-full'}
+                      >
+                        <article
+                          onMouseMove={handleTiltMove}
+                          onMouseLeave={handleTiltLeave}
+                          className={`tilt-3d-card relative h-full min-h-[340px] sm:min-h-[380px] rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#ffb72b]/55 bg-[#061332] shadow-[0_18px_40px_-22px_rgba(11,31,84,0.42)] group flex flex-col justify-end ${
+                            !hasRest ? 'lg:min-h-[360px]' : ''
+                          }`}
                         >
-                          <article className="relative h-full bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/35 shadow-[0_6px_20px_-16px_rgba(11,31,80,0.18)] overflow-hidden flex flex-col group transition-all duration-200">
-                            <a
-                              href={detailHref}
-                              onClick={openArticle}
-                              className="block aspect-[16/10] bg-slate-100 overflow-hidden"
-                            >
-                              <ResilientImage
-                                src={article.foto}
-                                alt={article.judul}
-                                className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                                fallbackTitle={article.judul}
-                              />
-                            </a>
-                            <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                              <div className="space-y-2">
-                                <p className="text-xs text-slate-500">
-                                  <span className="font-bold text-[var(--color-primary)]">
-                                    {t.articlesPage.catLabels[article.kategori]}
-                                  </span>
-                                  <span aria-hidden="true"> · </span>
-                                  <span className="tabular-nums">
-                                    {formatTanggalIndonesia(article.tanggal)}
-                                  </span>
-                                </p>
-                                <h4 className="font-display text-base font-bold leading-snug line-clamp-2">
+                          <a
+                            href={leadDetailHref}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              onNavigate(leadDetailView);
+                            }}
+                            className="absolute inset-0 block"
+                            aria-label={tr(leadBerita.judul)}
+                          >
+                            <ResilientImage
+                              src={leadBerita.foto}
+                              alt={leadBerita.judul}
+                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                              fallbackTitle={leadBerita.judul}
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 bg-gradient-to-t from-[#061332]/95 via-[#061332]/50 to-[#061332]/12"
+                            />
+                            <div
+                              aria-hidden="true"
+                              className="absolute inset-0 tilt-3d-sheen pointer-events-none"
+                            />
+                          </a>
+
+                          <span
+                            aria-hidden="true"
+                            className="relative z-10 self-start ml-6 sm:ml-8 mt-6 mb-auto font-mono text-[11px] font-bold uppercase tracking-[0.18em] px-2.5 py-1 rounded bg-[#061332]/75 text-[#ffd166] border border-[#ffd166]/30 backdrop-blur-sm pointer-events-none"
+                          >
+                            {isEn ? 'Featured News' : 'Sorotan Utama'} · 01
+                          </span>
+
+                          <div className="relative z-10 p-6 sm:p-8 space-y-3 text-white pointer-events-none">
+                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FFE2B5] tabular-nums">
+                              {t.articlesPage.catLabels[leadBerita.kategori]}
+                              <span aria-hidden="true"> · </span>
+                              {formatTanggalIndonesia(leadBerita.tanggal)}
+                            </p>
+                            <h4 className="font-display text-xl sm:text-2xl lg:text-[28px] font-bold leading-tight line-clamp-3 group-hover:text-[#FFE2B5] transition-colors max-w-2xl">
+                              {tr(leadBerita.judul)}
+                            </h4>
+                            <p className="text-sm text-slate-200/90 leading-relaxed line-clamp-2 max-w-xl">
+                              {tr(getExcerpt(leadBerita.isi, 140))}
+                            </p>
+                            <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-200/90">
+                              <span className="truncate">{leadBerita.penulis}</span>
+                              <span className="inline-flex items-center gap-1.5 font-bold text-[#ffd166]">
+                                <span>{isEn ? 'Read Full Story' : 'Baca Berita'}</span>
+                                <ArrowRight
+                                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            </div>
+                          </div>
+                        </article>
+                      </ScrollReveal>
+
+                      {/* Daftar Berita Horizontal Kanan */}
+                      {hasRest && (
+                        <div className="lg:col-span-5 bg-white/85 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-[0_12px_30px_-22px_rgba(11,31,84,0.22)] divide-y divide-slate-200/90 flex flex-col justify-between overflow-hidden">
+                          {restBerita.map((article, idx) => {
+                            const detailView: AppView = {
+                              name: 'article-detail',
+                              slug: article.slug,
+                            };
+                            const detailHref = viewToPathname(detailView);
+                            const openArticle = (
+                              e: React.MouseEvent<HTMLAnchorElement>,
+                            ) => {
+                              e.preventDefault();
+                              onNavigate(detailView);
+                            };
+                            return (
+                              <ScrollReveal
+                                key={article.id}
+                                delayMs={(idx + 1) * 60}
+                                className="flex-1 flex"
+                              >
+                                <article className="group relative flex-1 p-5 sm:p-6 hover:bg-[#f4f7fb]/90 transition-colors flex flex-col justify-center">
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute inset-y-4 left-0 w-[3px] rounded-r-full bg-[var(--color-accent)] scale-y-0 group-hover:scale-y-100 origin-center transition-transform duration-250"
+                                  />
                                   <a
                                     href={detailHref}
                                     onClick={openArticle}
-                                    className="text-[var(--color-ink)] hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
+                                    className="flex items-start gap-4"
                                   >
-                                    {tr(article.judul)}
+                                    <div className="flex-1 min-w-0 space-y-2">
+                                      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                                        <span className="font-mono font-bold text-[#0e296b]/45 tabular-nums">
+                                          {String(idx + 2).padStart(2, '0')}
+                                        </span>
+                                        <span aria-hidden="true" className="text-slate-300">
+                                          /
+                                        </span>
+                                        <span className="text-[var(--color-primary)]">
+                                          {t.articlesPage.catLabels[article.kategori]}
+                                        </span>
+                                      </div>
+                                      <h4 className="font-display text-base font-bold leading-snug text-[var(--color-ink)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
+                                        {tr(article.judul)}
+                                      </h4>
+                                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                                        {tr(getExcerpt(article.isi, 88))}
+                                      </p>
+                                      <div className="pt-1 flex items-center gap-3 text-[11px] text-slate-500 tabular-nums">
+                                        <span>{formatTanggalIndonesia(article.tanggal)}</span>
+                                        <span aria-hidden="true">·</span>
+                                        <span>
+                                          {estimateReadMinutes(article.isi)}{' '}
+                                          {isEn ? 'min' : 'mnt'}
+                                        </span>
+                                        <ArrowRight
+                                          className="w-3.5 h-3.5 ml-auto text-[var(--color-primary)] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
+                                          aria-hidden="true"
+                                        />
+                                      </div>
+                                    </div>
+                                    <div className="relative w-24 sm:w-28 aspect-[4/3] shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80">
+                                      <ResilientImage
+                                        src={article.foto}
+                                        alt={article.judul}
+                                        className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+                                        fallbackTitle={article.judul}
+                                      />
+                                    </div>
                                   </a>
-                                </h4>
-                                <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-2">
-                                  {tr(getExcerpt(article.isi, 96))}
-                                </p>
-                              </div>
-                              <div className="pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs text-slate-500">
-                                <span className="truncate">{article.penulis}</span>
-                                <span className="tabular-nums shrink-0">
-                                  {estimateReadMinutes(article.isi)}{' '}
-                                  {isEn ? 'min' : 'mnt'}
-                                </span>
-                              </div>
-                            </div>
-                          </article>
-                        </ScrollReveal>
-                      );
-                    })}
+                                </article>
+                              </ScrollReveal>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
             </div>
           )}
 
-          <ScrollReveal delayMs={100} className="mt-8 flex justify-center">
+          <ScrollReveal delayMs={100} className="mt-9 flex justify-center">
             <button
               type="button"
               onClick={() => onNavigate({ name: 'articles' })}
-              className="btn-lift inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-[var(--color-primary-dark)] bg-white border border-slate-300 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] rounded-full cursor-pointer"
+              className="btn-lift inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-[var(--color-primary-dark)] bg-white border border-slate-300 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] rounded-full shadow-[0_6px_16px_-10px_rgba(11,31,84,0.22)] cursor-pointer"
             >
               <span>{t.home.articlesAll}</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -992,64 +1240,94 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 6B. GALERI KEGIATAN FAKULTAS (Jurnal & Publikasi dipisahkan ke halaman /penelitian agar Beranda lebih ringkas) */}
+      {/* 6B. GALERI KEGIATAN FAKULTAS (Mode Darkroom Safir Gelap agar foto menyala kontras) */}
       {previewGallery.length > 0 && (
         <section
           id="galeri-beranda"
-          className="relative py-14 lg:py-18 bg-white border-b border-slate-200 overflow-hidden"
+          className="relative py-16 lg:py-22 darkroom-gallery-bg border-y border-white/10 overflow-hidden"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-              <div className="space-y-1.5">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-primary)]">
-                  {isEn ? 'Campus Documentation' : 'Dokumentasi Kampus'}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/55 to-transparent"
+          />
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9 pb-6 border-b border-white/12">
+              <div className="space-y-2">
+                <p className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.2em] text-[#ffd166]">
+                  <span aria-hidden="true" className="w-6 h-[1.5px] bg-[#ffd166]" />
+                  <span>{isEn ? 'Campus Exhibition' : 'Dokumentasi Kampus'}</span>
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-bold heading-jayabaya-blue">
+                <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
                   {isEn ? 'Gallery & Academic Activities' : 'Galeri Kegiatan Fakultas'}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigate({ name: 'galeri' })}
-                className="btn-lift inline-flex items-center gap-1.5 text-sm font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] self-start sm:self-auto cursor-pointer shrink-0"
+                className="btn-lift inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/8 border border-white/20 hover:bg-[#ffb72b] hover:border-[#ffb72b] hover:text-[#061332] self-start sm:self-auto cursor-pointer shrink-0 transition-colors"
               >
                 <span>{isEn ? 'All Photos' : 'Lihat Semua Galeri'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {previewGallery.map((photo) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  onClick={() => onNavigate({ name: 'galeri' })}
-                  className="group text-left flex flex-col gap-2.5 cursor-pointer"
-                >
-                  <div className="w-full aspect-[16/10] rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+              {previewGallery.map((photo, idx) => {
+                const isWide = idx % 4 === 0 || idx % 4 === 3;
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => onNavigate({ name: 'galeri' })}
+                    onMouseMove={handleTiltMove}
+                    onMouseLeave={handleTiltLeave}
+                    className={`tilt-3d-card group relative overflow-hidden rounded-2xl border border-white/14 hover:border-[#ffd166]/55 bg-[#0b1f50] text-left cursor-pointer shadow-[0_22px_48px_-22px_rgba(0,0,0,0.68)] hover:shadow-[0_28px_56px_-18px_rgba(0,0,0,0.78)] h-[240px] sm:h-[260px] lg:h-[290px] ${
+                      isWide ? 'sm:col-span-2 lg:col-span-7' : 'lg:col-span-5'
+                    }`}
+                  >
                     <ResilientImage
                       src={photo.foto}
                       alt={photo.judul}
-                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                      className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
                       fallbackTitle={photo.judul}
                     />
-                  </div>
-                  <div className="space-y-0.5">
-                    <p className="text-[11px] font-medium text-slate-500">
-                      <span className="text-[var(--color-primary)] font-semibold">
-                        {tr(photo.kategori)}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-[#040c22]/92 via-[#040c22]/26 to-transparent transition-opacity duration-300"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 tilt-3d-sheen pointer-events-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-4 left-4 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#040c22]/72 text-[#ffd166] border border-white/15 backdrop-blur-sm"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4 text-white">
+                      <div className="space-y-1.5 min-w-0">
+                        <p className="text-[11px] font-semibold tracking-wide text-[#ffd166] tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                          {tr(photo.kategori)} · {formatTanggalIndonesia(photo.tanggal)}
+                        </p>
+                        <p
+                          className={`font-display font-bold leading-snug line-clamp-2 group-hover:text-[#FFE2B5] transition-colors ${
+                            isWide ? 'text-lg sm:text-xl max-w-xl' : 'text-base sm:text-lg'
+                          }`}
+                        >
+                          {tr(photo.judul)}
+                        </p>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="w-9 h-9 rounded-full border border-white/25 bg-[#061332]/55 text-white flex items-center justify-center shrink-0 opacity-75 group-hover:opacity-100 group-hover:bg-[#ffb72b] group-hover:border-[#ffb72b] group-hover:text-[#061332] transition-all duration-200"
+                      >
+                        <ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
                       </span>
-                      <span aria-hidden="true"> · </span>
-                      <span className="tabular-nums">
-                        {formatTanggalIndonesia(photo.tanggal)}
-                      </span>
-                    </p>
-                    <p className="font-display text-sm font-bold text-slate-900 group-hover:text-[var(--color-primary)] transition-colors leading-snug line-clamp-2">
-                      {tr(photo.judul)}
-                    </p>
-                  </div>
-                </button>
-              ))}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -1202,81 +1480,223 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 7. AKSES CEPAT PORTAL KAMPUS (Deep Sapphire Dark Mesh Minimalis + Frosted Glass Cards) */}
-      <section
-        id="portal-cepat"
-        className="relative py-16 lg:py-24 bg-mesh-sapphire text-white overflow-hidden"
-      >
-        <div className="bg-grid-faint absolute inset-0 pointer-events-none opacity-45" aria-hidden="true" />
-        <div className="bg-noise-overlay absolute inset-0 pointer-events-none" aria-hidden="true" />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div className="space-y-2.5 max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFE2B5]">
-                {t.home.portalTag}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold hero-gradient-text">
-                {t.home.portalTitle}
-              </h2>
-              <p className="text-sm sm:text-base text-[var(--color-soft)]/90 leading-relaxed">
-                {isEn
-                  ? 'Official links to student and lecturer academic portals, online learning, the digital library, and new student admissions.'
-                  : 'Tautan resmi portal akademik mahasiswa, dosen, pembelajaran daring, perpustakaan digital, serta pendaftaran mahasiswa baru.'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'layanan' })}
-              className="btn-lift inline-flex items-center gap-1.5 text-sm font-bold text-[#FFE2B5] hover:text-white self-start sm:self-auto cursor-pointer shrink-0"
+      {/* 8. AKSES CEPAT PORTAL KAMPUS (Hub Arsitektural Tenang + Filter Kategori + Info Domain & Fitur Utama) */}
+      {(() => {
+        const visibleServices =
+          serviceCategory === 'Semua'
+            ? DIGITAL_SERVICES
+            : DIGITAL_SERVICES.filter((srv) => srv.kategori === serviceCategory);
+        return (
+          <section
+            id="portal-cepat"
+            className="relative py-20 lg:py-24 services-hub-bg text-white overflow-hidden border-y border-white/10"
+          >
+            {/* Garis aksen emas tipis di batas atas section */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/50 to-transparent"
+            />
+            {/* Ilustrasi geometri orbit & node arsitektural statis (ringan 0% CPU, tidak mencolok) */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 640 520"
+              fill="none"
+              className="pointer-events-none select-none absolute -top-16 -right-24 w-[520px] sm:w-[640px] h-auto opacity-[0.18]"
             >
-              <span>{t.home.portalAll}</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </ScrollReveal>
+              <circle cx="420" cy="210" r="110" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="4 6" />
+              <circle cx="420" cy="210" r="185" stroke="#93c5fd" strokeWidth="1" opacity="0.65" />
+              <circle cx="420" cy="210" r="260" stroke="#ffb72b" strokeWidth="1" strokeDasharray="2 10" opacity="0.55" />
+              <line x1="160" y1="210" x2="640" y2="210" stroke="#93c5fd" strokeWidth="0.75" opacity="0.35" />
+              <line x1="420" y1="0" x2="420" y2="480" stroke="#93c5fd" strokeWidth="0.75" opacity="0.35" />
+              <circle cx="310" cy="210" r="3.5" fill="#ffd166" />
+              <circle cx="420" cy="25" r="3" fill="#7dd3fc" />
+              <circle cx="574" cy="108" r="4" fill="#ffd166" opacity="0.85" />
+              <circle cx="290" cy="342" r="3" fill="#7dd3fc" opacity="0.75" />
+              <circle cx="520" cy="364" r="2.5" fill="#ffffff" opacity="0.65" />
+              <path d="M310 210 L420 25 L574 108" stroke="#ffd166" strokeWidth="0.75" opacity="0.32" />
+              <path d="M310 210 L290 342 L520 364" stroke="#7dd3fc" strokeWidth="0.75" opacity="0.28" />
+            </svg>
+            <div className="bg-noise-overlay absolute inset-0 pointer-events-none opacity-60" aria-hidden="true" />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {DIGITAL_SERVICES.map((srv, idx) => (
-              <ScrollReveal key={srv.id} delayMs={idx * 50} className="h-full">
-                <a
-                  href={srv.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative overflow-hidden h-full tech-glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5 group"
-                >
-                  <div className="relative z-10 space-y-3.5">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-white/8 border border-white/16 group-hover:border-[#f5b82e]/50 flex items-center justify-center shrink-0 transition-colors">
-                          {renderPortalAnimatedIcon(srv.id)}
-                        </div>
-                        <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#f5c451] tabular-nums truncate">
-                          0{idx + 1} · {srv.kode}
-                        </span>
-                      </div>
-                      <ArrowUpRight
-                        className="w-4 h-4 text-slate-300 group-hover:text-[#f5c451] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <h3 className="font-display text-xl font-bold text-[#bae6fd] group-hover:text-[#7dd3fc] transition-colors leading-snug">
-                      {srv.nama}
-                    </h3>
-                    <p className="text-sm text-[var(--color-soft)]/85 leading-relaxed line-clamp-2">
-                      {tr(srv.deskripsi)}
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <ScrollReveal className="flex flex-col gap-6 pb-6 border-b border-white/12 mb-9">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div className="space-y-2.5 max-w-2xl">
+                    <p className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.2em] text-[#ffd166]">
+                      <span aria-hidden="true" className="w-6 h-[1.5px] bg-[#ffd166]" />
+                      <span>{t.home.portalTag}</span>
+                    </p>
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                      {t.home.portalTitle}
+                    </h2>
+                    <p className="text-sm sm:text-base text-slate-200/80 leading-relaxed">
+                      {isEn
+                        ? 'Direct access to official Jayabaya academic portals, online learning, digital library, and admissions.'
+                        : 'Akses langsung menuju ekosistem digital resmi Universitas Jayabaya untuk perkuliahan, riset, dan pendaftaran.'}
                     </p>
                   </div>
 
-                  <span className="relative z-10 pt-3 border-t border-white/15 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--color-accent)] group-hover:text-[#FFE2B5]">
-                    <span>{tr(srv.labelTombol)}</span>
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </span>
-                </a>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ name: 'layanan' })}
+                    className="btn-lift inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/8 border border-white/20 hover:bg-[#ffb72b] hover:border-[#ffb72b] hover:text-[#061332] self-start sm:self-auto cursor-pointer shrink-0 transition-colors"
+                  >
+                    <span>{t.home.portalAll}</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label={isEn ? 'Filter digital campus services' : 'Filter layanan digital kampus'}
+                  className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2"
+                >
+                  {SERVICE_FILTER_TABS.map((tab) => {
+                    const isSelected = serviceCategory === tab.key;
+                    const count =
+                      tab.key === 'Semua'
+                        ? DIGITAL_SERVICES.length
+                        : DIGITAL_SERVICES.filter((s) => s.kategori === tab.key).length;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setServiceCategory(tab.key)}
+                        className={`relative pb-2 text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'text-white font-bold'
+                            : 'text-slate-300/75 hover:text-white font-medium'
+                        }`}
+                      >
+                        <span>{isEn ? tab.labelEn : tab.labelId}</span>
+                        <span className="ml-1.5 font-mono text-[11px] tabular-nums text-[#ffd166]/90">
+                          {String(count).padStart(2, '0')}
+                        </span>
+                        {isSelected && (
+                          <motion.span
+                            layoutId="home-portal-tab-underline"
+                            transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                            aria-hidden="true"
+                            className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#ffb72b]"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
+
+              <div
+                className={`grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch ${
+                  visibleServices.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
+                }`}
+              >
+                {visibleServices.map((srv) => {
+                  const globalIdx = DIGITAL_SERVICES.findIndex((item) => item.id === srv.id);
+                  const numLabel = String(globalIdx + 1).padStart(2, '0');
+                  const accent = getServiceAccent(srv.kategori);
+                  const host = extractServiceHost(srv.url);
+                  return (
+                    <a
+                      key={srv.id}
+                      href={srv.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseMove={(e) => {
+                        handleSpotlightMove(e);
+                        handleTiltMove(e);
+                      }}
+                      onMouseLeave={handleTiltLeave}
+                      className="portal-spotlight-card tilt-3d-card relative overflow-hidden h-full rounded-2xl bg-[#0b1f4d]/72 hover:bg-[#0e265d]/86 backdrop-blur-md border border-white/12 hover:border-[#ffd166]/50 shadow-[0_14px_32px_-20px_rgba(0,0,0,0.6)] p-5 sm:p-6 flex flex-col justify-between gap-4 group"
+                    >
+                      {/* Garis aksen kategori tipis di tepi atas */}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${accent.bar} opacity-75 group-hover:opacity-100 transition-opacity`}
+                      />
+                      {/* Angka watermark arsitektural tipis di kanan atas */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none select-none absolute -top-2 right-3 font-display text-[60px] font-black leading-none text-white/[0.045] group-hover:text-white/[0.085] tabular-nums transition-colors"
+                      >
+                        {numLabel}
+                      </span>
+
+                      <div className="relative z-10 space-y-3">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className={`w-10 h-10 rounded-xl bg-white/[0.06] border ${accent.iconBorder} flex items-center justify-center shrink-0 transition-colors`}
+                            >
+                              {renderPortalAnimatedIcon(srv.id)}
+                            </div>
+                            <div className="min-w-0">
+                              <p className={`font-mono text-[11px] font-bold uppercase tracking-wider tabular-nums ${accent.code}`}>
+                                {numLabel} · {srv.kode}
+                              </p>
+                              <p className="text-[11px] text-slate-300/75 truncate">
+                                {tr(srv.kategori)}
+                              </p>
+                            </div>
+                          </div>
+                          <ArrowUpRight
+                            className="w-4 h-4 text-slate-400 group-hover:text-[#ffd166] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                            aria-hidden="true"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <h3 className={`font-display text-base sm:text-lg font-bold leading-snug transition-colors ${accent.title}`}>
+                            {tr(srv.nama)}
+                          </h3>
+                          <p className="text-xs sm:text-[13px] text-slate-200/80 leading-relaxed line-clamp-2">
+                            {tr(srv.deskripsi)}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="relative z-10 pt-3 border-t border-white/12 flex items-center justify-between gap-3">
+                        <span className="font-mono text-[11px] text-slate-300/75 group-hover:text-slate-100/95 truncate transition-colors">
+                          {host}
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ffd166] group-hover:text-white shrink-0 transition-colors">
+                          <span>{isEn ? 'Open' : 'Buka'}</span>
+                          <ArrowRight
+                            className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+
+              {/* Pita direktori domain resmi Universitas Jayabaya */}
+              <div className="mt-10 pt-5 border-t border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-[11px] text-slate-300/70">
+                <p className="font-mono uppercase tracking-[0.14em] text-[#ffd166]/85 shrink-0">
+                  {isEn ? 'Official Domains' : 'Domain Resmi'}
+                </p>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono">
+                  {DIGITAL_SERVICES.map((srv) => (
+                    <a
+                      key={`dir-${srv.id}`}
+                      href={srv.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap hover:text-[#ffd166] transition-colors"
+                    >
+                      {extractServiceHost(srv.url)}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 9. KALENDER AKADEMIK — Buku jadwal bersih di atas kanvas putih */}
       <section id="kalender-akademik" className="relative py-20 lg:py-24 bg-white border-b border-slate-200/80 overflow-hidden">
@@ -1309,7 +1729,7 @@ export function HomePage({
             </ScrollReveal>
 
             <ScrollReveal delayMs={90} className="lg:col-span-8">
-              <ol className="bento-surface divide-y divide-slate-200/80 overflow-hidden">
+              <ol className="bento-surface relative divide-y divide-slate-200/75 overflow-hidden">
                 {calendarHighlights.map((item, idx) => (
                   <motion.li
                     key={item.id}
@@ -1321,22 +1741,22 @@ export function HomePage({
                       delay: idx * 0.055,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="relative z-10 px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--color-soft)]/55 transition-colors"
+                    className="group relative z-10 px-6 py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--color-soft)]/65 transition-colors"
                   >
                     <div className="flex items-start gap-4">
-                      <span className="font-mono text-sm font-extrabold text-[var(--color-primary)] tabular-nums pt-0.5 shrink-0">
+                      <span className="w-8 h-8 rounded-full bg-[#eef4fc] border border-[#1e56d9]/20 group-hover:bg-[#0b1f50] group-hover:border-[#f5b82e] flex items-center justify-center font-mono text-[11px] font-extrabold text-[var(--color-primary)] group-hover:text-[#ffd166] tabular-nums shrink-0 transition-colors">
                         0{idx + 1}
                       </span>
                       <div>
                         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                           {tr(item.bagian)}
                         </p>
-                        <p className="font-display text-sm sm:text-base font-bold text-[var(--color-ink)] mt-0.5">
+                        <p className="font-display text-sm sm:text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-primary)] mt-0.5 transition-colors">
                           {tr(item.kegiatan)}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-xs sm:text-sm font-semibold text-[var(--color-primary-dark)] tabular-nums sm:text-right shrink-0 pl-8 sm:pl-0">
+                    <span className="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary-dark)] tabular-nums sm:text-right shrink-0 pl-12 sm:pl-0">
                       {tr(item.periode)}
                     </span>
                   </motion.li>
@@ -1449,12 +1869,13 @@ export function HomePage({
               {visibleAlumniStories.map((alumni, idx) => (
                 <article
                   key={alumni.id}
-                  className="group tech-glass-card snap-start shrink-0 w-[86%] sm:w-[47%] lg:w-[calc((100%-3rem)/3)] rounded-2xl p-7 sm:p-8 flex flex-col justify-between gap-7"
+                  onMouseMove={handleSpotlightMove}
+                  className="portal-spotlight-card group tech-glass-card snap-start shrink-0 w-[86%] sm:w-[47%] lg:w-[calc((100%-3rem)/3)] rounded-2xl p-7 sm:p-8 flex flex-col justify-between gap-7"
                 >
-                  <div className="space-y-4">
+                  <div className="relative z-10 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <Quote
-                        className="w-7 h-7 text-[#f5b82e]/85"
+                        className="w-7 h-7 text-[#f5b82e]/90"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-[11px] font-semibold tracking-wider text-blue-200/55 tabular-nums">
@@ -1466,12 +1887,12 @@ export function HomePage({
                     </p>
                   </div>
 
-                  <div className="pt-5 border-t border-white/12 flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-full overflow-hidden ring-2 ring-[#f5b82e]/50 ring-offset-2 ring-offset-[#102860] bg-[#142d6b] shrink-0">
+                  <div className="relative z-10 pt-5 border-t border-white/12 flex items-center gap-4">
+                    <div className="w-15 h-15 rounded-full overflow-hidden ring-2 ring-[#f5b82e]/65 ring-offset-2 ring-offset-[#102860] bg-[#142d6b] shrink-0 shadow-[0_6px_18px_rgba(4,12,34,0.45)]">
                       <ResilientImage
-                        src={alumni.foto || PERSON_AVATAR}
+                        src={resolveAlumniPortrait(alumni)}
                         alt={alumni.nama}
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
                         fallbackTitle={alumni.nama}
                       />
                     </div>
@@ -1533,7 +1954,11 @@ export function HomePage({
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
             {/* Dark Architectural Info Panel */}
-            <ScrollReveal className="lg:col-span-5 bg-mesh-sapphire text-white rounded-2xl border border-white/12 p-7 sm:p-9 flex flex-col justify-between gap-6 relative overflow-hidden">
+            <ScrollReveal className="lg:col-span-5 bg-mesh-sapphire text-white rounded-2xl border border-white/14 p-7 sm:p-9 flex flex-col justify-between gap-6 relative overflow-hidden shadow-[0_20px_42px_-20px_rgba(7,20,52,0.58)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#f5b82e]/90 to-transparent"
+              />
               <div className="relative z-10 space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f5c451]">
                   {t.home.contactTag}

@@ -37,8 +37,25 @@ export function PageHeaderBackdrop({
         className="absolute inset-0 bg-gradient-to-t from-[#061230]/65 via-transparent to-[#061230]/28 pointer-events-none"
         aria-hidden="true"
       />
+      {/* Pola titik arsitektural super halus agar header subhalaman terasa berlapis & rapi */}
       <div
-        className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#f5b82e]/50 to-transparent pointer-events-none"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-22"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(147, 197, 253, 0.28) 1px, transparent 1px)',
+          backgroundSize: '30px 30px',
+        }}
+      />
+      <div
+        className="hidden lg:block absolute inset-x-8 top-[104px] bottom-6 pointer-events-none"
+        aria-hidden="true"
+      >
+        <span className="absolute left-0 bottom-0 w-5 h-5 border-l border-b border-[#f5b82e]/40" />
+        <span className="absolute right-0 bottom-0 w-5 h-5 border-r border-b border-white/25" />
+      </div>
+      <div
+        className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f5b82e]/65 to-transparent pointer-events-none"
         aria-hidden="true"
       />
     </>

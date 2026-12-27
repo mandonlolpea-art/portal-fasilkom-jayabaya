@@ -2,8 +2,10 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import type {
+  FacultySettingsPayload,
   MeetingAgenda,
   MeetingStatus,
+  OrmawaItem,
   WorkProgram,
   WorkProgramStatus,
 } from '../../types/faculty';
@@ -16,8 +18,10 @@ import {
   deleteAdminMeeting,
   deleteAdminWorkProgram,
   saveAdminMeeting,
+  saveAdminSettings,
   saveAdminWorkProgram,
 } from '../../utils/portalApi';
+import { DEFAULT_ORMAWA_ITEMS, sanitizeSlugText } from '../../utils/serverValidation';
 import { ResilientImage } from '../ResilientImage';
 import {
   AdminImageField,
@@ -32,11 +36,12 @@ const PROKER_STATUSES: WorkProgramStatus[] = [
 ];
 const MEETING_STATUSES: MeetingStatus[] = ['Direncanakan', 'Terlaksana'];
 
-type OpsSubView = 'semua' | 'proker' | 'rapat';
+type OpsSubView = 'semua' | 'proker' | 'rapat' | 'ormawa';
 
 export function AdminOperationsTab({
   workPrograms,
   meetingAgendas,
+  settings,
   canEdit,
   onSuccess,
   onError,
@@ -44,6 +49,7 @@ export function AdminOperationsTab({
 }: {
   workPrograms: WorkProgram[];
   meetingAgendas: MeetingAgenda[];
+  settings: FacultySettingsPayload;
   canEdit: boolean;
   onSuccess: (msg: string) => Promise<void> | void;
   onError: (msg: string) => void;
@@ -52,6 +58,7 @@ export function AdminOperationsTab({
   const [subView, setSubView] = useState<OpsSubView>('semua');
   const prokerSectionRef = useRef<HTMLElement | null>(null);
   const meetingSectionRef = useRef<HTMLElement | null>(null);
+  const ormawaSectionRef = useRef<HTMLElement | null>(null);
 
   // State Program Kerja
   const [editingProkerId, setEditingProkerId] = useState<string | undefined>(
@@ -93,6 +100,91 @@ export function AdminOperationsTab({
     FieldErrors<'hari' | 'bulan' | 'tahun' | 'judul' | 'waktu' | 'tempat' | 'pemimpin' | 'ringkas'>
   >({});
   const [savingMeeting, setSavingMeeting] = useState(false);
+
+  // State Organisasi Mahasiswa (tersimpan di faculty_settings.ormawa)
+  const ormawaList: OrmawaItem[] = Array.isArray(settings.ormawa)
+    ? settings.ormawa
+    : DEFAULT_ORMAWA_ITEMS;
+  const [editingOrmawaId, setEditingOrmawaId] = useState<string | undefined>(undefined);
+  const [ormawaForm, setOrmawaForm] = useState<Omit<OrmawaItem, 'id'>>({
+    singkatan: '',
+    nama: '',
+    peran: 'Organisasi',
+    deskripsi: '',
+    logo: '',
+    tautan: '',
+  });
+  const [savingOrmawa, setSavingOrmawa] = useState(false);
+
+  const resetOrmawaForm = () => {
+    setEditingOrmawaId(undefined);
+    setOrmawaForm({
+      singkatan: '',
+      nama: '',
+      peran: 'Organisasi',
+      deskripsi: '',
+      logo: '',
+      tautan: '',
+    });
+  };
+
+  const handleSaveOrmawa = async (e: FormEvent) => {
+    e.preventDefault();
+    const nama = ormawaForm.nama.trim();
+    const singkatan = ormawaForm.singkatan.trim() || nama.slice(0, 6).toUpperCase();
+    const peran = ormawaForm.peran.trim() || 'Organisasi';
+    const deskripsi = ormawaForm.deskripsi.trim();
+    const logo = ormawaForm.logo?.trim() || '';
+    const tautan = ormawaForm.tautan?.trim() || '';
+
+    if (nama.length < 2) {
+      onError('Nama organisasi mahasiswa minimal 2 karakter.');
+      return;
+    }
+    if (deskripsi.length < 6) {
+      onError('Deskripsi singkat organisasi minimal 6 karakter.');
+      return;
+    }
+    if (tautan && !/^https?:\/\//i.test(tautan)) {
+      onError('Tautan resmi harus diawali https:// atau http://.');
+      return;
+    }
+
+    setSavingOrmawa(true);
+    try {
+      const nextId =
+        editingOrmawaId ||
+        sanitizeSlugText(singkatan || nama) ||
+        `ormawa-${Date.now()}`;
+      const newItem: OrmawaItem = {
+        id: nextId,
+        singkatan,
+        nama,
+        peran,
+        deskripsi,
+        ...(logo ? { logo } : {}),
+        ...(tautan ? { tautan } : {}),
+      };
+      const nextList = editingOrmawaId
+        ? ormawaList.map((item) => (item.id === editingOrmawaId ? newItem : item))
+        : [...ormawaList, newItem];
+
+      await saveAdminSettings({
+        ...settings,
+        ormawa: nextList,
+      });
+      resetOrmawaForm();
+      await onSuccess(
+        editingOrmawaId
+          ? 'Data organisasi mahasiswa berhasil diperbarui.'
+          : 'Organisasi mahasiswa baru berhasil ditambahkan.',
+      );
+    } catch (err) {
+      onError(err instanceof Error ? err.message : 'Gagal menyimpan data Ormawa.');
+    } finally {
+      setSavingOrmawa(false);
+    }
+  };
 
   const resetProkerForm = () => {
     setEditingProkerId(undefined);
@@ -189,9 +281,10 @@ export function AdminOperationsTab({
         </span>
         {(
           [
-            { id: 'semua', label: 'Semua Bagian (2)' },
+            { id: 'semua', label: 'Semua Bagian (3)' },
             { id: 'proker', label: `Program Kerja (${workPrograms.length})` },
             { id: 'rapat', label: `Agenda Rapat (${meetingAgendas.length})` },
+            { id: 'ormawa', label: `Ormawa (${ormawaList.length})` },
           ] as const
         ).map((tab) => (
           <button
@@ -894,6 +987,264 @@ export function AdminOperationsTab({
                           })
                         }
                         aria-label={`Hapus '${ag.judul}'`}
+                        className="p-1.5 rounded border border-slate-200 text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 3. Admin — Organisasi Mahasiswa (Ormawa) */}
+      {(subView === 'semua' || subView === 'ormawa') && (
+        <section
+          ref={ormawaSectionRef}
+          className="bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+        >
+          <AdminSectionHeader
+            title="Admin — Organisasi Mahasiswa (Ormawa)"
+            description="Kelola daftar SEMA, BPM, HMSI, atau organisasi lainnya yang tampil di halaman /ormawa."
+            badgeText={`${ormawaList.length} organisasi`}
+          />
+
+          {canEdit && (
+            <form
+              onSubmit={handleSaveOrmawa}
+              className="space-y-4 pb-5 border-b border-slate-200"
+            >
+              {editingOrmawaId && (
+                <div className="px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-xs font-medium text-[#0e224d]">
+                  Sedang mengubah organisasi: <strong>{ormawaForm.nama}</strong>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div className="md:col-span-2">
+                  <label
+                    htmlFor="ormawa-singkatan"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Singkatan
+                  </label>
+                  <input
+                    id="ormawa-singkatan"
+                    type="text"
+                    maxLength={16}
+                    value={ormawaForm.singkatan}
+                    onChange={(e) =>
+                      setOrmawaForm((p) => ({ ...p, singkatan: e.target.value.toUpperCase() }))
+                    }
+                    placeholder="SEMA"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
+                  />
+                </div>
+
+                <div className="md:col-span-4">
+                  <label
+                    htmlFor="ormawa-nama"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Nama Organisasi
+                  </label>
+                  <input
+                    id="ormawa-nama"
+                    type="text"
+                    required
+                    value={ormawaForm.nama}
+                    onChange={(e) =>
+                      setOrmawaForm((p) => ({ ...p, nama: e.target.value }))
+                    }
+                    placeholder="Senat Mahasiswa"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
+                  />
+                </div>
+
+                <div className="md:col-span-2">
+                  <label
+                    htmlFor="ormawa-peran"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Peran / Jenis
+                  </label>
+                  <input
+                    id="ormawa-peran"
+                    type="text"
+                    value={ormawaForm.peran}
+                    onChange={(e) =>
+                      setOrmawaForm((p) => ({ ...p, peran: e.target.value }))
+                    }
+                    placeholder="Legislatif"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
+                  />
+                </div>
+
+                <div className="md:col-span-4">
+                  <label
+                    htmlFor="ormawa-tautan"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Tautan Resmi (Opsional)
+                  </label>
+                  <input
+                    id="ormawa-tautan"
+                    type="url"
+                    value={ormawaForm.tautan ?? ''}
+                    onChange={(e) =>
+                      setOrmawaForm((p) => ({ ...p, tautan: e.target.value }))
+                    }
+                    placeholder="https://instagram.com/..."
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
+                  />
+                </div>
+
+                <div className="md:col-span-12">
+                  <label
+                    htmlFor="ormawa-deskripsi"
+                    className="block text-xs font-semibold text-slate-700 mb-1"
+                  >
+                    Deskripsi Singkat (1 kalimat, maks. 180 karakter)
+                  </label>
+                  <input
+                    id="ormawa-deskripsi"
+                    type="text"
+                    required
+                    maxLength={180}
+                    value={ormawaForm.deskripsi}
+                    onChange={(e) =>
+                      setOrmawaForm((p) => ({ ...p, deskripsi: e.target.value }))
+                    }
+                    placeholder="Penyalur aspirasi dan koordinasi kemahasiswaan FIK."
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
+                  />
+                </div>
+              </div>
+
+              <AdminImageField
+                id="ormawa-logo-url"
+                label="Logo Organisasi (Opsional — kosongkan untuk memakai Logo Universitas Jayabaya)"
+                value={ormawaForm.logo ?? ''}
+                onChange={(url) => setOrmawaForm((p) => ({ ...p, logo: url }))}
+                onError={onError}
+              />
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={savingOrmawa}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1e56d9] hover:bg-[#0e224d] disabled:opacity-60 rounded-lg cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {savingOrmawa
+                      ? 'Menyimpan...'
+                      : editingOrmawaId
+                        ? 'Perbarui Ormawa'
+                        : 'Tambah Ormawa'}
+                  </span>
+                </button>
+                {editingOrmawaId && (
+                  <button
+                    type="button"
+                    onClick={resetOrmawaForm}
+                    className="px-3 py-2 text-xs font-semibold text-slate-600 border border-slate-300 rounded-lg cursor-pointer"
+                  >
+                    Batal Ubah
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+
+          <div className="divide-y divide-slate-200">
+            {ormawaList.length === 0 ? (
+              <p className="py-6 text-center text-xs text-slate-500">
+                Belum ada organisasi mahasiswa tersimpan.
+              </p>
+            ) : (
+              ormawaList.map((org) => (
+                <div
+                  key={org.id}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-xl border border-slate-200 bg-slate-50 p-1.5 flex items-center justify-center shrink-0">
+                      {org.logo ? (
+                        <ResilientImage
+                          src={org.logo}
+                          alt={org.nama}
+                          className="w-full h-full object-contain"
+                          fallbackTitle={org.singkatan}
+                        />
+                      ) : (
+                        <img
+                          src="/images/logo-unjaya.png"
+                          alt={org.nama}
+                          className="w-full h-full object-contain"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-xs text-slate-500">
+                        <span className="font-mono font-bold text-[#1e56d9]">
+                          {org.singkatan}
+                        </span>{' '}
+                        · {org.peran}
+                        {org.tautan ? ' · Ada tautan resmi' : ''}
+                      </p>
+                      <p className="text-sm font-semibold text-slate-900 truncate">
+                        {org.nama}
+                      </p>
+                      <p className="text-xs text-slate-600 line-clamp-1">
+                        {org.deskripsi}
+                      </p>
+                    </div>
+                  </div>
+                  {canEdit && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingOrmawaId(org.id);
+                          setOrmawaForm({
+                            singkatan: org.singkatan,
+                            nama: org.nama,
+                            peran: org.peran,
+                            deskripsi: org.deskripsi,
+                            logo: org.logo ?? '',
+                            tautan: org.tautan ?? '',
+                          });
+                          ormawaSectionRef.current?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          });
+                        }}
+                        aria-label={`Ubah '${org.nama}'`}
+                        className="p-1.5 rounded border border-slate-200 text-[#1e56d9] hover:bg-blue-50 cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onAskDelete({
+                            title: 'Hapus organisasi ini?',
+                            description: `Organisasi "${org.nama}" akan dihapus dari halaman /ormawa.`,
+                            onConfirm: async () => {
+                              await saveAdminSettings({
+                                ...settings,
+                                ormawa: ormawaList.filter((item) => item.id !== org.id),
+                              });
+                              if (editingOrmawaId === org.id) resetOrmawaForm();
+                              await onSuccess('Organisasi mahasiswa berhasil dihapus.');
+                            },
+                          })
+                        }
+                        aria-label={`Hapus '${org.nama}'`}
                         className="p-1.5 rounded border border-slate-200 text-red-700 hover:bg-red-50 cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />

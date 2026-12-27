@@ -27,11 +27,14 @@ export interface NextAuthContext {
 const DEFAULT_JSON_LIMIT_BYTES = 256 * 1024;
 const MAX_CAPTCHA_NONCES = 250;
 
+const MAX_PUBLIC_RATE_LIMIT_KEYS = 500;
+
 // Persist singleton throttle & nonce store across hot-reloads in dev
 const globalSecurity = globalThis as unknown as {
   _fikLoginThrottle?: ReturnType<typeof createLoginThrottle>;
   _fikUsedCaptchaNonces?: Map<string, number>;
   _fikDummyScryptHash?: string;
+  _fikPublicRateLimits?: Map<string, number[]>;
 };
 
 export const masterLoginThrottle =
@@ -79,8 +82,12 @@ export function consumeCaptchaNonce(nonce: string, expTimestamp: number): boolea
 }
 
 export function getClientIp(req: Request): string {
-  const cfIp = req.headers.get('cf-connecting-ip')?.trim();
-  if (cfIp) return cfIp;
+  if (process.env['TRUST_CLOUDFLARE_IP'] === 'true') {
+    const cfIp = req.headers.get('cf-connecting-ip')?.trim();
+    if (cfIp) return cfIp;
+  }
+  const vercelIp = req.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim();
+  if (vercelIp) return vercelIp;
   const xff = req.headers.get('x-forwarded-for');
   if (xff) {
     const first = xff.split(',')[0]?.trim();
@@ -89,6 +96,46 @@ export function getClientIp(req: Request): string {
   const realIp = req.headers.get('x-real-ip')?.trim();
   if (realIp) return realIp;
   return 'unknown';
+}
+
+const publicRateLimits =
+  globalSecurity._fikPublicRateLimits ??
+  (globalSecurity._fikPublicRateLimits = new Map<string, number[]>());
+
+export function checkPublicRateLimit(
+  bucket: string,
+  ip: string,
+  maxRequests: number,
+  windowMs: number,
+): { allowed: true } | { allowed: false; retryAfterSec: number } {
+  const now = Date.now();
+  const cutoff = now - windowMs;
+  const key = `${bucket}:${ip || 'unknown'}`;
+
+  if (publicRateLimits.size >= MAX_PUBLIC_RATE_LIMIT_KEYS) {
+    for (const [existingKey, timestamps] of publicRateLimits.entries()) {
+      const latest = timestamps[timestamps.length - 1] ?? 0;
+      if (latest <= cutoff) publicRateLimits.delete(existingKey);
+    }
+    while (publicRateLimits.size >= MAX_PUBLIC_RATE_LIMIT_KEYS) {
+      const oldestKey = publicRateLimits.keys().next().value;
+      if (oldestKey === undefined) break;
+      publicRateLimits.delete(oldestKey);
+    }
+  }
+
+  const existing = publicRateLimits.get(key) ?? [];
+  const recent = existing.filter((ts) => ts > cutoff);
+
+  if (recent.length >= maxRequests) {
+    publicRateLimits.set(key, recent);
+    const retryAfterSec = Math.max(1, Math.ceil((recent[0] + windowMs - now) / 1000));
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  publicRateLimits.set(key, recent);
+  return { allowed: true };
 }
 
 export function jsonNoStore(data: unknown, init?: ResponseInit): NextResponse {

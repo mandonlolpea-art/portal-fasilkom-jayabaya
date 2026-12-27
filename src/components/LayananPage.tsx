@@ -1,5 +1,6 @@
 // # File halaman Layanan Digital (/layanan): tema Deep Sapphire, akses SIAKAD Mahasiswa, SIAKAD Dosen, LMS, E-Library, dan PMB Universitas Jayabaya
 import { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowUpRight,
   Award,
@@ -118,7 +119,7 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
   const showPmbSpotlight = filter === 'Semua' || filter === 'Pendaftaran PMB';
 
   return (
-    <div className="bg-white-silicon min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
+    <div className="editorial-grid-bg min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
       {/* Header Layanan dengan Foto Laboratorium Fakultas */}
       <section className="relative bg-[#0b2358] text-white border-b border-white/15 overflow-hidden">
         <PageHeaderBackdrop
@@ -147,11 +148,7 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
         </div>
       </section>
 
-      <section className="relative bg-white-silicon overflow-hidden">
-        <div
-          className="bg-grid-silicon absolute inset-0 pointer-events-none"
-          aria-hidden="true"
-        />
+      <section className="relative overflow-hidden">
         <SiliconChipWatermark />
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-12">
           {/* Filter Kategori Layanan */}
@@ -159,8 +156,8 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
             <div>
               <h2 className="font-display text-xl sm:text-2xl font-extrabold heading-jayabaya-blue">
                 {isEn
-                  ? 'Directory of Systems & Official Portals'
-                  : 'Direktori Sistem & Portal Resmi'}
+                  ? 'Directory of Systems & Campus Links'
+                  : 'Direktori Sistem & Tautan Kampus'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
                 {isEn
@@ -185,32 +182,60 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
                   'Dosen & Riset',
                   'Pendaftaran PMB',
                 ] as const
-              ).map((cat) => (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === cat}
-                  onClick={() => setFilter(cat)}
-                  className={`btn-lift px-4 py-2 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 cursor-pointer ${
-                    filter === cat
-                      ? 'bg-[var(--color-accent)] text-[var(--color-ink)] font-bold shadow-sm'
-                      : 'bg-white text-slate-700 border border-[#1e56d9]/18 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                  }`}
-                >
-                  {filterLabel(cat)}
-                </button>
-              ))}
+              ).map((cat) => {
+                const isSelected = filter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setFilter(cat)}
+                    className={`relative px-4 py-2 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'text-[var(--color-ink)] font-bold'
+                        : 'bg-white text-slate-700 border border-[#1e56d9]/18 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="layanan-category-pill"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 460,
+                          damping: 36,
+                        }}
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-[var(--color-accent)] shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{filterLabel(cat)}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Sorotan Khusus PMB Universitas Jayabaya (Kontras Deep Sapphire) */}
           {showPmbSpotlight && (
             <ScrollReveal>
-              <div className="relative bg-mesh-sapphire text-white rounded-[1.75rem] border border-[#60a5fa]/35 p-6 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden group">
-                <div className="bg-grid-faint absolute inset-0 pointer-events-none" aria-hidden="true" />
+              <div className="relative services-hub-bg text-white rounded-[1.75rem] border border-[#60a5fa]/35 p-6 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden group">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/65 to-transparent"
+                />
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 480 400"
+                  fill="none"
+                  className="pointer-events-none select-none absolute -top-12 -right-16 w-[380px] h-auto opacity-[0.16]"
+                >
+                  <circle cx="310" cy="170" r="95" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="4 6" />
+                  <circle cx="310" cy="170" r="160" stroke="#ffb72b" strokeWidth="1" strokeDasharray="2 10" opacity="0.7" />
+                  <circle cx="215" cy="170" r="3" fill="#ffd166" />
+                  <circle cx="310" cy="10" r="3" fill="#7dd3fc" />
+                </svg>
                 <CircuitBackdrop variant="card" />
-                <SiliconChipWatermark tone="dark" />
                 <TechCornerSheen tone="dark" variant="featured" />
                 <div className="relative z-10 lg:col-span-5 space-y-3.5">
                   <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-accent)]">
@@ -293,7 +318,7 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
                 {academicServices.map((srv) => (
                   <article
                     key={srv.id}
-                    className="bento-surface rounded-[1.75rem] relative overflow-hidden p-6 sm:p-7 flex flex-col justify-between gap-6 group"
+                    className="bento-surface top-rule-sweep hover-lift-card rounded-[1.75rem] relative p-6 sm:p-7 flex flex-col justify-between gap-6 group"
                   >
                     <TechCornerSheen tone="light" />
                     <PortalCardCircuitCorner tone="light" />

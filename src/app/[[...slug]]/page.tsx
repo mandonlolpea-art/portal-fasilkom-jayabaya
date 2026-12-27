@@ -65,14 +65,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title: article ? article.judul : 'Detail Artikel',
         description: article
           ? article.isi.replace(/\s+/g, ' ').slice(0, 155)
-          : 'Baca selengkapnya artikel dan berita resmi Fakultas Ilmu Komputer Universitas Jayabaya.',
+          : 'Baca selengkapnya artikel dan berita pada website dummy Fakultas Ilmu Komputer Universitas Jayabaya.',
       };
     }
     case 'kalender-akademik':
       return {
         title: 'Kalender Akademik',
         description:
-          'Jadwal resmi perkuliahan, UTS, UAS, semester antara, dan hari libur Universitas Jayabaya.',
+          'Simulasi jadwal perkuliahan, UTS, UAS, semester antara, dan hari libur pada website dummy Universitas Jayabaya.',
       };
     case 'dosen':
       return {

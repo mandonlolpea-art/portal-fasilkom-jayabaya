@@ -13,6 +13,7 @@ import type {
   IkatanAlumniPengurus,
   IkatanAlumniProgram,
   MeetingStatus,
+  OrmawaItem,
   ResearchType,
   UserRole,
   WorkProgramStatus,
@@ -85,8 +86,8 @@ export function isSafeAssetUrl(raw: unknown): boolean {
   if (typeof raw !== 'string') return false;
   const trimmed = raw.trim();
   if (!trimmed || trimmed.length > 500) return false;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) {
-    return !/[\s<>"'`]/.test(trimmed);
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.startsWith('/\\')) {
+    return !/[\s<>"'`\\]/.test(trimmed);
   }
   try {
     const parsed = new URL(trimmed);
@@ -638,6 +639,95 @@ export function parseIkatanAlumniPayload(raw: unknown):
   };
 }
 
+export const DEFAULT_ORMAWA_ITEMS: OrmawaItem[] = [
+  {
+    id: 'sema-fik',
+    singkatan: 'SEMA',
+    nama: 'Senat Mahasiswa',
+    peran: 'Legislatif',
+    deskripsi: 'Penyalur aspirasi dan koordinasi kemahasiswaan FIK.',
+    logo: '',
+    tautan: '',
+  },
+  {
+    id: 'bpm-fik',
+    singkatan: 'BPM',
+    nama: 'Badan Perwakilan Mahasiswa',
+    peran: 'Pengawasan',
+    deskripsi: 'Pengawasan, legislasi, dan evaluasi program mahasiswa.',
+    logo: '',
+    tautan: '',
+  },
+  {
+    id: 'hmsi-fik',
+    singkatan: 'HMSI',
+    nama: 'Himpunan Mahasiswa Sistem Informasi',
+    peran: 'Himpunan',
+    deskripsi: 'Kolaborasi akademik, teknologi, dan pengembangan karier.',
+    logo: '',
+    tautan: '',
+  },
+];
+
+export function parseOrmawaListPayload(raw: unknown):
+  | { ok: true; data: OrmawaItem[] }
+  | { ok: false; error: string } {
+  if (raw === undefined || raw === null) {
+    return { ok: true, data: DEFAULT_ORMAWA_ITEMS.map((item) => ({ ...item })) };
+  }
+  if (!Array.isArray(raw)) {
+    return { ok: false, error: 'Format daftar Ormawa tidak valid.' };
+  }
+  const items: OrmawaItem[] = [];
+  const seenIds = new Set<string>();
+  for (const [idx, entry] of raw.slice(0, 12).entries()) {
+    if (!isPlainObject(entry)) continue;
+    const nama = cleanText(entry.nama, 120);
+    if (nama.length < 2) {
+      return { ok: false, error: 'Nama organisasi mahasiswa minimal 2 karakter.' };
+    }
+    const rawId = sanitizeSlugText(cleanText(entry.id, 60)) || sanitizeSlugText(nama) || `ormawa-${idx + 1}`;
+    let id = rawId;
+    let suffix = 2;
+    while (seenIds.has(id)) {
+      id = `${rawId}-${suffix++}`;
+    }
+    seenIds.add(id);
+
+    const singkatan = cleanText(entry.singkatan, 16) || nama.slice(0, 6).toUpperCase();
+    const peran = cleanText(entry.peran, 40) || 'Organisasi';
+    const deskripsi = cleanText(entry.deskripsi, 180);
+    if (deskripsi.length < 6) {
+      return { ok: false, error: `Deskripsi singkat "${nama}" minimal 6 karakter.` };
+    }
+    const logo = cleanText(entry.logo, 500);
+    if (logo && !isSafeAssetUrl(logo)) {
+      return { ok: false, error: `URL logo "${nama}" harus berupa path lokal (/) atau URL http/https.` };
+    }
+    const tautan = cleanText(entry.tautan, 500);
+    if (tautan) {
+      try {
+        const parsedUrl = new URL(tautan);
+        if (parsedUrl.protocol !== 'https:' && parsedUrl.protocol !== 'http:') {
+          return { ok: false, error: `Tautan "${nama}" harus diawali https:// atau http://.` };
+        }
+      } catch {
+        return { ok: false, error: `Format tautan "${nama}" tidak valid.` };
+      }
+    }
+    items.push({
+      id,
+      singkatan,
+      nama,
+      peran,
+      deskripsi,
+      ...(logo ? { logo } : {}),
+      ...(tautan ? { tautan } : {}),
+    });
+  }
+  return { ok: true, data: items };
+}
+
 export function parseFacultySettingsPayload(body: unknown) {
   if (!isPlainObject(body)) {
     return { ok: false as const, error: 'Format pengaturan fakultas tidak valid.' };
@@ -733,6 +823,11 @@ export function parseFacultySettingsPayload(body: unknown) {
     return { ok: false as const, error: parsedIkatan.error };
   }
 
+  const parsedOrmawa = parseOrmawaListPayload(body.ormawa);
+  if (!parsedOrmawa.ok) {
+    return { ok: false as const, error: parsedOrmawa.error };
+  }
+
   return {
     ok: true as const,
     data: {
@@ -745,6 +840,7 @@ export function parseFacultySettingsPayload(body: unknown) {
       contactInfo,
       heroConfig: parsedHero.data,
       ikatanAlumni: parsedIkatan.data,
+      ormawa: parsedOrmawa.data,
     } satisfies FacultySettingsPayload,
   };
 }

@@ -457,7 +457,7 @@ export function Navbar({
             <span className="h-3.5 w-px bg-white/20" aria-hidden="true" />
 
             <div
-              aria-label="Kontak cepat dan media sosial resmi Fakultas Ilmu Komputer"
+              aria-label="Kontak cepat dan media sosial Fakultas Ilmu Komputer"
               className="inline-flex items-center gap-3"
             >
               {TOP_SOCIAL_LINKS.map((soc) => (
@@ -1193,8 +1193,12 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Tingkat 2 (Mobile < lg): Bar Satu Baris Ringkas & Rapi */}
-      <div className="lg:hidden pointer-events-auto relative z-20 h-[70px] bg-[#0b225d] border-b border-[#ff9d1a]/25 shadow-lg">
+      {/* Tingkat 2 (Mobile < lg): Bar Satu Baris Ringkas, Kaca Safir & Rapi */}
+      <div className="lg:hidden pointer-events-auto relative z-20 h-[70px] bg-[#0b225d]/95 backdrop-blur-md border-b border-[#ff9d1a]/35 shadow-lg">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/55 to-transparent"
+        />
         <div className="h-full px-4 sm:px-6 flex items-center justify-between gap-3">
           <button
             type="button"

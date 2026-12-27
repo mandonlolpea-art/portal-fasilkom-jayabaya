@@ -1,7 +1,8 @@
 -- ============================================================================
--- Website Fakultas Ilmu Komputer Universitas Jayabaya
--- Ekspor Skema & Data Awal Database (MySQL 8.0+ / MariaDB 10.4+)
--- Disertakan untuk kompatibilitas hosting gratis phpMyAdmin / MySQL pada penilaian lomba
+-- Website Dummy Fakultas Ilmu Komputer Universitas Jayabaya
+-- Arsip Referensi Skema Awal MySQL 8.0+ / MariaDB 10.4+ (11 tabel inti)
+-- Catatan: Database aktif aplikasi adalah PostgreSQL (database_postgresql.sql, 16 tabel)
+-- Seluruh data adalah contoh/dummy untuk keperluan lomba & pembelajaran
 -- ============================================================================
 
 SET NAMES utf8mb4;

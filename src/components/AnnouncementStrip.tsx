@@ -52,16 +52,16 @@ export function AnnouncementStrip({
     >
       <div className="max-w-7xl mx-auto flex items-center">
         {/* Label Tetap di Kiri */}
-        <div className="relative z-10 bg-[var(--color-primary-dark)] pl-4 sm:pl-6 lg:pl-8 pr-3 py-3 flex items-center gap-2.5 shrink-0 shadow-[12px_0_20px_#0e296b]">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-accent)] text-[var(--color-ink)] text-[11px] font-extrabold uppercase tracking-wider shrink-0">
+        <div className="relative z-10 bg-[var(--color-primary-dark)] pl-4 sm:pl-6 lg:pl-8 pr-4 py-3 flex items-center gap-2.5 shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-accent)] text-[var(--color-ink)] text-[11px] font-extrabold uppercase tracking-wider shrink-0 shadow-[0_2px_10px_rgba(255,148,8,0.35)]">
             <Megaphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{t.nav.infoBadge}</span>
           </span>
         </div>
 
-        {/* Teks Berjalan Horizontal (berhenti saat kursor diarahkan) */}
-        <div className="flex-1 overflow-hidden py-3">
-          <div className="marquee-track items-center gap-8 pr-8">
+        {/* Teks Berjalan Horizontal dengan fade lembut di kedua sisi (berhenti saat hover/focus) */}
+        <div className="flex-1 overflow-hidden py-3 marquee-fade-mask">
+          <div className="marquee-track items-center gap-10 pr-10">
             {trackItems.map((item, idx) => {
               const hasTarget = Boolean(item.targetView || item.targetSlug);
               return (

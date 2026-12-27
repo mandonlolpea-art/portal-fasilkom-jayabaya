@@ -1,7 +1,8 @@
 -- ============================================================================
--- Website Fakultas Ilmu Komputer Universitas Jayabaya
--- Ekspor Skema & Data Awal Database (PostgreSQL 15+ — db_fasilkom_jayabaya)
--- Sesuai dengan seluruh 15 tabel aktif pada src/db/schema.ts
+-- Website Dummy Fakultas Ilmu Komputer Universitas Jayabaya
+-- Skema & Data Awal Simulasi Database Utama (PostgreSQL 15+ — db_fasilkom_jayabaya)
+-- Sesuai dengan seluruh 16 tabel aktif pada src/db/schema.ts
+-- Catatan: seluruh data adalah contoh/dummy untuk keperluan lomba & pembelajaran
 -- ============================================================================
 
 BEGIN;

@@ -127,21 +127,103 @@
 }
 
 .tech-glass-card {
-  background-color: rgba(16, 40, 96, 0.78);
-  border: 1px solid rgba(147, 197, 253, 0.22);
-  box-shadow: 0 12px 28px -18px rgba(4, 12, 34, 0.55);
+  position: relative;
+  background-color: rgba(14, 34, 84, 0.78);
+  border: 1px solid rgba(147, 197, 253, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 32px -18px rgba(4, 12, 34, 0.62);
   transition:
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms ease,
-    background-color 180ms ease,
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tech-glass-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(245, 184, 46, 0.55);
-  background-color: rgba(20, 50, 118, 0.9);
-  box-shadow: 0 18px 36px -18px rgba(4, 12, 34, 0.68);
+  transform: translateY(-3px);
+  border-color: rgba(245, 184, 46, 0.58);
+  background-color: rgba(18, 46, 110, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 214, 122, 0.22),
+    0 22px 44px -18px rgba(3, 10, 30, 0.75);
+}
+
+/* Interactive cursor-follow spotlight (zero React re-renders via --mx / --my) */
+.portal-spotlight-card {
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    rgba(255, 196, 84, 0.16),
+    rgba(125, 211, 252, 0.08) 42%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.portal-spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Soft edge dissolve for announcement marquee ticker */
+.marquee-fade-mask {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 36px,
+    #000 calc(100% - 48px),
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 36px,
+    #000 calc(100% - 48px),
+    transparent 100%
+  );
+}
+
+/* Subtle architectural aurora glow for deep sapphire sections */
+@keyframes visionAuroraDrift {
+  0%,
+  100% {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(4%, 3%, 0) scale(1.06);
+    opacity: 0.7;
+  }
+}
+
+.vision-aurora {
+  background:
+    radial-gradient(42% 48% at 18% 24%, rgba(56, 189, 248, 0.16) 0%, transparent 68%),
+    radial-gradient(38% 42% at 86% 72%, rgba(255, 183, 43, 0.14) 0%, transparent 68%);
+  animation: visionAuroraDrift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Editorial gradient scrim for featured story cards */
+.editorial-photo-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(6, 18, 48, 0.04) 0%,
+    rgba(6, 18, 48, 0.28) 42%,
+    rgba(6, 18, 48, 0.92) 100%
+  );
 }
 
 .bento-surface {
@@ -481,16 +563,21 @@
 .hero-unified-scrim {
   background:
     radial-gradient(
-      58% 54% at 50% 47%,
-      rgba(7, 18, 48, 0.46) 0%,
-      rgba(7, 18, 48, 0.22) 62%,
-      rgba(7, 18, 48, 0.04) 100%
+      62% 58% at 50% 44%,
+      rgba(6, 17, 46, 0.62) 0%,
+      rgba(6, 17, 46, 0.36) 56%,
+      rgba(4, 12, 34, 0.16) 100%
+    ),
+    radial-gradient(
+      48% 36% at 50% 96%,
+      rgba(255, 168, 38, 0.14) 0%,
+      transparent 72%
     ),
     linear-gradient(
       180deg,
-      rgba(7, 18, 48, 0.34) 0%,
-      rgba(7, 18, 48, 0.12) 44%,
-      rgba(5, 14, 38, 0.54) 100%
+      rgba(5, 14, 38, 0.72) 0%,
+      rgba(6, 17, 46, 0.28) 38%,
+      rgba(5, 13, 36, 0.78) 100%
     );
 }
 
@@ -498,9 +585,9 @@
   .hero-unified-scrim {
     background: linear-gradient(
       180deg,
-      rgba(7, 18, 48, 0.44) 0%,
-      rgba(7, 18, 48, 0.5) 52%,
-      rgba(5, 14, 38, 0.68) 100%
+      rgba(5, 14, 38, 0.74) 0%,
+      rgba(6, 17, 46, 0.58) 48%,
+      rgba(4, 11, 32, 0.84) 100%
     );
   }
 }
@@ -534,6 +621,7 @@
   .service-icon-spin-slow,
   .service-ring-pulse,
   .circuit-pulse-line,
+  .vision-aurora,
   .marquee-track {
     animation: none !important;
     transform: none !important;
@@ -702,6 +790,168 @@
   }
 }
 
+/* Kanvas editorial tipis bergaya blueprint arsitektural (tenang di belakang berita) */
+.editorial-grid-bg {
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(55% 65% at 92% 8%, rgba(30, 86, 217, 0.065), transparent 72%),
+    radial-gradient(50% 60% at 6% 94%, rgba(255, 183, 43, 0.075), transparent 70%),
+    linear-gradient(rgba(14, 41, 107, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(14, 41, 107, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
+}
+
+/* Kanvas darkroom biru safir gelap untuk Galeri Kegiatan (foto menyala kontras) */
+.darkroom-gallery-bg {
+  background-color: #061332;
+  background-image:
+    radial-gradient(65% 95% at 15% 18%, rgba(30, 86, 217, 0.26), transparent 74%),
+    radial-gradient(55% 85% at 88% 85%, rgba(255, 183, 43, 0.13), transparent 72%),
+    radial-gradient(rgba(147, 197, 253, 0.14) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+
+/* Kanvas hub layanan digital — arsitektural tenang dengan arsir tipis & cahaya halus (0% lag) */
+.services-hub-bg {
+  background-color: #071535;
+  background-image:
+    radial-gradient(58% 72% at 86% 18%, rgba(56, 189, 248, 0.12), transparent 72%),
+    radial-gradient(52% 68% at 12% 84%, rgba(255, 183, 43, 0.1), transparent 70%),
+    repeating-linear-gradient(
+      -35deg,
+      rgba(148, 163, 184, 0.032) 0px,
+      rgba(148, 163, 184, 0.032) 1px,
+      transparent 1px,
+      transparent 22px
+    ),
+    linear-gradient(155deg, #061332 0%, #0b2052 54%, #081840 100%);
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+}
+
+/* Efek kedalaman 3D fisik halus + kilau specular saat hover (murni GPU CSS vars) */
+.tilt-3d-card {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms ease,
+    box-shadow 320ms ease;
+  will-change: transform;
+}
+
+.tilt-3d-card:hover {
+  transition:
+    transform 140ms ease-out,
+    border-color 240ms ease,
+    box-shadow 260ms ease;
+}
+
+.tilt-3d-sheen {
+  background: radial-gradient(
+    420px circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 214, 128, 0.08) 32%,
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.tilt-3d-card:hover .tilt-3d-sheen {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card-inner,
+  .tilt-3d-card,
+  .tilt-3d-card:hover {
+    transform: none;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .tilt-3d-sheen {
+    display: none;
+  }
+}
+
+/* Gerak kartu ringan 60fps tanpa blur berat (murni GPU transform + box-shadow) */
+.hover-lift-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-lift-card:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow:
+    0 8px 18px -12px rgba(11, 31, 80, 0.16),
+    0 20px 38px -22px rgba(30, 86, 217, 0.2);
+}
+
+/* Garis aksen emas-biru di sisi kiri baris daftar (Proker, Rapat, Publikasi) */
+.ledger-row-accent {
+  position: relative;
+}
+
+.ledger-row-accent::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 9999px 9999px 0;
+  background: linear-gradient(180deg, #1e56d9 0%, #ffb72b 100%);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ledger-row-accent:hover::before,
+.ledger-row-accent:focus-within::before {
+  transform: scaleY(1);
+}
+
+/* Garis aksen tipis di tepi atas kartu yang menyapu halus saat hover */
+.top-rule-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.top-rule-sweep::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(90deg, #1e56d9 0%, #ffb72b 100%);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.top-rule-sweep:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift-card:hover {
+    transform: none;
+  }
+  .ledger-row-accent::before,
+  .top-rule-sweep::after {
+    transition: none;
+  }
+}
 
 @page {
   size: A4 portrait;

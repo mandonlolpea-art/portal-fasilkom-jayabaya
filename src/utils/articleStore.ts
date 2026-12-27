@@ -834,7 +834,7 @@ export function searchSiteContent(
           matchedSnippet: q
             ? extractMatchingSentence(texts, q, srv.deskripsi)
             : srv.deskripsi,
-          meta: `${srv.kategori} · Portal Resmi Jayabaya`,
+          meta: `${srv.kategori} · Tautan Eksternal Jayabaya`,
           view: { name: 'layanan' },
         });
       }
@@ -1021,4 +1021,97 @@ export function upsertArticle(
 export function deleteArticleById(articles: Article[], id: string): Article[] {
   return articles.filter((a) => a.id !== id);
 }
+
+export interface RouteSuggestion {
+  path: string;
+  labelId: string;
+  labelEn: string;
+  view: AppView;
+  aliases?: string[];
+}
+
+const KNOWN_ROUTE_SUGGESTIONS: RouteSuggestion[] = [
+  { path: '/', labelId: 'Beranda', labelEn: 'Home', view: { name: 'home' }, aliases: ['home', 'index'] },
+  { path: '/profil', labelId: 'Profil & Sejarah', labelEn: 'Profile & History', view: { name: 'profil' }, aliases: ['profile', 'sejarah', 'tentang'] },
+  { path: '/prodi/sistem-informasi', labelId: 'S1 Sistem Informasi', labelEn: 'Information Systems', view: { name: 'sistem-informasi' }, aliases: ['prodi', 'si', 'sistem-informasi', 'jurusan'] },
+  { path: '/kalender-akademik', labelId: 'Kalender Akademik', labelEn: 'Academic Calendar', view: { name: 'kalender-akademik' }, aliases: ['kalender', 'kalendar', 'jadwal', 'academic-calendar'] },
+  { path: '/artikel', labelId: 'Artikel & Berita', labelEn: 'Articles & News', view: { name: 'articles' }, aliases: ['berita', 'news', 'blog', 'article'] },
+  { path: '/proker', labelId: 'Program Kerja', labelEn: 'Work Programs', view: { name: 'proker' }, aliases: ['program-kerja', 'kegiatan'] },
+  { path: '/rapat', labelId: 'Agenda Rapat', labelEn: 'Meeting Agendas', view: { name: 'rapat' }, aliases: ['agenda', 'meeting'] },
+  { path: '/dosen', labelId: 'Dosen & Pengajar', labelEn: 'Faculty Members', view: { name: 'dosen' }, aliases: ['lecturer', 'pengajar', 'staff'] },
+  { path: '/alumni', labelId: 'Ikatan Alumni', labelEn: 'Alumni Network', view: { name: 'alumni' }, aliases: ['ikafik', 'lulusan'] },
+  { path: '/beasiswa', labelId: 'Informasi Beasiswa', labelEn: 'Scholarships', view: { name: 'beasiswa' }, aliases: ['scholarship', 'kip', 'kjmu'] },
+  { path: '/ormawa', labelId: 'Organisasi Mahasiswa', labelEn: 'Student Organizations', view: { name: 'ormawa' }, aliases: ['sema', 'bpm', 'hmsi', 'organisasi', 'ukm'] },
+  { path: '/layanan', labelId: 'Layanan Digital', labelEn: 'Digital Services', view: { name: 'layanan' }, aliases: ['siakad', 'lms', 'elearning', 'pmb', 'perpustakaan'] },
+  { path: '/galeri', labelId: 'Galeri Kampus', labelEn: 'Campus Gallery', view: { name: 'galeri' }, aliases: ['gallery', 'foto', 'dokumentasi'] },
+  { path: '/penelitian', labelId: 'Penelitian & PKM', labelEn: 'Research & Community', view: { name: 'penelitian' }, aliases: ['riset', 'publikasi', 'pkm', 'jurnal', 'research'] },
+  { path: '/kontak', labelId: 'Kontak & Lokasi', labelEn: 'Contact & Location', view: { name: 'kontak' }, aliases: ['contact', 'alamat', 'hubungi', 'lokasi'] },
+  { path: '/admin', labelId: 'Portal Admin', labelEn: 'Admin Portal', view: { name: 'admin' }, aliases: ['admim', 'admn', 'administrator', 'cms', 'login', 'dashboard'] },
+];
+
+function levenshteinDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  let curr = new Array<number>(n + 1).fill(0);
+  for (let i = 1; i <= m; i += 1) {
+    curr[0] = i;
+    for (let j = 1; j <= n; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    [prev, curr] = [curr, prev];
+  }
+  return prev[n];
+}
+
+// # Saran halaman terdekat saat pengguna salah ketik URL (mis. /admim -> /admin, /kalendar -> /kalender-akademik)
+export function suggestClosestRoutes(rawPath: string, limit = 3): RouteSuggestion[] {
+  const clean = (rawPath || '')
+    .trim()
+    .toLowerCase()
+    .replace(/^\/+|\/+$/g, '')
+    .split('/')[0] ?? '';
+
+  if (!clean || clean.length < 2) return [];
+
+  const scored: { item: RouteSuggestion; score: number }[] = [];
+  for (const item of KNOWN_ROUTE_SUGGESTIONS) {
+    if (item.path === '/') continue;
+    const candidates = [
+      item.path.replace(/^\/+/, '').split('/')[0] ?? '',
+      item.path.replace(/^\/+/, '').replace(/\//g, '-'),
+      ...(item.aliases ?? []),
+    ].filter(Boolean);
+
+    let bestScore = Infinity;
+    for (const candidate of candidates) {
+      if (candidate === clean) {
+        bestScore = 0;
+        break;
+      }
+      if (candidate.startsWith(clean) || clean.startsWith(candidate)) {
+        bestScore = Math.min(bestScore, Math.abs(candidate.length - clean.length) * 0.6);
+      } else {
+        const dist = levenshteinDistance(clean, candidate);
+        const maxAllowed = Math.max(2, Math.floor(Math.max(clean.length, candidate.length) * 0.45));
+        if (dist <= maxAllowed) {
+          bestScore = Math.min(bestScore, dist);
+        }
+      }
+    }
+
+    if (bestScore < Infinity) {
+      scored.push({ item, score: bestScore });
+    }
+  }
+
+  return scored
+    .sort((a, b) => a.score - b.score)
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
+
 

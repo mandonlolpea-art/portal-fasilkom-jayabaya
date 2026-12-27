@@ -101,6 +101,7 @@ export function AdminSettingsTab({
     setSaving(true);
     try {
       await saveAdminSettings({
+        ...settings,
         highlights,
         profile,
         visi: visi.trim(),
@@ -112,10 +113,7 @@ export function AdminSettingsTab({
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
-        academicCalendarMeta: settings.academicCalendarMeta,
         contactInfo,
-        heroConfig: settings.heroConfig,
-        ikatanAlumni: settings.ikatanAlumni,
       });
       await onSuccess('Pengaturan profil, statistik, dan kontak berhasil disimpan.');
     } catch (err) {

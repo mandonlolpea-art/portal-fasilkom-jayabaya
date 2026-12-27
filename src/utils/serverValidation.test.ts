@@ -12,7 +12,9 @@ import {
   parseFacultySettingsPayload,
   parseGalleryPayload,
   parseIkatanAlumniPayload,
+  DEFAULT_ORMAWA_ITEMS,
   parseLecturerPayload,
+  parseOrmawaListPayload,
   parseResearchPayload,
   parseScholarshipPayload,
   MAX_GALLERY_PHOTOS_PER_ITEM,
@@ -407,4 +409,71 @@ test('parseScholarshipPayload accepts Swasta category and parseIkatanAlumniPaylo
   assert.equal(pengurusFotoUnsafe.ok, false);
 });
 
+test('parseOrmawaListPayload returns defaults when omitted, deduplicates IDs, and blocks unsafe URLs', () => {
+  const defaults = parseOrmawaListPayload(undefined);
+  assert.equal(defaults.ok, true);
+  if (defaults.ok) {
+    assert.equal(defaults.data.length, DEFAULT_ORMAWA_ITEMS.length);
+  }
+
+  const custom = parseOrmawaListPayload([
+    {
+      id: 'hmsi',
+      singkatan: 'HMSI',
+      nama: 'Himpunan Mahasiswa Sistem Informasi',
+      peran: 'Himpunan',
+      deskripsi: 'Wadah kolaborasi akademik mahasiswa SI.',
+      logo: '/images/logo-unjaya.png',
+      tautan: 'https://jayabaya.ac.id',
+    },
+    {
+      id: 'hmsi',
+      singkatan: 'UKM-AI',
+      nama: 'Unit Kegiatan Mahasiswa AI',
+      peran: 'Komunitas',
+      deskripsi: 'Komunitas riset dan proyek kecerdasan buatan.',
+      logo: '',
+      tautan: '',
+    },
+  ]);
+  assert.equal(custom.ok, true);
+  if (custom.ok) {
+    assert.equal(custom.data.length, 2);
+    assert.equal(custom.data[0]?.id, 'hmsi');
+    assert.equal(custom.data[1]?.id, 'hmsi-2');
+    assert.equal(custom.data[0]?.tautan, 'https://jayabaya.ac.id');
+    assert.equal(custom.data[1]?.tautan, undefined);
+  }
+
+  const badLogo = parseOrmawaListPayload([
+    {
+      singkatan: 'SEMA',
+      nama: 'Senat Mahasiswa',
+      peran: 'Legislatif',
+      deskripsi: 'Penyalur aspirasi mahasiswa FIK.',
+      logo: 'javascript:alert(1)',
+      tautan: '',
+    },
+  ]);
+  assert.equal(badLogo.ok, false);
+
+  const badLink = parseOrmawaListPayload([
+    {
+      singkatan: 'SEMA',
+      nama: 'Senat Mahasiswa',
+      peran: 'Legislatif',
+      deskripsi: 'Penyalur aspirasi mahasiswa FIK.',
+      logo: '',
+      tautan: 'javascript:alert(1)',
+    },
+  ]);
+  assert.equal(badLink.ok, false);
+});
+
+test('isSafeAssetUrl rejects backslash path bypasses such as /\\evil.com', () => {
+  assert.equal(isSafeAssetUrl('/\\evil.com'), false);
+  assert.equal(isSafeAssetUrl('/images\\logo.png'), false);
+  assert.equal(isSafeAssetUrl('//evil.com'), false);
+  assert.equal(isSafeAssetUrl('/images/logo-unjaya.png'), true);
+});
 

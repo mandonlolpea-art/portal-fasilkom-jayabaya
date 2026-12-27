@@ -18,6 +18,7 @@ import {
   WORK_PROGRAMS,
 } from '../data/facultyData.ts';
 import type { FacultySettingsPayload, HeroConfig } from '../types/faculty.ts';
+import { DEFAULT_ORMAWA_ITEMS } from '../utils/serverValidation.ts';
 import { db } from './index.ts';
 import {
   academicCalendarEvents,
@@ -71,6 +72,7 @@ export const DEFAULT_FACULTY_SETTINGS: FacultySettingsPayload = {
   },
   heroConfig: DEFAULT_HERO_CONFIG,
   ikatanAlumni: DEFAULT_IKATAN_ALUMNI,
+  ormawa: DEFAULT_ORMAWA_ITEMS,
 };
 
 let seedPromise: Promise<void> | null = null;

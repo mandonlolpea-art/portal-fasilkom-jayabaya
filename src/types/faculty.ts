@@ -328,6 +328,18 @@ export interface IkatanAlumniConfig {
   tautanDaftar: string;
 }
 
+export interface OrmawaItem {
+  id: string;
+  singkatan: string;
+  nama: string;
+  peran: string;
+  deskripsi: string;
+  /** URL logo organisasi (opsional, unggah melalui CMS) */
+  logo?: string;
+  /** URL resmi Instagram/website organisasi (opsional, harus https/http) */
+  tautan?: string;
+}
+
 export interface FacultySettingsPayload {
   highlights: FacultyHighlightStatInput[];
   profile: FacultyProfileInfo;
@@ -338,6 +350,7 @@ export interface FacultySettingsPayload {
   contactInfo: FacultyContactSettings;
   heroConfig?: HeroConfig;
   ikatanAlumni?: IkatanAlumniConfig;
+  ormawa?: OrmawaItem[];
 }
 
 export type UserRole = 'admin' | 'viewer';

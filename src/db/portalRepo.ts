@@ -36,8 +36,10 @@ import {
 } from '../utils/dateSort.ts';
 import {
   DEFAULT_IKATAN_ALUMNI_FALLBACK,
+  DEFAULT_ORMAWA_ITEMS,
   parseHeroConfigPayload,
   parseIkatanAlumniPayload,
+  parseOrmawaListPayload,
   sanitizeSlugText,
 } from '../utils/serverValidation.ts';
 import { db } from './index.ts';
@@ -283,6 +285,7 @@ function sanitizeSettingsPayload(raw: unknown): FacultySettingsPayload {
   const obj = raw as Partial<FacultySettingsPayload>;
   const parsedHero = parseHeroConfigPayload(obj.heroConfig);
   const parsedIkatan = parseIkatanAlumniPayload(obj.ikatanAlumni);
+  const parsedOrmawa = parseOrmawaListPayload(obj.ormawa);
   return {
     highlights:
       Array.isArray(obj.highlights) && obj.highlights.length > 0
@@ -303,6 +306,7 @@ function sanitizeSettingsPayload(raw: unknown): FacultySettingsPayload {
     contactInfo: obj.contactInfo ?? DEFAULT_FACULTY_SETTINGS.contactInfo,
     heroConfig: parsedHero.ok ? parsedHero.data : DEFAULT_HERO_CONFIG,
     ikatanAlumni: parsedIkatan.ok ? parsedIkatan.data : DEFAULT_IKATAN_ALUMNI_FALLBACK,
+    ormawa: parsedOrmawa.ok ? parsedOrmawa.data : DEFAULT_ORMAWA_ITEMS,
   };
 }
 
@@ -649,8 +653,13 @@ async function logAdminAction(
   });
 }
 
+type DbOrTx = Pick<typeof db, 'select' | 'insert' | 'update' | 'delete'>;
+
 // # Helper: sinkron otomatis berita/artikel berkategori "Pengabdian" (PKM) ke tab Pengabdian di Penelitian & Publikasi
-async function syncArticleToPkmResearch(row: typeof articles.$inferSelect): Promise<void> {
+async function syncArticleToPkmResearch(
+  row: typeof articles.$inferSelect,
+  executor: DbOrTx = db,
+): Promise<void> {
   const linkedExternalId = `pkm-${row.externalId}`;
   if (row.status === 'terbit' && row.kategori === 'Pengabdian') {
     const fallbackYear = Number(row.tanggal.slice(0, 4));
@@ -667,7 +676,7 @@ async function syncArticleToPkmResearch(row: typeof articles.$inferSelect): Prom
     const publikasi = 'Program Pengabdian kepada Masyarakat (PKM) · FIK Unjaya';
     const tautan = `/artikel/${encodeURIComponent(row.slug)}`;
 
-    await db
+    await executor
       .insert(researchItems)
       .values({
         externalId: linkedExternalId,
@@ -699,7 +708,7 @@ async function syncArticleToPkmResearch(row: typeof articles.$inferSelect): Prom
   }
 
   // Jika bukan lagi Pengabdian atau berubah ke Draf, hapus salinan sinkron agar data selalu akurat
-  await db
+  await executor
     .delete(researchItems)
     .where(eq(researchItems.externalId, linkedExternalId));
 }
@@ -741,9 +750,41 @@ export async function upsertArticleRecord(
         throw new Error('NOT_FOUND');
       }
       const slug = await generateUniqueSlug(data.judul, editingExternalId);
-      const [updated] = await db
-        .update(articles)
-        .set({
+      const updated = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(articles)
+          .set({
+            slug,
+            judul: data.judul,
+            tipe,
+            kategori: data.kategori,
+            isi: data.isi,
+            foto: data.foto,
+            caption: data.caption || null,
+            penulis: data.penulis,
+            status: data.status,
+            tanggal: data.tanggal,
+            ketuaPelaksana,
+            tahunPkm,
+            updatedByUserId: actor.id,
+            updatedAt: new Date(),
+          })
+          .where(eq(articles.externalId, editingExternalId))
+          .returning();
+        await syncArticleToPkmResearch(row, tx);
+        return row;
+      });
+      await logAdminAction(actor, 'PERBARUI', moduleLabel, data.judul);
+      return toArticle(updated);
+    }
+
+    const externalId = `art-${Date.now()}`;
+    const slug = await generateUniqueSlug(data.judul);
+    const inserted = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .insert(articles)
+        .values({
+          externalId,
           slug,
           judul: data.judul,
           tipe,
@@ -757,37 +798,11 @@ export async function upsertArticleRecord(
           ketuaPelaksana,
           tahunPkm,
           updatedByUserId: actor.id,
-          updatedAt: new Date(),
         })
-        .where(eq(articles.externalId, editingExternalId))
         .returning();
-      await syncArticleToPkmResearch(updated);
-      await logAdminAction(actor, 'PERBARUI', moduleLabel, data.judul);
-      return toArticle(updated);
-    }
-
-    const externalId = `art-${Date.now()}`;
-    const slug = await generateUniqueSlug(data.judul);
-    const [inserted] = await db
-      .insert(articles)
-      .values({
-        externalId,
-        slug,
-        judul: data.judul,
-        tipe,
-        kategori: data.kategori,
-        isi: data.isi,
-        foto: data.foto,
-        caption: data.caption || null,
-        penulis: data.penulis,
-        status: data.status,
-        tanggal: data.tanggal,
-        ketuaPelaksana,
-        tahunPkm,
-        updatedByUserId: actor.id,
-      })
-      .returning();
-    await syncArticleToPkmResearch(inserted);
+      await syncArticleToPkmResearch(row, tx);
+      return row;
+    });
     await logAdminAction(actor, 'TAMBAH', moduleLabel, data.judul);
     return toArticle(inserted);
   } catch (error) {
@@ -799,15 +814,19 @@ export async function upsertArticleRecord(
 
 export async function deleteArticleRecord(actor: AdminUserRecord, externalId: string) {
   try {
-    const [deleted] = await db
-      .delete(articles)
-      .where(eq(articles.externalId, externalId))
-      .returning();
+    const deleted = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .delete(articles)
+        .where(eq(articles.externalId, externalId))
+        .returning();
+      if (!row) return null;
+      // Hapus juga salinan PKM yang tersinkron di tabel research_items secara atomik
+      await tx
+        .delete(researchItems)
+        .where(eq(researchItems.externalId, `pkm-${externalId}`));
+      return row;
+    });
     if (!deleted) return false;
-    // Hapus juga salinan PKM yang tersinkron di tabel research_items jika ada
-    await db
-      .delete(researchItems)
-      .where(eq(researchItems.externalId, `pkm-${externalId}`));
     await logAdminAction(actor, 'HAPUS', 'Artikel', deleted.judul);
     return true;
   } catch (error) {

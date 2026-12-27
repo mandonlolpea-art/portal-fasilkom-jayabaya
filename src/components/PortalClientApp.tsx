@@ -36,6 +36,7 @@ import {
 } from '../utils/articleStore';
 import type { SiteLang } from '../utils/i18n';
 import { fetchPublicPortalData } from '../utils/portalApi';
+import { DEFAULT_ORMAWA_ITEMS } from '../utils/serverValidation';
 import { AdminPortal } from './AdminPortal';
 import { ArticleDetailPage } from './ArticleDetailPage';
 import { ArticlesPage } from './ArticlesPage';
@@ -105,6 +106,7 @@ const FALLBACK_PORTAL_DATA: PublicPortalData = {
       customSlides: [],
     },
     ikatanAlumni: DEFAULT_IKATAN_ALUMNI,
+    ormawa: DEFAULT_ORMAWA_ITEMS,
   },
 };
 
@@ -229,9 +231,11 @@ export function PortalClientApp({
     document.title = isAdminRoute
       ? 'Portal Admin CMS — Fakultas Ilmu Komputer Universitas Jayabaya'
       : isNotFoundRoute
-        ? '404 — Not Found'
+        ? siteLang === 'en'
+          ? '404 — Page Not Found | FASILKOM Universitas Jayabaya'
+          : '404 — Halaman Tidak Ditemukan | FASILKOM Universitas Jayabaya'
         : 'Fakultas Ilmu Komputer — Universitas Jayabaya';
-  }, [isAdminRoute, isNotFoundRoute]);
+  }, [isAdminRoute, isNotFoundRoute, siteLang]);
 
   const activeArticle =
     currentView.name === 'article-detail'
@@ -378,7 +382,11 @@ export function PortalClientApp({
               )}
 
               {currentView.name === 'ormawa' && (
-                <OrmawaPage lang={siteLang} onNavigate={handleNavigate} />
+                <OrmawaPage
+                  ormawaItems={portalData.settings.ormawa}
+                  lang={siteLang}
+                  onNavigate={handleNavigate}
+                />
               )}
 
               {currentView.name === 'layanan' && (
@@ -450,7 +458,7 @@ export function PortalClientApp({
           />
         )}
 
-        {!hidePublicChrome && (
+        {!isAdminRoute && (
           <GlobalSearchModal
             isOpen={isSearchOpen}
             onClose={() => setIsSearchOpen(false)}

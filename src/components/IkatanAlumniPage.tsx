@@ -60,7 +60,7 @@ const ALUMNI_FAQS = [
   },
 ] as const;
 
-const PERSON_AVATAR = '/images/avatar-kosong.png';
+const PERSON_AVATAR = '/images/dekan-hendra-wijaya.jpg';
 
 // # Pastikan tautan eksternal hanya menggunakan protokol aman http atau https
 function getSafeExternalUrl(rawUrl: string): string {

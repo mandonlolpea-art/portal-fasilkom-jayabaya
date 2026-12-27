@@ -1,16 +1,20 @@
-// # File halaman Agenda Rapat (/rapat): tema Deep Sapphire, daftar jadwal & hasil rapat fakultas lengkap dengan filter status
-import { useMemo, useState } from 'react';
+// # File halaman Agenda Rapat (/rapat): tema Deep Sapphire, daftar jadwal & hasil rapat fakultas dengan paginasi otomatis
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { Calendar, CheckCircle2, Search } from 'lucide-react';
 import { MEETING_AGENDAS } from '../data/facultyData';
 import type { MeetingAgenda, MeetingStatus } from '../types/faculty';
-import { filterMeetingAgendas } from '../utils/articleStore';
+import { filterMeetingAgendas, paginateItems } from '../utils/articleStore';
 import { useAutoTranslator } from '../utils/autoTranslate';
 import type { SiteLang } from '../utils/i18n';
 import { PortalCardCircuitCorner, SiliconChipWatermark, TechCornerSheen } from './CircuitBackdrop';
 import { PageHeaderBackdrop } from './PageHeaderBanner';
 import { ScrollReveal } from './ScrollReveal';
+import { SquarePagination } from './SquarePagination';
 
 type RapatFilter = 'Semua' | MeetingStatus;
+
+const RAPAT_PER_PAGE = 6;
 
 interface RapatPageProps {
   lang?: SiteLang;
@@ -24,6 +28,12 @@ export function RapatPage({
   const isEn = lang === 'en';
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<RapatFilter>('Semua');
+  const [currentPage, setCurrentPage] = useState(1);
+  const listSectionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, statusFilter]);
 
   const textsToTranslate = useMemo(
     () =>
@@ -45,6 +55,11 @@ export function RapatPage({
     [meetingAgendas, query, statusFilter],
   );
 
+  const paged = useMemo(
+    () => paginateItems(filtered, currentPage, RAPAT_PER_PAGE),
+    [filtered, currentPage],
+  );
+
   const handleReset = () => {
     setQuery('');
     setStatusFilter('Semua');
@@ -58,7 +73,7 @@ export function RapatPage({
   };
 
   return (
-    <div className="bg-white-silicon min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
+    <div className="editorial-grid-bg min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
       {/* Header Tata Kelola Rapat dengan Foto Gedung Akademik */}
       <section className="relative bg-[#0b2358] text-white border-b border-white/15 overflow-hidden">
         <PageHeaderBackdrop
@@ -88,13 +103,12 @@ export function RapatPage({
         </div>
       </section>
 
-      <section className="relative bg-white-silicon overflow-hidden">
-        <div
-          className="bg-grid-silicon absolute inset-0 pointer-events-none"
-          aria-hidden="true"
-        />
+      <section className="relative overflow-hidden">
         <SiliconChipWatermark />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div
+          ref={listSectionRef}
+          className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10"
+        >
           <ScrollReveal>
             <div className="bento-surface rounded-2xl p-4 sm:p-5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div
@@ -107,22 +121,39 @@ export function RapatPage({
                 className="flex flex-wrap items-center gap-1.5"
               >
                 {(['Semua', 'Direncanakan', 'Terlaksana'] as const).map(
-                  (status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      role="tab"
-                      aria-selected={statusFilter === status}
-                      onClick={() => setStatusFilter(status)}
-                      className={`px-3.5 py-2 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        statusFilter === status
-                          ? 'bg-[var(--color-accent)] text-[var(--color-ink)] font-bold shadow-sm'
-                          : 'bg-white text-slate-700 border border-[#1e56d9]/18 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
-                      }`}
-                    >
-                      {statusLabel(status)}
-                    </button>
-                  ),
+                  (status) => {
+                    const isSelected = statusFilter === status;
+                    return (
+                      <button
+                        key={status}
+                        type="button"
+                        role="tab"
+                        aria-selected={isSelected}
+                        onClick={() => setStatusFilter(status)}
+                        className={`relative px-3.5 py-2 text-xs font-semibold rounded-full whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'text-[var(--color-ink)] font-bold'
+                            : 'bg-white text-slate-700 border border-[#1e56d9]/18 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.span
+                            layoutId="rapat-status-pill"
+                            transition={{
+                              type: 'spring',
+                              stiffness: 460,
+                              damping: 36,
+                            }}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-full bg-[var(--color-accent)] shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {statusLabel(status)}
+                        </span>
+                      </button>
+                    );
+                  },
                 )}
               </div>
 
@@ -164,10 +195,10 @@ export function RapatPage({
               </div>
             ) : (
               <div className="space-y-4">
-                {filtered.map((item) => (
+                {paged.pageItems.map((item) => (
                   <article
                     key={item.id}
-                    className="bento-surface rounded-[1.5rem] relative overflow-hidden p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 group"
+                    className="bento-surface hover-lift-card ledger-row-accent rounded-[1.5rem] relative overflow-hidden p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 group"
                   >
                     <TechCornerSheen tone="light" />
                     <PortalCardCircuitCorner tone="light" />
@@ -193,7 +224,7 @@ export function RapatPage({
                             {isEn ? 'Chair' : 'Pimpinan'}: {item.pemimpin}
                           </span>
                         </div>
-                        <h2 className="font-display text-lg font-bold text-[var(--color-ink)]">
+                        <h2 className="font-display text-lg font-bold text-[var(--color-ink)] group-hover:text-[var(--color-primary)] transition-colors">
                           {tr(item.judul)}
                         </h2>
                         <p className="text-sm text-slate-600 leading-relaxed max-w-3xl">
@@ -218,6 +249,24 @@ export function RapatPage({
                     </span>
                   </article>
                 ))}
+
+                <SquarePagination
+                  currentPage={paged.safePage}
+                  totalPages={paged.totalPages}
+                  lang={lang}
+                  totalItems={filtered.length}
+                  itemLabel={isEn ? 'agendas' : 'agenda'}
+                  ariaLabel={
+                    isEn ? 'Meeting agendas pagination' : 'Halaman agenda rapat'
+                  }
+                  onChange={(nextPage) => {
+                    setCurrentPage(nextPage);
+                    listSectionRef.current?.scrollIntoView({
+                      behavior: 'smooth',
+                      block: 'start',
+                    });
+                  }}
+                />
               </div>
             )}
           </ScrollReveal>

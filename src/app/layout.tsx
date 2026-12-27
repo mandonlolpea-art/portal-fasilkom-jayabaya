@@ -11,14 +11,22 @@ export const viewport: Viewport = {
   themeColor: '#0e296b',
 };
 
+const GOOGLE_SITE_VERIFICATION = process.env['GOOGLE_SITE_VERIFICATION']?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: '/',
+  },
+  ...(GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: GOOGLE_SITE_VERIFICATION } }
+    : {}),
   title: {
     default: 'Fakultas Ilmu Komputer — Universitas Jayabaya',
     template: '%s | FASILKOM Universitas Jayabaya',
   },
   description:
-    'Portal resmi Fakultas Ilmu Komputer (FASILKOM) Universitas Jayabaya — Program Studi S1 Sistem Informasi, berita akademik, kalender akademik, dosen, riset, alumni, dan layanan mahasiswa.',
+    'Website dummy Fakultas Ilmu Komputer (FASILKOM) Universitas Jayabaya — Program Studi S1 Sistem Informasi, berita akademik, kalender akademik, dosen, riset, alumni, dan layanan mahasiswa.',
   keywords: [
     'Fakultas Ilmu Komputer',
     'FASILKOM',
@@ -31,16 +39,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'id_ID',
+    url: SITE_URL,
     siteName: 'FASILKOM Universitas Jayabaya',
     title: 'Fakultas Ilmu Komputer — Universitas Jayabaya',
     description:
-      'Portal resmi Fakultas Ilmu Komputer Universitas Jayabaya dengan informasi program studi, berita akademik, agenda fakultas, pendaftaran mahasiswa baru, dan sistem manajemen artikel.',
+      'Website dummy Fakultas Ilmu Komputer Universitas Jayabaya dengan informasi program studi, berita akademik, agenda fakultas, tautan pendaftaran mahasiswa baru, dan sistem manajemen artikel.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Fakultas Ilmu Komputer — Universitas Jayabaya',
     description:
-      'Portal resmi Fakultas Ilmu Komputer Universitas Jayabaya — Program Studi S1 Sistem Informasi.',
+      'Website dummy Fakultas Ilmu Komputer Universitas Jayabaya — Program Studi S1 Sistem Informasi.',
   },
   icons: {
     icon: '/images/logo-unjaya.png',

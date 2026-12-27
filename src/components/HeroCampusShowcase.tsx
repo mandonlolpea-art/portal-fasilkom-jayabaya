@@ -1,6 +1,6 @@
 // # Hero full-bleed terpusat: latar foto kampus menyatu penuh, efek ketik nama universitas di slide 1, transisi slide halus, & bilah navigasi bawah tepat di tengah
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
 import {
   ArrowDown,
   ArrowRight,
@@ -240,6 +240,11 @@ export function HeroCampusShowcase({
   });
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: stageRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroImageY = useTransform(heroScrollProgress, [0, 1], ['0%', '9%']);
   const [slideDir, setSlideDir] = useState<1 | -1>(1);
   const [isRailHovered, setIsRailHovered] = useState(false);
   const [isTouchHolding, setIsTouchHolding] = useState(false);
@@ -408,7 +413,7 @@ export function HeroCampusShowcase({
               tabLabel: 'Kalender',
               kicker: academicAnn?.label ?? 'Kalender Akademik',
               metaDate: academicAnn?.tanggal ?? academicCalendar.penetapan,
-              metaExtra: 'Info Resmi Fakultas',
+              metaExtra: 'Info Jadwal Akademik',
               headline: academicAnn?.judul ?? academicCalendar.judul,
               summary: academicAnn?.ringkas || academicCalendar.intro,
               authorOrNote: `Biro Administrasi Akademik · ${academicCalendar.subtitle}`,
@@ -593,54 +598,59 @@ export function HeroCampusShowcase({
           : 'min-h-[560px] sm:min-h-[620px] lg:min-h-[min(100svh,680px)]'
       }`}
     >
-      {/* FOTO FULL-BLEED + TRANSISI SWIPE / WIPE HORIZONTAL HALUS SAAT GANTI ARTIKEL & BERITA */}
-      <AnimatePresence mode="sync" initial={false} custom={slideDir}>
-        <motion.div
-          key={activeSlide.id}
-          custom={slideDir}
-          initial={
-            prefersReducedMotion
-              ? false
-              : {
-                  opacity: 0.35,
-                  scale: 1.07,
-                  x: slideDir * 64,
-                  clipPath:
-                    slideDir === 1
-                      ? 'inset(0 0 0 100%)'
-                      : 'inset(0 100% 0 0)',
-                }
-          }
-          animate={{
-            opacity: 1,
-            scale: 1,
-            x: 0,
-            clipPath: 'inset(0 0% 0 0%)',
-          }}
-          exit={
-            prefersReducedMotion
-              ? undefined
-              : {
-                  opacity: 0.15,
-                  x: slideDir * -48,
-                  scale: 1.02,
-                }
-          }
-          transition={{ duration: 0.72, ease: EASE_SILKY }}
-          className="absolute inset-0 pointer-events-none will-change-[transform,opacity,clip-path]"
-        >
-          {activeSlide.image ? (
-            <ResilientImage
-              src={activeSlide.image}
-              alt={activeSlide.alt}
-              className="w-full h-full object-cover object-[center_34%]"
-              fallbackTitle={activeSlide.dockTitle}
-            />
-          ) : (
-            <div className="w-full h-full bg-mesh-sapphire" aria-hidden="true" />
-          )}
-        </motion.div>
-      </AnimatePresence>
+      {/* FOTO FULL-BLEED + PARALLAX KEDALAMAN + TRANSISI SWIPE / WIPE HORIZONTAL HALUS */}
+      <motion.div
+        style={prefersReducedMotion ? undefined : { y: heroImageY }}
+        className="absolute inset-0 pointer-events-none will-change-transform"
+      >
+        <AnimatePresence mode="sync" initial={false} custom={slideDir}>
+          <motion.div
+            key={activeSlide.id}
+            custom={slideDir}
+            initial={
+              prefersReducedMotion
+                ? false
+                : {
+                    opacity: 0.35,
+                    scale: 1.07,
+                    x: slideDir * 64,
+                    clipPath:
+                      slideDir === 1
+                        ? 'inset(0 0 0 100%)'
+                        : 'inset(0 100% 0 0)',
+                  }
+            }
+            animate={{
+              opacity: 1,
+              scale: 1.02,
+              x: 0,
+              clipPath: 'inset(0 0% 0 0%)',
+            }}
+            exit={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    opacity: 0.15,
+                    x: slideDir * -48,
+                    scale: 1.04,
+                  }
+            }
+            transition={{ duration: 0.72, ease: EASE_SILKY }}
+            className="absolute inset-0 pointer-events-none will-change-[transform,opacity,clip-path]"
+          >
+            {activeSlide.image ? (
+              <ResilientImage
+                src={activeSlide.image}
+                alt={activeSlide.alt}
+                className="w-full h-full object-cover object-[center_34%]"
+                fallbackTitle={activeSlide.dockTitle}
+              />
+            ) : (
+              <div className="w-full h-full bg-mesh-sapphire" aria-hidden="true" />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </motion.div>
 
       {/* Sapuan Cahaya Halus (Swipe Sheen) Melintas Sekali Saat Berganti Slide */}
       {!prefersReducedMotion && (
@@ -653,12 +663,21 @@ export function HeroCampusShowcase({
         />
       )}
 
-      {/* Scrim Tipis Terpusat: Foto Kampus Tetap Tajam & Cerah, Teks Tengah Tetap Jelas */}
+      {/* Scrim Sinematik Terpusat: Foto Kampus Tetap Tajam, Kontras Judul & Tombol Tinggi */}
       <div
         className="hero-unified-scrim absolute inset-0 pointer-events-none"
         aria-hidden="true"
       />
-      <div className="opacity-10 pointer-events-none" aria-hidden="true">
+      <div
+        className="hidden lg:block absolute inset-x-10 top-[116px] bottom-16 pointer-events-none z-[4]"
+        aria-hidden="true"
+      >
+        <span className="absolute left-0 top-0 w-7 h-7 border-l border-t border-[#ffb72b]/40" />
+        <span className="absolute right-0 top-0 w-7 h-7 border-r border-t border-[#ffb72b]/40" />
+        <span className="absolute left-0 bottom-0 w-7 h-7 border-l border-b border-white/25" />
+        <span className="absolute right-0 bottom-0 w-7 h-7 border-r border-b border-white/25" />
+      </div>
+      <div className="opacity-14 pointer-events-none" aria-hidden="true">
         <CircuitBackdrop variant="hero" />
       </div>
       <HeroConstellationMesh />
@@ -713,14 +732,24 @@ export function HeroCampusShowcase({
                 className="w-full max-w-5xl mx-auto text-center space-y-6 sm:space-y-8"
               >
                 <div className="space-y-4 sm:space-y-5">
-                  <motion.p
+                  <motion.div
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.48, delay: 0.04, ease: EASE_SILKY }}
-                    className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.26em] sm:tracking-[0.3em] text-[#7dd3fc] [text-shadow:0_2px_12px_rgba(4,10,28,0.9)]"
+                    className="inline-flex items-center justify-center gap-3 max-w-full"
                   >
-                    {activeSlide.kicker}
-                  </motion.p>
+                    <span
+                      className="hidden sm:block h-[1.5px] w-8 bg-gradient-to-r from-transparent to-[#ffb72b]"
+                      aria-hidden="true"
+                    />
+                    <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-[#bae6fd] [text-shadow:0_2px_12px_rgba(4,10,28,0.92)]">
+                      {activeSlide.kicker}
+                    </p>
+                    <span
+                      className="hidden sm:block h-[1.5px] w-8 bg-gradient-to-l from-transparent to-[#ffb72b]"
+                      aria-hidden="true"
+                    />
+                  </motion.div>
 
                   <motion.h1
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
@@ -924,7 +953,11 @@ export function HeroCampusShowcase({
             transition={{ duration: 0.32, ease: EASE_SILKY }}
             className="relative z-20 w-full max-w-4xl mx-auto px-4 sm:px-8 pt-2 sm:pt-7 pb-3 sm:pb-4"
           >
-            <div className="rounded-2xl bg-[#071436]/62 backdrop-blur-md border border-white/18 grid grid-cols-3 divide-x divide-white/15 overflow-hidden shadow-[0_14px_34px_-14px_rgba(3,9,28,0.65)]">
+            <div className="relative rounded-2xl bg-[#071538]/76 backdrop-blur-lg border border-white/20 grid grid-cols-3 divide-x divide-white/14 overflow-hidden shadow-[0_20px_48px_-14px_rgba(3,9,28,0.82)]">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffb72b]/85 to-transparent"
+              />
               {(highlights.length > 0 ? highlights : FACULTY_HIGHLIGHTS)
                 .slice(0, 3)
                 .map((stat, idx) => {
@@ -942,12 +975,16 @@ export function HeroCampusShowcase({
                       key={stat.label}
                       type="button"
                       onClick={() => onNavigate({ name: stat.target })}
-                      className="group px-2 sm:px-5 py-3 sm:py-4 text-center flex flex-col items-center justify-center gap-0.5 hover:bg-white/8 transition-colors cursor-pointer"
+                      className="group relative px-2 sm:px-6 py-3.5 sm:py-4.5 text-center flex flex-col items-center justify-center gap-0.5 hover:bg-white/[0.08] transition-colors cursor-pointer"
                     >
-                      <span className="font-display text-xl sm:text-[1.8rem] font-extrabold text-white group-hover:text-[#ffd166] transition-colors leading-none tabular-nums">
+                      <ArrowUpRight
+                        className="hidden sm:block absolute top-2.5 right-2.5 w-3.5 h-3.5 text-[#ffd166] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
+                        aria-hidden="true"
+                      />
+                      <span className="font-display text-xl sm:text-[1.95rem] font-extrabold text-white group-hover:text-[#ffd166] transition-colors leading-none tabular-nums">
                         <CountUpMetric value={numericVal} />
                       </span>
-                      <span className="text-[11px] sm:text-[13px] font-bold text-white/95 leading-tight mt-1">
+                      <span className="text-[11px] sm:text-[13px] font-bold text-white/95 leading-tight mt-1.5">
                         {localized ? localized.label : stat.label}
                       </span>
                       <span className="hidden sm:block text-[11px] text-[#bae6fd]/85 leading-snug">

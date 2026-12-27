@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: '/api/:path*',
+        source: '/api/((?!portal-data$).*)',
         headers: [{ key: 'Cache-Control', value: 'no-store' }],
       },
       {

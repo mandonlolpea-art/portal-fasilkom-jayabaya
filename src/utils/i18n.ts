@@ -314,7 +314,7 @@ export const UI_TRANSLATIONS: Record<
       deanP1:
         'Puji dan syukur kita panjatkan ke hadirat Allah SWT yang telah memberikan kesehatan dan kesempatan kepada kita semua. Dengan segala ketulusan hati, penuh rasa tanggung jawab, serta optimisme tinggi, kami berkomitmen mengemban amanah dengan sebaik-baiknya untuk memajukan Fakultas Ilmu Komputer Universitas Jayabaya.',
       deanP2:
-        'Dengan penuh rasa hormat, kami menyambut Anda di situs resmi Fakultas Ilmu Komputer Universitas Jayabaya. Kami percaya bahwa pendidikan adalah kunci utama dalam membangun masa depan yang lebih baik. Fakultas ini berdedikasi menyediakan lingkungan belajar yang profesional, kondusif, dan mendukung potensi terbaik setiap mahasiswa agar siap memberi kontribusi positif bagi masyarakat dan dunia.',
+        'Dengan penuh rasa hormat, kami menyambut Anda di website dummy Fakultas Ilmu Komputer Universitas Jayabaya. Kami percaya bahwa pendidikan adalah kunci utama dalam membangun masa depan yang lebih baik. Fakultas ini berdedikasi menyediakan lingkungan belajar yang profesional, kondusif, dan mendukung potensi terbaik setiap mahasiswa agar siap memberi kontribusi positif bagi masyarakat dan dunia.',
       deanP3:
         'Sebagai institusi yang terus beradaptasi dengan perkembangan zaman, kami mengedepankan pembelajaran berbasis teknologi informasi dan pendekatan inovatif agar mahasiswa siap menghadapi tantangan global. Kami tidak hanya berfokus pada teori, tetapi juga memberikan kesempatan luas bagi pengembangan keterampilan praktis yang dibutuhkan di dunia kerja.',
       deanClosing: 'Wassalamu’alaikum Warahmatullahi Wabarakatuh.',
@@ -525,7 +525,7 @@ export const UI_TRANSLATIONS: Record<
       },
     },
     calendar: {
-      eyebrow: 'Universitas Jayabaya · Dokumen Akademik Resmi',
+      eyebrow: 'Universitas Jayabaya · Website Dummy',
       docTitleTop: 'KALENDER AKADEMIK',
       docTitleUniv: 'UNIVERSITAS JAYABAYA — FAKULTAS ILMU KOMPUTER',
       docTitleTerm: 'SEMESTER GENAP TAHUN AKADEMIK 2026/2027',
@@ -655,7 +655,7 @@ export const UI_TRANSLATIONS: Record<
       deanP1:
         'Praise and gratitude we offer to Almighty God for the health and opportunity granted to us all. With sincere dedication, strong responsibility, and high optimism, we are committed to advancing Fakultas Ilmu Komputer Universitas Jayabaya to the best of our ability.',
       deanP2:
-        'With deep respect, we welcome you to the official website of Fakultas Ilmu Komputer Universitas Jayabaya. We believe education is the key to building a better future, and our faculty is dedicated to providing a professional, supportive learning environment that empowers every student to make a positive contribution to society.',
+        'With deep respect, we welcome you to the dummy website of Fakultas Ilmu Komputer Universitas Jayabaya. We believe education is the key to building a better future, and our faculty is dedicated to providing a professional, supportive learning environment that empowers every student to make a positive contribution to society.',
       deanP3:
         'As an institution that continuously adapts to the times, we champion technology-driven learning and innovative approaches so our graduates are prepared for global challenges. Beyond theory, we open wide opportunities to build the practical skills required in today’s workplace.',
       deanClosing: 'Wassalamu’alaikum Warahmatullahi Wabarakatuh.',
@@ -866,7 +866,7 @@ export const UI_TRANSLATIONS: Record<
       },
     },
     calendar: {
-      eyebrow: 'Universitas Jayabaya · Official Academic Calendar',
+      eyebrow: 'Universitas Jayabaya · Dummy Website',
       docTitleTop: 'ACADEMIC CALENDAR',
       docTitleUniv: 'UNIVERSITAS JAYABAYA — FACULTY OF COMPUTER SCIENCE',
       docTitleTerm: 'EVEN SEMESTER ACADEMIC YEAR 2026/2027',

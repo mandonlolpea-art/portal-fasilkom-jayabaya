@@ -19,6 +19,7 @@ import {
   searchSiteContent,
   slugify,
   splitParagraphs,
+  suggestClosestRoutes,
   upsertArticle,
   validateArticleInput,
   viewToPathname,
@@ -588,4 +589,13 @@ test('dateSort mengurutkan tanggal ISO, tanggal Indonesia, agenda rapat, dan ang
     ['a3', 'a4', 'a1', 'a2'],
   );
 });
+
+test('suggestClosestRoutes menyarankan rute terdekat untuk salah ketik URL umum (mis. /admim -> /admin)', () => {
+  assert.equal(suggestClosestRoutes('/admim')[0]?.path, '/admin');
+  assert.equal(suggestClosestRoutes('/kalendar')[0]?.path, '/kalender-akademik');
+  assert.equal(suggestClosestRoutes('/ormwa')[0]?.path, '/ormawa');
+  assert.equal(suggestClosestRoutes('/berita')[0]?.path, '/artikel');
+  assert.deepEqual(suggestClosestRoutes('/zzzzqqqqxxxx999'), []);
+});
+
 

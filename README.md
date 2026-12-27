@@ -1,30 +1,52 @@
-# Website Fakultas Ilmu Komputer — Universitas Jayabaya
+# Website Dummy Fakultas Ilmu Komputer — Universitas Jayabaya
 
-Portal informasi resmi **Fakultas Ilmu Komputer (FASILKOM) Universitas Jayabaya** — Program Studi S1 Sistem Informasi — dibangun dengan **Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, dan PostgreSQL**, dilengkapi sistem manajemen konten (CMS) **Portal Admin (`/admin`)**, pencarian global (`Ctrl+K`), dwibahasa (Indonesia/Inggris), kalender akademik interaktif dengan ekspor PDF, SEO terstruktur (`sitemap.xml`, `robots.txt`, OpenGraph, JSON-LD), serta pencatatan log aktivitas keamanan.
+**Website dummy (purwarupa simulasi)** untuk **Fakultas Ilmu Komputer (FASILKOM) Universitas Jayabaya** — Program Studi S1 Sistem Informasi. Aplikasi ini dibuat untuk keperluan **lomba, demo teknis, dan pembelajaran** menggunakan **Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, Drizzle ORM, dan PostgreSQL 15+**, dilengkapi **Portal Admin (`/admin`)**, pencarian global (`Ctrl+K`), dwibahasa (ID/EN), kalender akademik interaktif dengan ekspor PDF & `.ics`, serta perlindungan keamanan berlapis.
 
----
-
-## Fitur Utama
-
-- **Beranda Interaktif:** Hero showcase, statistik utama fakultas, pengumuman terbaru, sambutan Dekan, program studi unggulan, berita & artikel terbaru, serta kisah alumni.
-- **Profil & Akademik:** Profil & sejarah fakultas, Program Studi S1 Sistem Informasi (perbandingan & prospek karier), Kalender Akademik (tampilan daftar & kalender + unduh PDF), Dosen & Tendik, Penelitian & Publikasi (termasuk sinkronisasi Pengabdian/PKM).
-- **Kemahasiswaan & Layanan:** Organisasi Mahasiswa (Senat Mahasiswa), Beasiswa, Ikatan Alumni (IKA FIK), Galeri Kampus (album multi-foto), Program Kerja, Agenda Rapat, Layanan Digital (SIAKAD, LMS, E-Library, PMB), dan Kontak dengan peta lokasi kampus.
-- **SEO & Performa:** Next.js App Router dengan SSR `generateMetadata` per halaman, `robots.txt` (memblokir `/admin` & `/api/`), `sitemap.xml`, OpenGraph, dan Schema.org JSON-LD `CollegeOrUniversity`.
-- **Dwibahasa (ID / EN):** Pengalihan bahasa antarmuka Indonesia dan Inggris beserta dukungan terjemahan konten dengan cache PostgreSQL.
-- **Pencarian Global (`Ctrl+K`):** Mencari lintas halaman, artikel, prospek karier, dosen, alumni, beasiswa, kalender akademik, dan layanan.
-- **Portal Admin (`/admin`):** Pengelolaan penuh konten berbasis PostgreSQL (15 tabel), aktivasi Akun Master, manajemen sub-admin/operator, unggah gambar aman (validasi *magic bytes* & batas 4 MB), serta log aktivitas audit (zona waktu **WIB**) dengan masa simpan otomatis 30 hari.
-- **Keamanan:** Header keamanan global (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` untuk `/api/*`, `Content-Security-Policy` sandbox untuk `/uploads/*`), hash kata sandi `scrypt`, token sesi bertanda tangan, *rate limiting* percobaan login gagal, CAPTCHA sekali pakai, *honeypot* anti-bot, validasi `APP_URL`, dan otorisasi peran di server.
+> **Penting:** Seluruh data konten (artikel contoh, dosen, alumni, kegiatan, beasiswa, dan statistik) pada aplikasi ini merupakan **data simulasi/dummy** dan **bukan website resmi Universitas Jayabaya**. Tautan ke **SIAKAD**, **LMS**, **E-Library**, dan **PMB** hanya berupa **tautan eksternal** (tidak mengambil atau mengubah data langsung dari server internal kampus).
 
 ---
 
-## Teknologi yang Digunakan
+## Ringkasan Ruang Lingkup (Konsisten)
 
-- **Framework Utama:** Next.js 16 (App Router), React 19, TypeScript
-- **Styling & UI:** Tailwind CSS v4 (`@tailwindcss/postcss`), Lucide Icons, Motion, jsPDF
-- **Backend API:** Next.js Route Handlers (`src/app/api/**` & `src/app/uploads/[filename]/route.ts`)
-- **Database:** PostgreSQL 15+ dengan Drizzle ORM (`drizzle-orm`, `pg`)
-- **Peta Lokasi:** Google Maps Embed (`iframe` gratis tanpa API Key)
-- **Rekomendasi Deploy & Edge:** Cloudflare (DNS, SSL/HTTPS gratis, caching, proteksi DDoS)
+- **16 halaman publik** (+ 1 rute detail artikel dinamis `/artikel/[slug]`): Beranda, Profil & Sejarah, Prodi S1 Sistem Informasi, Kalender Akademik, Artikel & Berita, Galeri Kampus, Penelitian & Publikasi, Program Kerja, Agenda Rapat, Dosen & Tendik, Ikatan Alumni, Organisasi Mahasiswa (Ormawa), Layanan Digital, Beasiswa, Kontak & Peta, serta halaman **404 pintar** (otomatis menyarankan halaman terdekat saat salah ketik URL, mis. `/admim` → `/admin`).
+- **1 Portal Admin tersembunyi (`/admin`):** CMS berbasis PostgreSQL untuk mengelola seluruh konten publik (termasuk Ormawa, Kalender, Artikel, Galeri multi-foto, Dosen, Alumni, Proker, Rapat, Penelitian/PKM, Beasiswa, Hero Slide, Pengaturan, Pengguna Admin, dan Log Aktivitas WIB).
+- **16 tabel PostgreSQL utama (`src/db/schema.ts` & `02_Database/database_postgresql.sql`):** Termasuk `uploaded_media` agar unggahan gambar permanen di Vercel + Neon maupun server lokal. File `02_Database/database.sql` (11 tabel) disimpan hanya sebagai **arsip referensi skema MySQL lama**, bukan database aktif.
+
+---
+
+## Pengujian Otomatis: 58/58 Lulus (Lokasi & Cara Menjalankan)
+
+Seluruh **58 pengujian otomatis** adalah *unit test* logika murni menggunakan runner bawaan Node.js (`node:test`) melalui **`tsx`**, tersimpan di folder **`src/utils/`** ("kotak perkakas" logika) dengan akhiran **`*.test.ts`**.
+
+**Cara menjalankan dari terminal di root proyek:**
+```bash
+npx tsx --test src/utils/*.test.ts
+```
+
+| No | File Pengujian | Jumlah Tes | Yang Diuji (Bahasa Sederhana) |
+|---|---|---:|---|
+| 1 | `src/utils/articleStore.test.ts` | 17 | Rute URL, saran salah ketik 404 (`/admim` → `/admin`), slugify, format tanggal, filter data, pencarian global, paginasi, dan label ID/EN |
+| 2 | `src/utils/serverValidation.test.ts` | 14 | Pemeriksa data server (artikel, kalender, pengumuman, hero, admin, alumni, dosen, galeri, PKM, beasiswa, IKA, Ormawa) dan blokir URL berbahaya (`javascript:`, `data:`, `/\evil.com`) |
+| 3 | `src/utils/dbConfig.test.ts` | 8 | Deteksi database lokal vs cloud, validasi port, `DATABASE_URL` / SSL otomatis Neon, dan kredensial Drizzle |
+| 4 | `src/utils/masterAuth.test.ts` | 7 | Hash sandi `scrypt`, perbandingan *constant-time*, token sesi 12 jam, CAPTCHA sekali pakai, *honeypot*, dan *lockout* gagal login |
+| 5 | `src/utils/adminFormValidation.test.ts` | 3 | Pemeriksa form di browser admin sebelum dikirim ke server |
+| 6 | `src/utils/calendarExport.test.ts` | 3 | Susunan PDF kop surat A–E + kustom admin, tanggal sorotan, pengurai tanggal ID/EN, dan file `.ics` |
+| 7 | `src/utils/siteUrl.test.ts` | 3 | Perapi alamat situs (`APP_URL`), fallback aman, dan blokir protokol tidak aman |
+| 8 | `src/utils/translationHelper.test.ts` | 3 | Pelindung istilah kampus/gelar/akronim/email/URL saat diterjemahkan ID ↔ EN |
+| | **Total** | **58** | **58 lulus · 0 gagal** |
+
+> **Catatan jujur:** Pengujian `58/58` ini adalah *unit test* logika murni & keamanan input (belum mencakup *integration test* HTTP penuh ke `/api/admin/*`, uji *concurrency* DB nyata, atau uji beban trafik tinggi). Kode juga diverifikasi dengan `npm run lint` (`tsc --noEmit`), `npm run build`, dan inspeksi browser desktop/ponsel.
+
+---
+
+## Ringkasan Keamanan
+
+- **Query database berparameter & transaksi atomik:** Drizzle ORM tanpa interpolasi SQL mentah, ditambah `db.transaction` untuk sinkronisasi artikel PKM ke `research_items` agar bebas data yatim.
+- **Autentikasi & Otorisasi Admin berlapis:** Hash `scrypt` + *salt* acak unik, perbandingan *constant-time* + *dummy hash*, token sesi 12 jam (`pwdVer`), CAPTCHA 1× pakai (3 menit), *honeypot* anti-bot, dan *rate limit* login gagal. Header `cf-connecting-ip` hanya dipercaya bila `TRUST_CLOUDFLARE_IP=true`.
+- **Aktivasi awal Akun Master anti *race condition*:** Menggunakan transaksi database atomik dengan `ON CONFLICT DO NOTHING`.
+- **Upload gambar aman:** Hanya PNG/JPG/WebP, cek *magic bytes*, batas 3 MB, validasi nama file ketat + batas path, header `Content-Security-Policy: default-src 'none'; sandbox` pada `/uploads/[filename]`, serta `loading="lazy"` + `decoding="async"` di galeri.
+- **Pembatas laju & cache terpisah:** `/api/translate` (30 req/mnt per IP, hash dengan versi glosarium `v2`) dan `/api/calendar/download` (20 req/mnt per IP). Data publik `/api/portal-data` memakai cache CDN ringan (`s-maxage=30, stale-while-revalidate=60`), sedangkan seluruh `/api/admin/*` dan `/api/auth/*` tetap `no-store`.
+- **Header & validasi URL:** `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, blokir skema berbahaya & trik *backslash* (`/\evil.com`), serta tanpa `innerHTML`/`eval`/`window.alert`.
 
 ---
 
@@ -32,122 +54,48 @@ Portal informasi resmi **Fakultas Ilmu Komputer (FASILKOM) Universitas Jayabaya*
 
 ```text
 qais_alfatih/
-├── 01_Source_Code/       # Seluruh kode program website Next.js (tanpa node_modules, .next & .env)
+├── 01_Source_Code/       # Seluruh kode website dummy Next.js (tanpa node_modules, .next & .env)
 ├── 02_Database/
-│   ├── database_postgresql.sql # Skema & data awal PostgreSQL utama (15 tabel)
-│   └── database.sql            # Cadangan skema alternatif MySQL/MariaDB
+│   ├── database_postgresql.sql # Skema & data awal PostgreSQL utama (16 tabel)
+│   └── database.sql            # Arsip referensi MySQL lama (11 tabel, tidak dipakai runtime)
 ├── 03_Dokumentasi/
-│   └── dokumentasi.pdf   # Dokumentasi teknis & penjelasan website
-├── 04_Screenshot/        # Tangkapan layar halaman & fitur penting
+│   └── dokumentasi.pdf   # Dokumentasi teknis, keamanan, dan panduan pengujian 58/58
+├── 04_Screenshot/        # 19 tangkapan layar terbaru (publik, admin, mobile, Ormawa & 404 pintar)
 ├── 05_Video_Demo/
-│   └── demo.mp4          # Video singkat demo fitur utama
+│   └── demo.mp4          # Video demo fitur utama
 ├── 06_Presentasi/
-│   └── presentasi.pdf    # Materi presentasi untuk juri
-└── README.md             # Petunjuk instalasi dan penggunaan
+│   └── presentasi.pdf    # Slide presentasi juri (termasuk jawaban pertanyaan teknis)
+└── README.md             # Panduan instalasi, arsitektur, dan pengujian
 ```
 
 ---
 
-## Prasyarat Instalasi
+## Cara Menjalankan di Komputer Lokal
 
-1. **Node.js** versi 20 atau lebih baru (disarankan Node.js 22 LTS)
-2. **PostgreSQL** versi 15 atau lebih baru (beserta **pgAdmin 4** jika menggunakan antarmuka visual)
-3. **Browser modern** (Chrome, Edge, atau Firefox)
-
----
-
-## Cara Instalasi & Menjalankan di Komputer Lokal
-
-### 1. Buat Database PostgreSQL & Import SQL
-1. Buka **pgAdmin 4** (atau terminal `psql`).
-2. Buat database baru bernama:
-   ```text
-   db_fasilkom_jayabaya
+1. **Siapkan PostgreSQL 15+:** Buat database `db_fasilkom_jayabaya`, lalu jalankan **`02_Database/database_postgresql.sql`** (16 tabel).
+2. **Atur `.env`:** Salin `.env.example` menjadi `.env`, isi `DATABASE_URL` (atau `SQL_HOST`, `SQL_PORT`, `SQL_USER`, `SQL_PASSWORD`, `SQL_DB_NAME`), `APP_URL`, dan `ADMIN_SESSION_SECRET` (acak min. 32 karakter).
+3. **Install & jalankan:**
+   ```bash
+   npm install
+   npm run dev
    ```
-3. Buka **Query Tool** pada database `db_fasilkom_jayabaya`, buka file **`02_Database/database_postgresql.sql`**, lalu jalankan (**Execute / F5**).
-4. Pastikan seluruh **15 tabel** berhasil dibuat.
-
-### 2. Konfigurasi File `.env`
-1. Masuk ke folder `01_Source_Code/`.
-2. Salin file `.env.example` menjadi `.env`.
-3. Isi variabel database dan akun admin sesuai lingkungan lokal Anda:
-   ```env
-   APP_URL="http://localhost:3000"
-
-   # Lokal (PostgreSQL di laptop / server kampus)
-   SQL_HOST="127.0.0.1"
-   SQL_PORT="5432"
-   SQL_USER="postgres"
-   SQL_PASSWORD="PASSWORD_POSTGRES_ANDA"
-   SQL_DB_NAME="db_fasilkom_jayabaya"
-   SQL_ADMIN_USER="postgres"
-   SQL_ADMIN_PASSWORD="PASSWORD_POSTGRES_ANDA"
-
-   # Atau Cloud (Neon / Supabase / Render): cukup isi DATABASE_URL (SSL otomatis aktif)
-   # DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
-
-   # Opsional — kredensial Akun Master awal untuk Portal /admin
-   ADMIN_MASTER_EMAIL=""
-   ADMIN_MASTER_PASSWORD=""
-   ADMIN_SESSION_SECRET="ISI_STRING_ACAK_PANJANG_MIN_32_KARAKTER"
+   - Website Dummy: `http://localhost:3000`
+   - Portal Admin: `http://localhost:3000/admin`
+4. **Perintah verifikasi:**
+   ```bash
+   npm run lint
+   npm run build
+   npx tsx --test src/utils/*.test.ts
    ```
-   > **Catatan:** Jika `ADMIN_MASTER_EMAIL` dan `ADMIN_MASTER_PASSWORD` dikosongkan, Akun Master tetap dapat diaktivasi satu kali langsung melalui halaman `/admin`.
-
-### 3. Install Dependensi
-Buka terminal di dalam folder `01_Source_Code/`, lalu jalankan:
-```bash
-npm install
-```
-
-### 4. Jalankan Website
-```bash
-npm run dev
-```
-Setelah server berjalan, buka browser dan akses:
-- **Website Publik:** `http://localhost:3000`
-- **Portal Admin:** `http://localhost:3000/admin`
-- **Sitemap SEO:** `http://localhost:3000/sitemap.xml`
-- **Robots SEO:** `http://localhost:3000/robots.txt`
 
 ---
 
-## Perintah Tambahan
+## Deploy Online (Vercel + Neon PostgreSQL)
 
-| Perintah | Fungsi |
-|---|---|
-| `npm run dev` | Menjalankan server Next.js mode pengembangan di port 3000 |
-| `npm run build` | Mem-build aplikasi Next.js produksi ke folder `.next/` |
-| `npm run start` | Menjalankan hasil build produksi Next.js di port 3000 |
-| `npm run lint` | Memeriksa tipe TypeScript (`tsc --noEmit`) |
+1. Push kode ke GitHub (tanpa `node_modules/`, `.next/`, `.env`).
+2. Buat database di **Neon.tech**, jalankan **`02_Database/database_postgresql.sql`** di SQL Editor.
+3. Hubungkan repositori di **Vercel**, isi Environment Variables (`DATABASE_URL`, `APP_URL=https://portal-fasilkom-jayabaya.vercel.app`, `ADMIN_SESSION_SECRET`, dan opsional `GOOGLE_SITE_VERIFICATION` untuk verifikasi Google Search Console serta `TRUST_CLOUDFLARE_IP=true` hanya jika memakai proxy Cloudflare).
+4. Klik **Deploy**. Agar situs muncul di Google, daftarkan `https://portal-fasilkom-jayabaya.vercel.app` di Google Search Console, kirim `sitemap.xml`, lalu klik *Minta Pengindeksan*.
 
----
-
-## Pengujian Unit Otomatis
-
-Jalankan 53 pengujian logika murni (routing, pencarian, filter, validasi input, koneksi DB SSL, `APP_URL`, keamanan autentikasi, dan terjemahan) dengan perintah:
-```bash
-npx tsx --test src/utils/*.test.ts
-```
-
----
-
-## Deploy Online Gratis (Vercel + Neon PostgreSQL)
-
-1. Unggah isi folder `01_Source_Code/` ke repositori GitHub (tanpa `node_modules/`, `.next/`, dan `.env`).
-2. Buat database PostgreSQL gratis di **[Neon.tech](https://neon.tech)**, lalu jalankan isi **`02_Database/database_postgresql.sql`** melalui menu **SQL Editor**.
-3. Login ke **[Vercel.com](https://vercel.com)** menggunakan GitHub → **Add New → Project** → pilih repositori tersebut.
-4. Pada **Environment Variables** Vercel, isi `DATABASE_URL` (dari Neon — SSL otomatis aktif), `APP_URL`, `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_MASTER_EMAIL`, `ADMIN_MASTER_PASSWORD`, dan `ADMIN_SESSION_SECRET` (acak min. 32 karakter).
-5. Klik **Deploy**. Jika nanti berpindah ke server kampus, cukup salin proyek & import database ke PostgreSQL kampus lalu ubah isi `.env` tanpa perlu mengubah kode.
-
----
-
-## Link Website Online
-
-*(Isi dengan URL website online jika sudah di-deploy, misalnya: `https://contoh-domain.id`)*
-
----
-
-## Kontak Pengembang
-
-- **Nama Peserta:** Qais Alfatih
-- **Instansi:** Fakultas Ilmu Komputer — Universitas Jayabaya
+- **Demo Online:** [https://portal-fasilkom-jayabaya.vercel.app](https://portal-fasilkom-jayabaya.vercel.app)
+- **Pengembang:** Qais Alfatih (Proyek Website Dummy — FASILKOM Universitas Jayabaya)

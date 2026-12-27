@@ -1033,7 +1033,7 @@ export function AdminPortal({
           label: 'Pengumuman & Kalender',
           icon: CalendarDays,
         },
-        { id: 'proker-rapat', label: 'Proker & Rapat', icon: ClipboardList },
+        { id: 'proker-rapat', label: 'Proker, Rapat & Ormawa', icon: ClipboardList },
         { id: 'dosen-alumni', label: 'Dosen & Alumni', icon: Users },
         { id: 'beasiswa', label: 'Beasiswa', icon: Award },
       ],
@@ -1447,6 +1447,7 @@ export function AdminPortal({
             <AdminOperationsTab
               workPrograms={dashboard.workPrograms}
               meetingAgendas={dashboard.meetingAgendas}
+              settings={dashboard.settings}
               canEdit={canEdit}
               onSuccess={handleMutationSuccess}
               onError={setActionError}

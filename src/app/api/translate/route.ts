@@ -1,6 +1,12 @@
 import crypto from 'node:crypto';
 import { getCachedTranslations, saveCachedTranslations } from '@/db/portalRepo.ts';
-import { handleNextApiError, jsonNoStore, readJsonBodyWithLimit } from '@/lib/nextApiAuth.ts';
+import {
+  checkPublicRateLimit,
+  getClientIp,
+  handleNextApiError,
+  jsonNoStore,
+  readJsonBodyWithLimit,
+} from '@/lib/nextApiAuth.ts';
 import { parseTranslateBatchPayload } from '@/utils/serverValidation.ts';
 import {
   maskProtectedTerms,
@@ -10,7 +16,17 @@ import {
 
 export const dynamic = 'force-dynamic';
 
+const TRANSLATION_GLOSSARY_VERSION = 'v2';
+
 export async function POST(req: Request) {
+  const rate = checkPublicRateLimit('translate', getClientIp(req), 30, 60_000);
+  if (!rate.allowed) {
+    return jsonNoStore(
+      { error: 'Terlalu banyak permintaan terjemahan. Silakan coba kembali sebentar lagi.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } },
+    );
+  }
+
   const bodyResult = await readJsonBodyWithLimit(req);
   if (!bodyResult.ok) return bodyResult.response;
 
@@ -28,7 +44,10 @@ export async function POST(req: Request) {
     const hashByText = new Map<string, string>();
     const textByHash = new Map<string, string>();
     for (const t of uniqueTexts) {
-      const hash = crypto.createHash('sha256').update(`${targetLang}:${t}`).digest('hex');
+      const hash = crypto
+        .createHash('sha256')
+        .update(`${TRANSLATION_GLOSSARY_VERSION}:${targetLang}:${t}`)
+        .digest('hex');
       hashByText.set(t, hash);
       textByHash.set(hash, t);
     }

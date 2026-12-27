@@ -1,4 +1,4 @@
-// # Pembentuk ringkasan bulanan Kalender Akademik dari sumber dinamis database AcademicCalendarData
+// # Pembentuk ringkasan bulanan Kalender Akademik & pengurai rentang tanggal Indonesia/Inggris (dipakai bersama oleh tampilan bulanan dan ekspor .ics)
 import { ACADEMIC_CALENDAR } from '../data/facultyData';
 import type { AcademicCalendarData } from '../types/faculty';
 
@@ -14,6 +14,159 @@ export interface CalendarMonthGroup {
   id: string;
   bulan: string;
   events: CalendarMonthEvent[];
+}
+
+export interface CalendarDateSpan {
+  /** Inclusive start date as YYYYMMDD */
+  start: string;
+  /** Exclusive end date as YYYYMMDD (RFC 5545 DTEND;VALUE=DATE) */
+  end: string;
+}
+
+const MONTH_INDEX_BY_NAME: Record<string, number> = {
+  januari: 0,
+  january: 0,
+  jan: 0,
+  februari: 1,
+  february: 1,
+  feb: 1,
+  maret: 2,
+  march: 2,
+  mar: 2,
+  april: 3,
+  apr: 3,
+  mei: 4,
+  may: 4,
+  juni: 5,
+  june: 5,
+  jun: 5,
+  juli: 6,
+  july: 6,
+  jul: 6,
+  agustus: 7,
+  august: 7,
+  agu: 7,
+  aug: 7,
+  september: 8,
+  sep: 8,
+  oktober: 9,
+  october: 9,
+  okt: 9,
+  oct: 9,
+  november: 10,
+  nov: 10,
+  desember: 11,
+  december: 11,
+  des: 11,
+  dec: 11,
+};
+
+function formatYmd(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
+  return `${y}${m}${d}`;
+}
+
+function addDaysUtc(year: number, monthIdx: number, day: number, delta: number): Date {
+  return new Date(Date.UTC(year, monthIdx, day + delta));
+}
+
+function lookupMonth(token: string): number | undefined {
+  return MONTH_INDEX_BY_NAME[token.trim().toLowerCase()];
+}
+
+/**
+ * Mengurai teks periode kalender bahasa Indonesia/Inggris menjadi rentang tanggal iCalendar (YYYYMMDD).
+ * Mendukung:
+ * - Tanggal tunggal: "8 Maret 2027"
+ * - Rentang satu bulan: "26 – 30 April 2027"
+ * - Rentang lintas bulan/tahun: "15 Februari – 9 April 2027"
+ * - Daftar hari dalam satu bulan: "9, 12, dan 15 Maret 2027"
+ */
+export function parseIndonesianDateSpans(text: string): CalendarDateSpan[] {
+  const normalized = text.replace(/\u2013|\u2014|—/g, '–').replace(/\s+/g, ' ').trim();
+  if (!normalized) return [];
+
+  // 1. Daftar beberapa tanggal dalam bulan & tahun yang sama: "9, 12, dan 15 Maret 2027"
+  const listMatch = normalized.match(
+    /^(\d{1,2}(?:\s*,\s*\d{1,2})*(?:\s*,?\s*(?:dan|and)\s*\d{1,2}))\s+([A-Za-z]+)\s+(\d{4})$/i,
+  );
+  if (listMatch) {
+    const [, dayListStr, monthStr, yearStr] = listMatch;
+    const monthIdx = lookupMonth(monthStr);
+    const year = Number(yearStr);
+    if (monthIdx !== undefined && Number.isFinite(year)) {
+      const days = dayListStr.match(/\d{1,2}/g)?.map(Number) ?? [];
+      return days
+        .filter((d) => d >= 1 && d <= 31)
+        .map((d) => ({
+          start: formatYmd(addDaysUtc(year, monthIdx, d, 0)),
+          end: formatYmd(addDaysUtc(year, monthIdx, d, 1)),
+        }));
+    }
+  }
+
+  // 2. Rentang lintas bulan (dengan atau tanpa tahun awal): "15 Februari – 9 April 2027"
+  const crossMonthMatch = normalized.match(
+    /^(\d{1,2})\s+([A-Za-z]+)(?:\s+(\d{4}))?\s*[–-]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/i,
+  );
+  if (crossMonthMatch) {
+    const [, d1Str, m1Str, y1Str, d2Str, m2Str, y2Str] = crossMonthMatch;
+    const m1 = lookupMonth(m1Str);
+    const m2 = lookupMonth(m2Str);
+    const y2 = Number(y2Str);
+    const y1 = y1Str ? Number(y1Str) : m1 !== undefined && m2 !== undefined && m1 > m2 ? y2 - 1 : y2;
+    const d1 = Number(d1Str);
+    const d2 = Number(d2Str);
+    if (m1 !== undefined && m2 !== undefined && d1 >= 1 && d2 >= 1) {
+      return [
+        {
+          start: formatYmd(addDaysUtc(y1, m1, d1, 0)),
+          end: formatYmd(addDaysUtc(y2, m2, d2, 1)),
+        },
+      ];
+    }
+  }
+
+  // 3. Rentang satu bulan: "26 – 30 April 2027"
+  const sameMonthMatch = normalized.match(
+    /^(\d{1,2})\s*[–-]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/i,
+  );
+  if (sameMonthMatch) {
+    const [, d1Str, d2Str, monthStr, yearStr] = sameMonthMatch;
+    const monthIdx = lookupMonth(monthStr);
+    const year = Number(yearStr);
+    const d1 = Number(d1Str);
+    const d2 = Number(d2Str);
+    if (monthIdx !== undefined && d1 >= 1 && d2 >= d1) {
+      return [
+        {
+          start: formatYmd(addDaysUtc(year, monthIdx, d1, 0)),
+          end: formatYmd(addDaysUtc(year, monthIdx, d2, 1)),
+        },
+      ];
+    }
+  }
+
+  // 4. Tanggal tunggal: "8 Maret 2027"
+  const singleMatch = normalized.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/i);
+  if (singleMatch) {
+    const [, dStr, monthStr, yearStr] = singleMatch;
+    const monthIdx = lookupMonth(monthStr);
+    const year = Number(yearStr);
+    const d = Number(dStr);
+    if (monthIdx !== undefined && d >= 1 && d <= 31) {
+      return [
+        {
+          start: formatYmd(addDaysUtc(year, monthIdx, d, 0)),
+          end: formatYmd(addDaysUtc(year, monthIdx, d, 1)),
+        },
+      ];
+    }
+  }
+
+  return [];
 }
 
 export function getAcademicCalendarMonths(
@@ -78,7 +231,7 @@ export function getAcademicCalendarMonths(
     aprEvents.push({
       tanggal: praKrs.periode,
       kegiatan: 'Batas akhir Pengisian KRS & Pembayaran Biaya Pendidikan',
-      jenis: 'akademik',
+      jenis: 'batas',
     });
   }
   if (uts) {
@@ -169,9 +322,17 @@ export function getAcademicCalendarMonths(
 
   const extraEvents: CalendarMonthEvent[] = [];
   const knownIds = new Set(
-    [praKrs?.id, praBayar?.id, perkuliahan?.id, uts?.id, mingguTenang?.id, uas?.id, antara?.id, yudisium?.id, neoFeeder?.id].filter(
-      Boolean,
-    ),
+    [
+      praKrs?.id,
+      praBayar?.id,
+      perkuliahan?.id,
+      uts?.id,
+      mingguTenang?.id,
+      uas?.id,
+      antara?.id,
+      yudisium?.id,
+      neoFeeder?.id,
+    ].filter(Boolean),
   );
   for (const row of [
     ...calendar.praSemester,
@@ -183,6 +344,17 @@ export function getAcademicCalendarMonths(
         tanggal: row.periode,
         kegiatan: row.kegiatan,
         jenis: row.bagian.startsWith('D.') ? 'batas' : 'akademik',
+      });
+    }
+  }
+  const knownMonths = ['februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus'];
+  for (const row of calendar.hariLibur) {
+    const lower = row.periode.toLowerCase();
+    if (!knownMonths.some((m) => lower.includes(m))) {
+      extraEvents.push({
+        tanggal: row.periode,
+        kegiatan: row.kegiatan,
+        jenis: 'libur',
       });
     }
   }

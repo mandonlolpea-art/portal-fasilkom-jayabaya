@@ -116,7 +116,7 @@ export function Footer({
             aria-label={
               lang === 'en'
                 ? 'Official social media and contact channels of Faculty of Computer Science'
-                : 'Media sosial dan saluran kontak resmi Fakultas Ilmu Komputer'
+                : 'Media sosial dan saluran kontak Fakultas Ilmu Komputer'
             }
             className="flex flex-wrap items-center justify-center gap-2 pt-1"
           >

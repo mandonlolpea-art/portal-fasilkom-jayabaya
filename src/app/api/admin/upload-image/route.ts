@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { saveUploadedMedia } from '@/db/uploadedmediarepo.ts';
+import { saveUploadedMedia } from '@/db/uploadedMediaRepo.ts';
 import {
   authorizeRequest,
   detectImageExtension,

@@ -1,4 +1,4 @@
-// # Skema basis data PostgreSQL (Drizzle ORM) — definisi seluruh 15 tabel Portal FIK Unjaya
+// # Skema basis data PostgreSQL (Drizzle ORM) — definisi seluruh 16 tabel Portal FIK Unjaya
 // Setiap perubahan kolom di file ini harus disinkronkan ke Cloud SQL menggunakan drizzle push.
 import { relations } from 'drizzle-orm';
 import {
