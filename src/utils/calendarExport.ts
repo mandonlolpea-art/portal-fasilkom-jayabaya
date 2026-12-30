@@ -24,10 +24,6 @@ function extractSectionCode(title: string, fallbackIdx: number): string {
   return String.fromCharCode(65 + (fallbackIdx % 26));
 }
 
-function stripSectionPrefix(title: string): string {
-  return title.trim().replace(/^[A-Z]\.\s*/i, '');
-}
-
 // # Fungsi murni pengambil 4 sorotan tanggal terpenting (dipakai bersama di web dan PDF)
 export function extractKeyDates(
   calendar: AcademicCalendarData,
@@ -423,98 +419,70 @@ export async function downloadAcademicCalendarPdf(
     currentY += stripHeight + 7;
   }
 
-  // Render tiap kelompok sebagai tabel editorial minimalis (garis horizontal bersih tanpa kotak berat)
+  // Render tiap kelompok sebagai tabel bergaris bersih & sangat mudah dibaca (header biru lembut, teks 9.2pt, tanggal tebal rata kiri)
   const sections = buildCalendarPdfSections(calendar, lang);
   for (const section of sections) {
-    if (currentY > pageHeight - 36) {
+    if (currentY > pageHeight - 40) {
       doc.addPage();
       currentY = 16;
     }
 
-    // Lencana huruf kelompok (A, B, C, D, E, ...)
-    const badgeSize = 5.6;
-    if (section.accentOrange) {
-      doc.setFillColor(180, 83, 9);
-    } else {
-      doc.setFillColor(11, 35, 88);
-    }
-    doc.roundedRect(marginX, currentY - 4.2, badgeSize, badgeSize, 0.9, 0.9, 'F');
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(section.accentOrange ? 180 : 11, section.accentOrange ? 83 : 35, section.accentOrange ? 9 : 88);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.text(section.code, marginX + badgeSize / 2, currentY - 0.3, { align: 'center' });
-
-    doc.setTextColor(11, 35, 88);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.2);
-    doc.text(stripSectionPrefix(section.title), marginX + badgeSize + 2.5, currentY - 0.2);
+    doc.setFontSize(11.2);
+    doc.text(section.title, marginX, currentY);
 
     if (section.subtitle) {
       doc.setTextColor(100, 116, 139);
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(7.6);
-      doc.text(section.subtitle, marginX + badgeSize + 2.5, currentY + 3.5);
-      currentY += 5.5;
+      doc.setFontSize(8.2);
+      doc.text(section.subtitle, marginX, currentY + 4.3);
+      currentY += 6.6;
     } else {
-      currentY += 2.6;
+      currentY += 3;
     }
 
     autoTable(doc, {
       startY: currentY,
-      head: [[section.col1Label.toUpperCase(), section.col2Label.toUpperCase()]],
+      head: [[section.col1Label, section.col2Label]],
       body: section.rows,
-      theme: 'plain',
+      theme: 'grid',
+      showHead: 'everyPage',
+      rowPageBreak: 'avoid',
       margin: { left: marginX, right: marginX },
       styles: {
         font: 'helvetica',
-        fontSize: 8.6,
-        cellPadding: { top: 2.6, right: 2.5, bottom: 2.6, left: 2.5 },
-        textColor: [30, 41, 59],
+        fontSize: 9.2,
+        cellPadding: { top: 3.4, right: 4.5, bottom: 3.4, left: 4.5 },
+        textColor: [51, 65, 85],
+        lineColor: [213, 223, 238],
+        lineWidth: 0.25,
         overflow: 'linebreak',
       },
       headStyles: {
-        fillColor: [248, 250, 252],
-        textColor: [71, 85, 105],
+        fillColor: [236, 242, 252],
+        textColor: [14, 41, 107],
         fontStyle: 'bold',
-        fontSize: 7.2,
+        fontSize: 9.2,
+        lineColor: [213, 223, 238],
+        lineWidth: 0.25,
       },
-      alternateRowStyles: {
-        fillColor: [250, 252, 255],
+      bodyStyles: {
+        fillColor: [255, 255, 255],
       },
       columnStyles: {
-        0: { cellWidth: contentWidth * 0.62 },
+        0: { cellWidth: contentWidth * 0.6 },
         1: {
-          cellWidth: contentWidth * 0.38,
-          halign: 'right',
+          cellWidth: contentWidth * 0.4,
+          halign: 'left',
           fontStyle: 'bold',
-          textColor: section.accentOrange ? [180, 83, 9] : [11, 35, 88],
+          textColor: section.accentOrange ? [180, 83, 9] : [11, 31, 80],
         },
-      },
-      didDrawCell: (data) => {
-        if (data.section === 'head') {
-          doc.setDrawColor(11, 35, 88);
-          doc.setLineWidth(0.35);
-          doc.line(
-            data.cell.x,
-            data.cell.y + data.cell.height,
-            data.cell.x + data.cell.width,
-            data.cell.y + data.cell.height,
-          );
-        } else if (data.section === 'body') {
-          doc.setDrawColor(226, 232, 240);
-          doc.setLineWidth(0.18);
-          doc.line(
-            data.cell.x,
-            data.cell.y + data.cell.height,
-            data.cell.x + data.cell.width,
-            data.cell.y + data.cell.height,
-          );
-        }
       },
     });
 
     const lastAutoTable = (doc as unknown as { lastAutoTable?: { finalY: number } }).lastAutoTable;
-    currentY = (lastAutoTable?.finalY ?? currentY + 10) + 8.2;
+    currentY = (lastAutoTable?.finalY ?? currentY + 12) + 8.5;
   }
 
   // Blok catatan penutup resmi

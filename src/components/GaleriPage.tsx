@@ -1,6 +1,6 @@
-// # Halaman Galeri Kampus (/galeri) — grid fotografi editorial bersih, filter kategori garis bawah, & Lightbox layar penuh
+// # Halaman Galeri Kampus (/galeri) — tema ruang pamer biru safir gelap (darkroom exhibition), filter kategori kaca buram, & Lightbox layar penuh
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Images, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Images, Maximize2, X } from 'lucide-react';
 import type { GalleryCategory, GalleryItem } from '../types/faculty';
 import { formatTanggalIndonesia } from '../utils/articleStore';
 import { sortByNewestDate } from '../utils/dateSort';
@@ -128,9 +128,9 @@ export function GaleriPage({ lang = 'id', galleryItems }: GaleriPageProps) {
   }, [lightbox, activePhotos.length]);
 
   return (
-    <div className="bg-white min-h-[calc(100vh-4rem)] pb-20 text-[var(--color-ink)]">
+    <div className="relative bg-gradient-to-b from-[#07153a] via-[#091c4a] to-[#050f29] min-h-[calc(100vh-4rem)] pb-24 text-white overflow-x-clip">
       {/* Header dengan Foto Mahasiswa FIK Universitas Jayabaya */}
-      <section className="relative bg-[#0b2358] text-white border-b border-white/15 overflow-hidden">
+      <section className="relative bg-[#0b2358] text-white border-b border-white/12 overflow-hidden">
         <PageHeaderBackdrop
           imageSrc="/images/mahasiswa-fik-unjaya.jpg"
           objectPositionClass="object-[center_32%]"
@@ -151,119 +151,224 @@ export function GaleriPage({ lang = 'id', galleryItems }: GaleriPageProps) {
         </div>
       </section>
 
-      {/* Bar Filter Kategori Garis Bawah (Tanpa Tumpukan Kotak Pill) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-3">
+      {/* Area Ruang Pamer Darkroom Biru Safir */}
+      <section className="relative">
+        {/* Cahaya ambien lembut & tekstur titik halus */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#1e40af]/22 blur-[110px]" />
+          <div className="absolute top-32 -right-24 w-[360px] h-[360px] rounded-full bg-[#ffb72b]/10 blur-[110px]" />
+          <div className="absolute bottom-0 left-1/3 w-[520px] h-[280px] rounded-full bg-[#0ea5e9]/10 blur-[120px]" />
           <div
-            role="tablist"
-            aria-label={lang === 'en' ? 'Filter gallery by category' : 'Filter kategori galeri'}
-            className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-1.5 pb-1 -mb-1"
-          >
-            {CATEGORIES.map((cat) => {
-              const isSelected = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => {
-                    setActiveCategory(cat);
-                    setLightbox(null);
-                  }}
-                  className={`pb-2 text-sm whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
-                    isSelected
-                      ? 'border-[var(--color-accent)] text-[var(--color-primary-dark)] font-bold'
-                      : 'border-transparent text-slate-500 hover:text-slate-900 font-medium'
-                  }`}
-                >
-                  {lang === 'en' ? CATEGORY_EN[cat] : cat}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs font-medium text-slate-500 tabular-nums shrink-0">
-            {lang === 'en'
-              ? `${filtered.length} ${filtered.length === 1 ? 'album' : 'albums'} · ${totalPhotoCount} photos`
-              : `${filtered.length} kegiatan · ${totalPhotoCount} foto`}
-          </p>
+            className="absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                'radial-gradient(rgba(255,255,255,0.65) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          />
         </div>
 
-        {/* Grid Fotografi Editorial: Foto Pertama Lebih Lebar di Layar Besar */}
-        {filtered.length === 0 ? (
-          <div className="py-20 text-center space-y-2">
-            <p className="text-base font-semibold text-slate-700">
-              {lang === 'en'
-                ? 'No photos in this category yet.'
-                : 'Belum ada foto pada kategori ini.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => setActiveCategory('Semua')}
-              className="text-sm font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
+          {/* Bar Filter Kategori Kaca Buram */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-[#0c2155]/60 border border-white/12 backdrop-blur-md px-5 py-3 shadow-[0_14px_34px_-22px_rgba(2,8,28,0.85)]">
+            <div
+              role="tablist"
+              aria-label={lang === 'en' ? 'Filter gallery by category' : 'Filter kategori galeri'}
+              className="flex flex-wrap items-center gap-x-5 sm:gap-x-6 gap-y-2"
             >
-              {lang === 'en' ? 'Show all photos' : 'Tampilkan semua foto'}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 pt-8">
-            {filtered.map((item, idx) => {
-              const isLead = idx === 0 && activeCategory === 'Semua' && filtered.length >= 4;
-              const album = getAlbumPhotos(item);
-              const coverSrc = album[0] ?? item.foto;
-              return (
-                <figure
-                  key={item.id}
-                  className={`group flex flex-col ${isLead ? 'sm:col-span-2 lg:col-span-2' : ''}`}
-                >
+              {CATEGORIES.map((cat) => {
+                const isSelected = activeCategory === cat;
+                return (
                   <button
+                    key={cat}
                     type="button"
-                    onClick={() => setLightbox({ albumIndex: idx, photoIndex: 0 })}
-                    className={`relative w-full overflow-hidden rounded-xl bg-slate-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] ${
-                      isLead ? 'aspect-[16/9]' : 'aspect-[4/3]'
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => {
+                      setActiveCategory(cat);
+                      setLightbox(null);
+                    }}
+                    className={`relative py-1.5 text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'text-[#ffd166] font-bold'
+                        : 'text-blue-100/72 hover:text-white font-medium'
                     }`}
                   >
-                    <ResilientImage
-                      src={coverSrc}
-                      alt={tr(item.judul)}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      fallbackTitle={item.judul}
-                    />
-                    {album.length > 1 && (
-                      <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-950/75 text-white text-xs font-semibold tabular-nums backdrop-blur-xs">
-                        <Images className="w-3.5 h-3.5" aria-hidden="true" />
-                        {album.length} {lang === 'en' ? 'photos' : 'foto'}
-                      </span>
+                    <span>{lang === 'en' ? CATEGORY_EN[cat] : cat}</span>
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#ff9408] to-[#ffd166]"
+                      />
                     )}
                   </button>
-
-                  <figcaption className="pt-3 space-y-1">
-                    <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                      <span className="font-semibold text-[var(--color-primary)]">
-                        {lang === 'en' ? CATEGORY_EN[item.kategori] : item.kategori}
-                      </span>
-                      <span className="tabular-nums">{formatDateByLang(item.tanggal, lang)}</span>
-                    </div>
-                    <h2 className="font-display text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[var(--color-primary)] transition-colors">
-                      <button
-                        type="button"
-                        onClick={() => setLightbox({ albumIndex: idx, photoIndex: 0 })}
-                        className="text-left cursor-pointer"
-                      >
-                        {tr(item.judul)}
-                      </button>
-                    </h2>
-                    {item.caption && (
-                      <p className="text-sm text-slate-600 leading-relaxed line-clamp-2">
-                        {tr(item.caption)}
-                      </p>
-                    )}
-                  </figcaption>
-                </figure>
-              );
-            })}
+                );
+              })}
+            </div>
+            <p className="font-mono text-xs text-blue-100/75 tabular-nums shrink-0">
+              {lang === 'en'
+                ? `${filtered.length} ${filtered.length === 1 ? 'album' : 'albums'} · ${totalPhotoCount} photos`
+                : `${filtered.length} kegiatan · ${totalPhotoCount} foto`}
+            </p>
           </div>
-        )}
+
+          {/* Grid Ruang Pamer Fotografi */}
+          {filtered.length === 0 ? (
+            <div className="py-20 text-center space-y-3 rounded-3xl border border-white/10 bg-[#0b1f4f]/45 mt-8">
+              <p className="text-base font-semibold text-white">
+                {lang === 'en'
+                  ? 'No photos in this category yet.'
+                  : 'Belum ada foto pada kategori ini.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveCategory('Semua')}
+                className="text-sm font-semibold text-[#ffd166] hover:underline cursor-pointer"
+              >
+                {lang === 'en' ? 'Show all photos' : 'Tampilkan semua foto'}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 pt-8">
+              {filtered.map((item, idx) => {
+                const isLead = idx === 0 && activeCategory === 'Semua' && filtered.length >= 4;
+                const album = getAlbumPhotos(item);
+                const coverSrc = album[0] ?? item.foto;
+                return (
+                  <figure
+                    key={item.id}
+                    className={`group relative flex flex-col rounded-2xl overflow-hidden border border-white/12 hover:border-[#ffb72b]/55 bg-[#0c2052]/65 backdrop-blur-sm shadow-[0_20px_48px_-26px_rgba(2,8,28,0.92)] hover:shadow-[0_24px_56px_-24px_rgba(255,183,43,0.18)] transition-all duration-300 ${
+                      isLead ? 'sm:col-span-2 lg:col-span-2' : ''
+                    }`}
+                  >
+                    {isLead ? (
+                      <div className="relative w-full h-full min-h-[280px] aspect-[16/9] overflow-hidden bg-[#061332]">
+                        <button
+                          type="button"
+                          onClick={() => setLightbox({ albumIndex: idx, photoIndex: 0 })}
+                          aria-label={tr(item.judul)}
+                          className="absolute inset-0 w-full h-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd166]"
+                        >
+                          <ResilientImage
+                            src={coverSrc}
+                            alt={tr(item.judul)}
+                            className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                            fallbackTitle={item.judul}
+                          />
+                        </button>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#040c24]/92 via-[#040c24]/38 to-transparent"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-4 right-4 w-9 h-9 rounded-full bg-[#061332]/72 border border-white/20 text-white/85 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 backdrop-blur-xs"
+                        >
+                          <Maximize2 className="w-4 h-4" />
+                        </span>
+                        <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 p-5 sm:p-7 flex flex-col gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div className="flex items-center gap-2.5">
+                              <span className="font-bold uppercase tracking-[0.14em] text-[#ffd166]">
+                                {lang === 'en' ? CATEGORY_EN[item.kategori] : item.kategori}
+                              </span>
+                              <span className="text-white/35" aria-hidden="true">·</span>
+                              <span className="text-blue-100/80 tabular-nums">
+                                {formatDateByLang(item.tanggal, lang)}
+                              </span>
+                            </div>
+                            {album.length > 1 && (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/12 border border-white/15 text-white text-xs font-semibold tabular-nums backdrop-blur-xs">
+                                <Images className="w-3.5 h-3.5 text-[#ffd166]" aria-hidden="true" />
+                                {album.length} {lang === 'en' ? 'photos' : 'foto'}
+                              </span>
+                            )}
+                          </div>
+                          <h2 className="font-display text-xl sm:text-2xl lg:text-[1.65rem] font-bold text-white leading-snug group-hover:text-[#ffd166] transition-colors">
+                            {tr(item.judul)}
+                          </h2>
+                          {item.caption && (
+                            <p className="text-sm text-blue-100/82 leading-relaxed line-clamp-2 max-w-2xl">
+                              {tr(item.caption)}
+                            </p>
+                          )}
+                        </figcaption>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setLightbox({ albumIndex: idx, photoIndex: 0 })}
+                          className="relative w-full aspect-[4/3] overflow-hidden bg-[#061332] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffd166]"
+                        >
+                          <ResilientImage
+                            src={coverSrc}
+                            alt={tr(item.judul)}
+                            className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+                            fallbackTitle={item.judul}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050f29]/55 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity"
+                          />
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#061332]/72 border border-white/20 text-white/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 backdrop-blur-xs"
+                          >
+                            <Maximize2 className="w-3.5 h-3.5" />
+                          </span>
+                          {album.length > 1 && (
+                            <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#050f29]/80 border border-white/15 text-white text-xs font-semibold tabular-nums backdrop-blur-xs">
+                              <Images className="w-3.5 h-3.5 text-[#ffd166]" aria-hidden="true" />
+                              {album.length} {lang === 'en' ? 'photos' : 'foto'}
+                            </span>
+                          )}
+                        </button>
+
+                        <figcaption className="p-4 sm:p-5 flex-1 flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-bold uppercase tracking-[0.1em] text-[#ffd166]">
+                              {lang === 'en' ? CATEGORY_EN[item.kategori] : item.kategori}
+                            </span>
+                            <span className="text-blue-200/70 tabular-nums">
+                              {formatDateByLang(item.tanggal, lang)}
+                            </span>
+                          </div>
+                          <h2 className="font-display text-base sm:text-lg font-bold text-white leading-snug group-hover:text-[#ffd166] transition-colors">
+                            <button
+                              type="button"
+                              onClick={() => setLightbox({ albumIndex: idx, photoIndex: 0 })}
+                              className="text-left cursor-pointer"
+                            >
+                              {tr(item.judul)}
+                            </button>
+                          </h2>
+                          {item.caption && (
+                            <p className="text-sm text-blue-100/75 leading-relaxed line-clamp-2 mt-0.5">
+                              {tr(item.caption)}
+                            </p>
+                          )}
+                        </figcaption>
+                      </>
+                    )}
+                  </figure>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Petunjuk Navigasi Galeri */}
+          {filtered.length > 0 && (
+            <p className="mt-12 text-center text-xs text-blue-200/60 tracking-wide">
+              {lang === 'en'
+                ? 'Click any photograph to open fullscreen view · Use arrow keys or Esc to navigate.'
+                : 'Klik foto mana pun untuk melihat tampilan penuh · Gunakan tombol panah keyboard atau Esc untuk berpindah foto.'}
+            </p>
+          )}
+        </div>
       </section>
 
       {/* Lightbox Layar Penuh untuk Menjelajahi Seluruh Foto dalam Satu Kegiatan */}

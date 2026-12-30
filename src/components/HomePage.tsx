@@ -725,16 +725,21 @@ export function HomePage({
               </div>
             </ScrollReveal>
 
-            {/* Kolom Kanan: Misi Fakultas model daftar bersih bernomor, sejajar atas-bawah dengan kolom kiri */}
+            {/* Kolom Kanan: Misi Fakultas dalam kartu kaca gelap senada agar seimbang dengan Visi & Tujuan, isi 01–04 tetap bersih tanpa kotak bertumpuk */}
             <ScrollReveal delayMs={80} className="lg:col-span-7 flex">
-              <div className="w-full h-full flex flex-col justify-between pt-7 sm:pt-8 pb-6 sm:pb-7 px-1 sm:px-3">
-                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-white/15">
+              <div className="group/misi relative w-full h-full rounded-3xl border border-white/12 hover:border-[#ffb72b]/40 bg-[#0c1e4a]/78 backdrop-blur-md p-7 sm:p-8 shadow-[0_24px_60px_-28px_rgba(2,8,28,0.85)] overflow-hidden transition-colors duration-300 flex flex-col justify-between">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-14 -top-14 w-52 h-52 rounded-full bg-[#ffb72b]/8 blur-3xl group-hover/misi:bg-[#ffb72b]/14 transition-colors duration-500"
+                />
+
+                <div className="relative z-10 flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-white/12">
                   <div className="space-y-1.5">
                     <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#ffd166]">
                       <span aria-hidden="true" className="w-5 h-[2px] rounded-full bg-[#ffb72b]" />
                       <span>{isEn ? 'Faculty Mission' : 'Misi Fakultas'}</span>
                     </p>
-                    <h3 className="font-display text-2xl sm:text-[1.85rem] font-extrabold text-white tracking-tight">
+                    <h3 className="font-display text-2xl sm:text-[1.8rem] font-extrabold text-white tracking-tight">
                       {isEn
                         ? 'Faculty of Computer Science Mission'
                         : 'Misi Fakultas Ilmu Komputer'}
@@ -753,7 +758,7 @@ export function HomePage({
                   </button>
                 </div>
 
-                <ol className="flex-1 flex flex-col justify-between divide-y divide-white/10 mt-2">
+                <ol className="relative z-10 flex-1 flex flex-col justify-between divide-y divide-white/10 mt-2">
                   {misi.map((itemMisi, idx) => (
                     <motion.li
                       key={itemMisi}
@@ -765,7 +770,7 @@ export function HomePage({
                         delay: idx * 0.06,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="group flex-1 py-5 sm:py-6 px-4 sm:px-5 -mx-4 sm:-mx-5 rounded-2xl hover:bg-white/[0.06] flex items-center gap-4 sm:gap-5 transition-colors duration-200"
+                      className="group flex-1 py-4 sm:py-5 px-3 sm:px-4 -mx-3 sm:-mx-4 rounded-2xl hover:bg-white/[0.05] flex items-center gap-4 sm:gap-5 transition-colors duration-200"
                     >
                       <span className="font-mono text-xs sm:text-[13px] font-bold text-[#ffd166] tabular-nums shrink-0">
                         {String(idx + 1).padStart(2, '0')}
