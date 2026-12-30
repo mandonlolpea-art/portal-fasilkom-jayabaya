@@ -48,12 +48,16 @@ export function AnnouncementStrip({
           ? 'Faculty of Computer Science Announcements'
           : 'Info Fakultas Ilmu Komputer'
       }
-      className="marquee-wrapper relative bg-[var(--color-primary-dark)] text-white border-t-[3px] border-[var(--color-accent)] border-b border-white/15 overflow-hidden"
+      className="marquee-wrapper relative bg-[var(--color-primary-dark)] text-white border-b border-white/12 overflow-hidden"
     >
+      <div
+        className="accent-rule-blue-gold absolute inset-x-0 top-0 h-[2.5px] pointer-events-none z-20"
+        aria-hidden="true"
+      />
       <div className="max-w-7xl mx-auto flex items-center">
         {/* Label Tetap di Kiri */}
         <div className="relative z-10 bg-[var(--color-primary-dark)] pl-4 sm:pl-6 lg:pl-8 pr-4 py-3 flex items-center gap-2.5 shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-accent)] text-[var(--color-ink)] text-[11px] font-extrabold uppercase tracking-wider shrink-0 shadow-[0_2px_10px_rgba(255,148,8,0.35)]">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#ffc43d] to-[#ff9814] text-[#0a1f4d] text-[11px] font-extrabold uppercase tracking-wider shrink-0 shadow-[0_2px_12px_rgba(255,152,20,0.38)]">
             <Megaphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{t.nav.infoBadge}</span>
           </span>
@@ -69,10 +73,10 @@ export function AnnouncementStrip({
                   key={`${item.id}-${idx}`}
                   className="inline-flex items-center gap-3 shrink-0 text-xs sm:text-sm"
                 >
-                  <span className="text-[var(--color-accent)] text-[10px]" aria-hidden="true">
+                  <span className="text-[#ffaa22] text-[10px]" aria-hidden="true">
                     &#9670;
                   </span>
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#FFE2B5] font-semibold">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#ffd166] font-semibold">
                     {tr(item.label)}
                   </span>
                   <span className="text-white/35" aria-hidden="true">
@@ -82,10 +86,10 @@ export function AnnouncementStrip({
                     <button
                       type="button"
                       onClick={() => handleAction(item)}
-                      className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[var(--color-accent)] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 font-semibold text-white hover:text-[#ffe08a] transition-colors cursor-pointer"
                     >
                       <span>{tr(item.judul)}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#FFE2B5]" aria-hidden="true" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#ffb72b]" aria-hidden="true" />
                     </button>
                   ) : (
                     <span className="font-semibold text-white">{tr(item.judul)}</span>

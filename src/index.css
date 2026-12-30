@@ -1,4 +1,4 @@
-/* # File CSS global: Tailwind CSS v4, palet resmi FASILKOM (#1e56d9/#0e296b/#4f86ff/#f2f6ff/#ff9a1f/#0b1733), Bento glassmorphism & utilitas gerak */
+/* # File CSS global: Tailwind CSS v4, palet FASILKOM (Deep Sapphire #0e296b, Primary #1e56d9, Amber #ff9408 / #ffb72b) & utilitas gerak */
 @import "tailwindcss";
 
 @theme {
@@ -8,7 +8,6 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --color-primary: #1e56d9;
   --color-primary-dark: #0e296b;
-  --color-electric: #4f86ff;
   --color-soft: #f2f6ff;
   --color-accent: #ff9408;
   --color-ink: #0b1733;
@@ -42,7 +41,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Deep Sapphire Architectural Surfaces — tenang, tajam, kontras tinggi */
+/* Deep Sapphire Architectural Surfaces — sesuai desain asli portal-fasilkom-jayabaya.vercel.app */
 .bg-mesh-sapphire {
   background-color: #08183e;
   background-image:
@@ -58,6 +57,10 @@
     radial-gradient(54% 46% at 84% 14%, rgba(37, 99, 235, 0.24) 0%, transparent 64%),
     radial-gradient(50% 50% at 12% 88%, rgba(56, 189, 248, 0.1) 0%, transparent 62%),
     linear-gradient(170deg, #06112c 0%, #0a1c4a 52%, #0e2866 100%);
+}
+
+.accent-rule-blue-gold {
+  background: linear-gradient(90deg, #1e56d9 0%, #ffb72b 100%);
 }
 
 .bg-blueprint-cool {
@@ -97,8 +100,8 @@
   background-size: 56px 36px;
   transform: perspective(640px) rotateX(62deg);
   transform-origin: bottom center;
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 92%);
   -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 92%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 92%);
 }
 
 .bg-grid-light {
@@ -119,11 +122,37 @@
   opacity: 0.18;
 }
 
-/* Permukaan kaca safir halus & ringan (60fps tanpa blur berat) */
+/* Permukaan kaca halus sesuai desain asli */
 .glass-surface {
   background: rgba(255, 255, 255, 0.055);
   border: 1px solid rgba(191, 219, 254, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hero-glass-card {
+  position: relative;
+  overflow: hidden;
+  background: rgba(7, 21, 56, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 20px 48px -14px rgba(3, 9, 28, 0.82);
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.hero-glass-card:hover {
+  background: rgba(14, 34, 84, 0.86);
+  border-color: rgba(255, 183, 43, 0.55);
+}
+
+.nav-glass-panel {
+  background: linear-gradient(155deg, rgba(10, 26, 68, 0.74) 0%, rgba(7, 20, 52, 0.72) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow:
+    0 26px 64px -18px rgba(3, 10, 30, 0.78),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .tech-glass-card {
@@ -179,14 +208,14 @@
 
 /* Soft edge dissolve for announcement marquee ticker */
 .marquee-fade-mask {
-  mask-image: linear-gradient(
+  -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
     #000 36px,
     #000 calc(100% - 48px),
     transparent 100%
   );
-  -webkit-mask-image: linear-gradient(
+  mask-image: linear-gradient(
     to right,
     transparent 0%,
     #000 36px,
@@ -262,7 +291,7 @@
   color: #0b1f50;
 }
 
-/* CTA Emas Akademik Jayabaya yang tegas dan bersih */
+/* CTA Oranye-Emas Jayabaya asli */
 .btn-pill-cta {
   position: relative;
   overflow: hidden;
@@ -802,7 +831,7 @@
   background-repeat: no-repeat, no-repeat, repeat, repeat;
 }
 
-/* Kanvas darkroom biru safir gelap untuk Galeri Kegiatan (foto menyala kontras) */
+/* Kanvas darkroom gelap-safir asli untuk Galeri Kegiatan */
 .darkroom-gallery-bg {
   background-color: #061332;
   background-image:
@@ -813,7 +842,7 @@
   background-repeat: no-repeat, no-repeat, repeat;
 }
 
-/* Kanvas hub layanan digital — arsitektural tenang dengan arsir tipis & cahaya halus (0% lag) */
+/* Kanvas hub layanan digital asli */
 .services-hub-bg {
   background-color: #071535;
   background-image:
@@ -821,8 +850,8 @@
     radial-gradient(52% 68% at 12% 84%, rgba(255, 183, 43, 0.1), transparent 70%),
     repeating-linear-gradient(
       -35deg,
-      rgba(148, 163, 184, 0.032) 0px,
-      rgba(148, 163, 184, 0.032) 1px,
+      rgba(148, 163, 184, 0.03) 0px,
+      rgba(148, 163, 184, 0.03) 1px,
       transparent 1px,
       transparent 22px
     ),

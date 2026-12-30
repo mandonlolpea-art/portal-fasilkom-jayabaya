@@ -38,7 +38,7 @@ export function CampusLocationMap() {
           href={CAMPUS_MAPS_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-lift inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-[var(--color-primary-dark)] bg-[var(--color-accent)] hover:bg-[#ffab42] hover:shadow-md rounded-lg whitespace-nowrap shrink-0"
+          className="btn-lift inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-[var(--color-primary-dark)] bg-[var(--color-accent)] hover:bg-[#ffc43d] hover:shadow-md rounded-full whitespace-nowrap shrink-0"
         >
           <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Petunjuk Arah Google Maps</span>

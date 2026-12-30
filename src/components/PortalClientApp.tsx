@@ -273,7 +273,7 @@ export function PortalClientApp({
           <motion.div
             aria-hidden="true"
             style={{ scaleX: smoothScrollProgress }}
-            className="print:hidden fixed top-0 left-0 right-0 h-[3px] z-[60] origin-left bg-gradient-to-r from-[#ff9408] via-[#ffd06b] to-[#3a76f5] pointer-events-none"
+            className="print:hidden fixed top-0 left-0 right-0 h-[3px] z-[60] origin-left bg-gradient-to-r from-[#1e56d9] via-[#3b82f6] to-[#ff9814] pointer-events-none"
           />
         )}
 
@@ -511,7 +511,7 @@ export function PortalClientApp({
                   cy="24"
                   r="21"
                   fill="none"
-                  stroke="#f5b82e"
+                  stroke="#ffaa22"
                   strokeWidth="2.4"
                   strokeLinecap="round"
                   style={{ pathLength: smoothScrollProgress }}

@@ -30,7 +30,6 @@ import {
 import { sortByNewestDate } from '../utils/dateSort';
 import { useAutoTranslator } from '../utils/autoTranslate';
 import { getTranslation, type SiteLang } from '../utils/i18n';
-import { CircuitBackdrop } from './CircuitBackdrop';
 import { ResilientImage } from './ResilientImage';
 
 interface HeroCampusShowcaseProps {
@@ -153,61 +152,6 @@ function HeroTypewriterText({
         )}
       </span>
     </span>
-  );
-}
-
-function HeroConstellationMesh() {
-  return (
-    <div
-      className="hidden md:block absolute inset-0 pointer-events-none overflow-hidden"
-      aria-hidden="true"
-    >
-      {/* Jaringan konstelasi sudut kanan atas */}
-      <svg
-        viewBox="0 0 360 240"
-        fill="none"
-        className="absolute right-0 top-12 w-72 xl:w-88 opacity-45"
-      >
-        <g stroke="rgba(103, 210, 255, 0.28)" strokeWidth="0.9">
-          <path d="M90 40 L195 25 L260 95 L165 125 Z" />
-          <path d="M195 25 L315 50 L260 95" />
-          <path d="M260 95 L345 145 L230 175 L165 125" />
-          <path d="M195 25 L165 125" />
-          <path d="M315 50 L345 145" />
-        </g>
-        <g fill="#7dd3fc">
-          <circle cx="90" cy="40" r="2.2" opacity="0.55" />
-          <circle cx="195" cy="25" r="2.6" opacity="0.7" />
-          <circle cx="315" cy="50" r="2.2" opacity="0.55" />
-          <circle cx="260" cy="95" r="3" opacity="0.85" />
-          <circle cx="165" cy="125" r="2.4" opacity="0.65" />
-          <circle cx="230" cy="175" r="2" opacity="0.5" />
-          <circle cx="345" cy="145" r="2.3" opacity="0.6" />
-        </g>
-      </svg>
-
-      {/* Jaringan konstelasi sudut kiri bawah */}
-      <svg
-        viewBox="0 0 320 200"
-        fill="none"
-        className="absolute left-0 bottom-14 w-64 xl:w-80 opacity-40"
-      >
-        <g stroke="rgba(103, 210, 255, 0.25)" strokeWidth="0.9">
-          <path d="M20 155 L95 85 L185 115 L125 180 Z" />
-          <path d="M95 85 L45 35 L155 45 L185 115" />
-          <path d="M185 115 L265 155 L125 180" />
-        </g>
-        <g fill="#7dd3fc">
-          <circle cx="45" cy="35" r="2" opacity="0.55" />
-          <circle cx="155" cy="45" r="2.2" opacity="0.55" />
-          <circle cx="95" cy="85" r="2.8" opacity="0.75" />
-          <circle cx="185" cy="115" r="2.5" opacity="0.7" />
-          <circle cx="20" cy="155" r="2.1" opacity="0.5" />
-          <circle cx="125" cy="180" r="2.4" opacity="0.6" />
-          <circle cx="265" cy="155" r="2" opacity="0.45" />
-        </g>
-      </svg>
-    </div>
   );
 }
 
@@ -595,7 +539,7 @@ export function HeroCampusShowcase({
       className={`relative bg-[#071436] text-white pt-[92px] sm:pt-[112px] lg:pt-[116px] flex flex-col justify-between overflow-hidden ${
         activeSlide.kind === 'overview'
           ? 'min-h-[680px] sm:min-h-[820px]'
-          : 'min-h-[560px] sm:min-h-[620px] lg:min-h-[min(100svh,680px)]'
+          : 'min-h-[560px] sm:min-h-[660px]'
       }`}
     >
       {/* FOTO FULL-BLEED + PARALLAX KEDALAMAN + TRANSISI SWIPE / WIPE HORIZONTAL HALUS */}
@@ -663,41 +607,27 @@ export function HeroCampusShowcase({
         />
       )}
 
-      {/* Scrim Sinematik Terpusat: Foto Kampus Tetap Tajam, Kontras Judul & Tombol Tinggi */}
+      {/* Scrim Sinematik Terpusat yang Bersih & Tenang */}
       <div
         className="hero-unified-scrim absolute inset-0 pointer-events-none"
         aria-hidden="true"
       />
-      <div
-        className="hidden lg:block absolute inset-x-10 top-[116px] bottom-16 pointer-events-none z-[4]"
-        aria-hidden="true"
-      >
-        <span className="absolute left-0 top-0 w-7 h-7 border-l border-t border-[#ffb72b]/40" />
-        <span className="absolute right-0 top-0 w-7 h-7 border-r border-t border-[#ffb72b]/40" />
-        <span className="absolute left-0 bottom-0 w-7 h-7 border-l border-b border-white/25" />
-        <span className="absolute right-0 bottom-0 w-7 h-7 border-r border-b border-white/25" />
-      </div>
-      <div className="opacity-14 pointer-events-none" aria-hidden="true">
-        <CircuitBackdrop variant="hero" />
-      </div>
-      <HeroConstellationMesh />
 
-      {/* PANGGUNG KONTEN ATAS + PANAH KIRI/KANAN: panah ikut berpusat di samping judul agar tidak turun saat hero memanjang */}
+      {/* PANGGUNG KONTEN ATAS + PANAH KIRI/KANAN */}
       <div
         className={`relative z-10 w-full flex-1 flex justify-center ${
           activeSlide.kind === 'overview'
             ? 'min-h-[430px] sm:min-h-[500px] lg:min-h-[clamp(500px,calc(100svh-116px),585px)] items-center pt-6 pb-8 sm:pt-8 sm:pb-10 [@media(max-height:620px)]:items-start [@media(max-height:620px)]:pt-4'
-            : 'min-h-[380px] sm:min-h-[430px] lg:min-h-[470px] items-center pt-4 pb-4 sm:pt-6 sm:pb-6'
+            : 'min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] items-center pt-6 pb-6 sm:pt-8 sm:pb-8'
         }`}
       >
-        {/* Tombol Kiri & Kanan Tepi Panggung Atas: hanya tampil mulai layar tablet agar tidak menumpuk teks di HP */}
         <button
           type="button"
           onClick={() => goToIndex(safeActiveIndex - 1, -1)}
           aria-label={
             lang === 'en' ? 'Previous hero slide' : 'Slide hero sebelumnya'
           }
-          className="hidden md:flex absolute left-5 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#091b4a]/60 hover:bg-[#0e296b]/92 border border-white/30 hover:border-[#ffb732]/85 text-white/90 hover:text-[#FFE2B5] opacity-85 hover:opacity-100 hover:scale-105 focus-visible:opacity-100 backdrop-blur-md shadow-[0_6px_20px_rgba(4,10,28,0.45)] hover:shadow-[0_0_20px_rgba(255,167,38,0.35)] items-center justify-center transition-all duration-300 cursor-pointer"
+          className="hidden md:flex absolute left-5 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#091b4a]/60 hover:bg-[#0e296b]/92 border border-white/30 hover:border-[#ffb732]/85 text-white/90 hover:text-[#FFE2B5] opacity-85 hover:opacity-100 hover:scale-105 focus-visible:opacity-100 backdrop-blur-md shadow-[0_6px_20px_rgba(4,10,28,0.45)] hover:shadow-[0_0_20px_rgba(255,152,0,0.28)] items-center justify-center transition-all duration-300 cursor-pointer"
         >
           <ChevronLeft className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
         </button>
@@ -706,7 +636,7 @@ export function HeroCampusShowcase({
           type="button"
           onClick={() => goToIndex(safeActiveIndex + 1, 1)}
           aria-label={lang === 'en' ? 'Next hero slide' : 'Slide hero berikutnya'}
-          className="hidden md:flex absolute right-5 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#091b4a]/60 hover:bg-[#0e296b]/92 border border-white/30 hover:border-[#ffb732]/85 text-white/90 hover:text-[#FFE2B5] opacity-85 hover:opacity-100 hover:scale-105 focus-visible:opacity-100 backdrop-blur-md shadow-[0_6px_20px_rgba(4,10,28,0.45)] hover:shadow-[0_0_20px_rgba(255,167,38,0.35)] items-center justify-center transition-all duration-300 cursor-pointer"
+          className="hidden md:flex absolute right-5 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#091b4a]/60 hover:bg-[#0e296b]/92 border border-white/30 hover:border-[#ffb732]/85 text-white/90 hover:text-[#FFE2B5] opacity-85 hover:opacity-100 hover:scale-105 focus-visible:opacity-100 backdrop-blur-md shadow-[0_6px_20px_rgba(4,10,28,0.45)] hover:shadow-[0_0_20px_rgba(255,152,0,0.28)] items-center justify-center transition-all duration-300 cursor-pointer"
         >
           <ChevronRight className="w-5 h-5 stroke-[2.2]" aria-hidden="true" />
         </button>
@@ -838,10 +768,10 @@ export function HeroCampusShowcase({
                   className="inline-flex items-center justify-center gap-2 text-[11px] sm:text-xs whitespace-nowrap max-w-full [text-shadow:0_2px_10px_rgba(4,10,28,0.88)]"
                 >
                   <span
-                    className="h-[2px] w-6 bg-[#ffa726] shadow-[0_0_10px_rgba(255,152,0,0.85)] shrink-0"
+                    className="h-[2px] w-7 bg-gradient-to-r from-transparent via-[#ff9d1a]/80 to-[#ffc247] shrink-0"
                     aria-hidden="true"
                   />
-                  <span className="font-bold uppercase tracking-[0.18em] text-[#ffb732] shrink-0">
+                  <span className="font-bold uppercase tracking-[0.18em] text-[#ffd166] shrink-0">
                     {activeSlide.kicker}
                   </span>
                   <span className="text-white/55 shrink-0" aria-hidden="true">
@@ -864,7 +794,7 @@ export function HeroCampusShowcase({
                     </>
                   )}
                   <span
-                    className="h-[2px] w-6 bg-[#ffa726] shadow-[0_0_10px_rgba(255,152,0,0.85)] shrink-0"
+                    className="h-[2px] w-7 bg-gradient-to-l from-transparent via-[#ff9d1a]/80 to-[#ffc247] shrink-0"
                     aria-hidden="true"
                   />
                 </motion.div>
@@ -925,7 +855,7 @@ export function HeroCampusShowcase({
                   <button
                     type="button"
                     onClick={() => onNavigate(activeSlide.secondaryView)}
-                    className="btn-lift inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 text-sm font-semibold text-white hover:text-[#FFE2B5] bg-[#0b1f54]/70 hover:bg-[#0e296b]/90 border border-white/25 rounded-full whitespace-nowrap shrink-0 cursor-pointer backdrop-blur-sm"
+                    className="btn-lift inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 text-sm font-semibold text-white hover:text-[#FFE2B5] bg-[#0b1f54]/72 hover:bg-[#0e296b]/90 border border-white/25 rounded-full whitespace-nowrap shrink-0 cursor-pointer backdrop-blur-sm"
                   >
                     <span>{activeSlide.secondaryCtaLabel}</span>
                     <ArrowUpRight className="w-4 h-4 text-[#ffb732]" aria-hidden="true" />
@@ -938,7 +868,7 @@ export function HeroCampusShowcase({
         </div>
       </div>
 
-      {/* RINGKASAN UTAMA FAKULTAS: hanya tampil pada slide pertama (overview), diletakkan lebih ke bawah tanpa terpotong */}
+      {/* PANEL RINGKASAN UTAMA: 1 panel kaca 3 kolom dengan divider vertikal sesuai desain asli GitHub/Vercel */}
       <AnimatePresence initial={false}>
         {activeSlide.kind === 'overview' && (
           <motion.div
@@ -950,7 +880,7 @@ export function HeroCampusShowcase({
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? undefined : { opacity: 0, y: 10 }}
-            transition={{ duration: 0.32, ease: EASE_SILKY }}
+            transition={{ duration: 0.34, ease: EASE_SILKY }}
             className="relative z-20 w-full max-w-4xl mx-auto px-4 sm:px-8 pt-2 sm:pt-7 pb-3 sm:pb-4"
           >
             <div className="relative rounded-2xl bg-[#071538]/76 backdrop-blur-lg border border-white/20 grid grid-cols-3 divide-x divide-white/14 overflow-hidden shadow-[0_20px_48px_-14px_rgba(3,9,28,0.82)]">
@@ -998,21 +928,19 @@ export function HeroCampusShowcase({
         )}
       </AnimatePresence>
 
-      {/* BAR KONTROL BAWAH MINIMAL (Sesuai Referensi: bersih, ringan, & tidak menutupi foto gedung) */}
+      {/* BAR KONTROL BAWAH MINIMAL sesuai desain asli */}
       <div
         onMouseEnter={() => setIsRailHovered(true)}
         onMouseLeave={() => setIsRailHovered(false)}
         className="relative z-20 w-full px-4 sm:px-8 lg:px-10 pb-5 sm:pb-5 pt-1"
       >
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 items-center gap-3">
-          {/* Kiri: Identitas Akreditasi Singkat */}
           <p className="hidden md:block md:justify-self-start text-xs font-medium text-white/85 tracking-wide [text-shadow:0_1px_8px_rgba(4,10,28,0.85)] whitespace-nowrap">
             {lang === 'en'
               ? 'Universitas Jayabaya · Superior Accreditation'
               : 'Universitas Jayabaya · Akreditasi Unggul'}
           </p>
 
-          {/* Tengah: Kapsul Navigasi Slide (< > Explore [01 ====] • • • 01 / 04) tepat di tengah layar */}
           <div
             role="tablist"
             aria-label={
@@ -1100,7 +1028,6 @@ export function HeroCampusShowcase({
             </span>
           </div>
 
-          {/* Kanan: Tautan Gulir Halus ke Bawah */}
           <button
             type="button"
             onClick={() => onScrollToSection('tentang-kampus')}
@@ -1112,7 +1039,7 @@ export function HeroCampusShowcase({
         </div>
       </div>
 
-      {/* Garis cahaya tipis pembatas bawah Hero agar menyatu rapi dengan dock ringkasan */}
+      {/* Garis tipis pembatas bawah Hero sesuai desain asli */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#0e296b] via-[#ff9d1a]/75 to-[#0e296b] z-10"

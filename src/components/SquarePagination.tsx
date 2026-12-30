@@ -101,7 +101,7 @@ export function SquarePagination({
               {isActive && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-2 bottom-1 h-[2px] rounded-full bg-[#ffb72b]"
+                  className="absolute inset-x-2 bottom-1 h-[2.5px] rounded-full accent-rule-blue-gold"
                 />
               )}
             </button>

@@ -222,7 +222,7 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
               <div className="relative services-hub-bg text-white rounded-[1.75rem] border border-[#60a5fa]/35 p-6 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center overflow-hidden group">
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/65 to-transparent"
+                  className="absolute inset-x-0 top-0 h-[2px] accent-rule-blue-gold opacity-80"
                 />
                 <svg
                   aria-hidden="true"
@@ -231,7 +231,7 @@ export function LayananPage({ lang = 'id', onNavigate }: LayananPageProps) {
                   className="pointer-events-none select-none absolute -top-12 -right-16 w-[380px] h-auto opacity-[0.16]"
                 >
                   <circle cx="310" cy="170" r="95" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="4 6" />
-                  <circle cx="310" cy="170" r="160" stroke="#ffb72b" strokeWidth="1" strokeDasharray="2 10" opacity="0.7" />
+                  <circle cx="310" cy="170" r="160" stroke="#ffaa22" strokeWidth="1" strokeDasharray="2 10" opacity="0.6" />
                   <circle cx="215" cy="170" r="3" fill="#ffd166" />
                   <circle cx="310" cy="10" r="3" fill="#7dd3fc" />
                 </svg>

@@ -155,7 +155,7 @@ export function AdminSettingsTab({
             <button
               type="button"
               onClick={addHighlightRow}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#091533] bg-[#f5b82e] hover:bg-[#ffc642] rounded-lg cursor-pointer shrink-0 transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#0a1f4d] bg-gradient-to-r from-[#ffc43d] to-[#ff9814] hover:brightness-105 rounded-full cursor-pointer shrink-0 transition-all"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Tambah Kartu</span>

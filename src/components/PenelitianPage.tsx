@@ -203,7 +203,7 @@ export function PenelitianPage({
               {
                 label: isEn ? 'Proceedings & HKI' : 'Prosiding & HKI',
                 value: metrics.prosidingHki,
-                accent: 'from-[#ffb72b] to-[#f08a00]',
+                accent: 'from-[#1e56d9] via-[#3b82f6] to-[#ff9814]',
                 icon: BookMarked,
               },
               {
@@ -512,7 +512,7 @@ export function PenelitianPage({
                                         }}
                                         className="overflow-hidden"
                                       >
-                                        <div className="mt-3 pl-4 border-l-2 border-[#ffb72b] space-y-2.5 py-1 max-w-3xl">
+                                        <div className="mt-3 pl-4 border-l-2 border-[#ff9814] space-y-2.5 py-1 max-w-3xl">
                                           <p className="font-serif text-sm text-slate-600 leading-relaxed">
                                             {tr(item.abstrak)}
                                           </p>

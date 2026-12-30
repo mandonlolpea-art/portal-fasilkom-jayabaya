@@ -374,7 +374,7 @@ export function GlobalSearchModal({
                   setQuery('');
                   setActiveType('Semua');
                 }}
-                className="btn-lift px-4 py-2 text-xs font-bold text-[var(--color-primary-dark)] bg-[var(--color-accent)] hover:bg-[#ffab42] rounded-lg cursor-pointer"
+                className="btn-lift px-4 py-2 text-xs font-bold text-[var(--color-primary-dark)] bg-[var(--color-accent)] hover:bg-[#ffc43d] rounded-full cursor-pointer"
               >
                 {isEn ? 'Show All Content' : 'Tampilkan Semua Konten'}
               </button>

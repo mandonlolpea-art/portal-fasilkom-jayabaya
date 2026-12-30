@@ -589,7 +589,7 @@ export function AdminPortal({
 
               <div className="hidden lg:block space-y-3 pt-4">
                 <span
-                  className="block w-12 h-1 rounded-full bg-gradient-to-r from-[#f3c64f] to-[#ffb72b]/40"
+                  className="block w-14 h-1 rounded-full accent-rule-blue-gold"
                   aria-hidden="true"
                 />
                 <h2 className="font-display text-[28px] font-bold leading-[1.2] text-white text-balance">

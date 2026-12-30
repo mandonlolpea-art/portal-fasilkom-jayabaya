@@ -290,7 +290,7 @@ export function Footer({
                 href="https://pmb.jayabaya.ac.id/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-lift inline-block text-[#FFE2B5] hover:text-[var(--color-accent)]"
+                className="btn-lift inline-block text-[#ffd166] hover:text-[var(--color-accent)]"
               >
                 {t.footer.links.pmb}
               </a>

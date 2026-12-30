@@ -1,11 +1,12 @@
-// # File halaman Arsip Artikel & Berita (/artikel): memisahkan Artikel Terbaru (bento asimetris kanan/kiri) dan Berita Kampus dengan paginasi kotak
+// # Halaman Arsip Kabar & Artikel (/artikel): tata letak majalah editorial (masthead sorotan besar + spread 2 kolom terbuka + indeks ledger bernomor) agar tidak monoton seperti grid kartu biasa
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
+  ArrowUpDown,
+  ArrowUpRight,
   Calendar,
+  Clock,
   Search,
-  Tag,
 } from 'lucide-react';
 import type { Article, ArticleCategory } from '../types/faculty';
 import {
@@ -31,173 +32,27 @@ interface ArticlesPageProps {
   lang?: SiteLang;
 }
 
-const ITEMS_PER_PAGE = 6;
+type UnifiedFilter = 'Semua' | 'artikel' | 'berita' | ArticleCategory;
+type SortOption = 'terbaru' | 'terlama' | 'judul';
 
-function handleTiltMove(e: React.MouseEvent<HTMLElement>) {
-  const el = e.currentTarget;
-  const rect = el.getBoundingClientRect();
-  if (rect.width === 0 || rect.height === 0) return;
-  const x = (e.clientX - rect.left) / rect.width;
-  const y = (e.clientY - rect.top) / rect.height;
-  el.style.setProperty('--rx', `${((0.5 - y) * 4.5).toFixed(2)}deg`);
-  el.style.setProperty('--ry', `${((x - 0.5) * 5.5).toFixed(2)}deg`);
-  el.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
-  el.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
-}
+// 9 item per halaman: di halaman 1 = 1 Lead Masthead + 2 Spread Editorial + 6 Indeks Ledger
+const ITEMS_PER_PAGE = 9;
 
-function handleTiltLeave(e: React.MouseEvent<HTMLElement>) {
-  const el = e.currentTarget;
-  el.style.setProperty('--rx', '0deg');
-  el.style.setProperty('--ry', '0deg');
-  el.style.setProperty('--gx', '50%');
-  el.style.setProperty('--gy', '50%');
-}
-
-function WideOverlayCard({
-  article,
-  catLabel,
-  titleText,
-  onNavigate,
+function TypeLabel({
+  isBerita,
+  isEn,
 }: {
-  article: Article;
-  catLabel: string;
-  titleText: string;
-  onNavigate: (view: AppView) => void;
+  isBerita: boolean;
+  isEn: boolean;
 }) {
-  const detailView: AppView = { name: 'article-detail', slug: article.slug };
-  const detailHref = viewToPathname(detailView);
-
   return (
-    <article
-      onMouseMove={handleTiltMove}
-      onMouseLeave={handleTiltLeave}
-      className="tilt-3d-card lg:col-span-2 group relative rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#ffb72b]/55 bg-[#061332] min-h-[290px] sm:min-h-[320px] shadow-[0_14px_34px_-18px_rgba(11,31,84,0.38)] hover:shadow-[0_24px_48px_-20px_rgba(11,31,84,0.48)] flex flex-col justify-end"
+    <span
+      className={`text-[11px] font-extrabold uppercase tracking-[0.14em] ${
+        isBerita ? 'text-[#1d4ed8]' : 'text-[#b45309]'
+      }`}
     >
-      <a
-        href={detailHref}
-        onClick={(e) => {
-          e.preventDefault();
-          onNavigate(detailView);
-        }}
-        className="absolute inset-0 block"
-        aria-label={titleText}
-      >
-        <ResilientImage
-          src={article.foto}
-          alt={article.judul}
-          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-          fallbackTitle={article.judul}
-        />
-        <div
-          className="absolute inset-0 editorial-photo-scrim"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 tilt-3d-sheen pointer-events-none"
-          aria-hidden="true"
-        />
-      </a>
-
-      <div className="relative z-10 p-5 sm:p-6 space-y-2 text-white pointer-events-none">
-        <span
-          aria-hidden="true"
-          className="block w-10 h-[2px] rounded-full bg-[#ffb72b]"
-        />
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold uppercase tracking-wide text-[#FFE2B5]">
-          <span className="inline-flex items-center gap-1 tabular-nums">
-            <Calendar className="w-3 h-3" aria-hidden="true" />
-            {formatTanggalIndonesia(article.tanggal)}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Tag className="w-3 h-3" aria-hidden="true" />
-            {catLabel}
-          </span>
-        </div>
-        <h3 className="font-display text-lg sm:text-xl font-bold leading-snug line-clamp-2 text-white group-hover:text-[#FFE2B5] transition-colors">
-          {titleText}
-        </h3>
-      </div>
-    </article>
-  );
-}
-
-function CompactArticleCard({
-  article,
-  catLabel,
-  titleText,
-  indexLabel,
-  readLabel,
-  onNavigate,
-}: {
-  article: Article;
-  catLabel: string;
-  titleText: string;
-  indexLabel?: string;
-  readLabel?: string;
-  onNavigate: (view: AppView) => void;
-}) {
-  const detailView: AppView = { name: 'article-detail', slug: article.slug };
-  const detailHref = viewToPathname(detailView);
-  const openArticle = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    onNavigate(detailView);
-  };
-
-  return (
-    <article className="top-rule-sweep hover-lift-card lg:col-span-1 group bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/40 shadow-[0_6px_20px_-16px_rgba(11,31,84,0.2)] flex flex-col">
-      <a
-        href={detailHref}
-        onClick={openArticle}
-        className="relative block aspect-[16/10] bg-slate-100 overflow-hidden"
-      >
-        <ResilientImage
-          src={article.foto}
-          alt={article.judul}
-          className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-500"
-          fallbackTitle={article.judul}
-        />
-        {indexLabel && (
-          <span
-            aria-hidden="true"
-            className="absolute top-3 left-3 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#061332]/75 text-[#ffd166] backdrop-blur-sm"
-          >
-            {indexLabel}
-          </span>
-        )}
-      </a>
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-        <div className="space-y-2">
-          <div className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-            <span className="inline-flex items-center gap-1 tabular-nums text-[#8a3a18]">
-              <Calendar className="w-3 h-3" aria-hidden="true" />
-              {formatTanggalIndonesia(article.tanggal)}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[var(--color-primary)]">
-              <Tag className="w-3 h-3" aria-hidden="true" />
-              {catLabel}
-            </span>
-          </div>
-          <h3 className="font-display text-[15px] font-bold leading-snug line-clamp-3">
-            <a
-              href={detailHref}
-              onClick={openArticle}
-              className="text-[var(--color-ink)] hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
-            >
-              {titleText}
-            </a>
-          </h3>
-        </div>
-        {readLabel && (
-          <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] font-medium text-slate-500">
-            <span className="tabular-nums">{readLabel}</span>
-            <ArrowRight
-              className="w-3.5 h-3.5 text-[var(--color-primary)] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
-              aria-hidden="true"
-            />
-          </div>
-        )}
-      </div>
-    </article>
+      {isBerita ? (isEn ? 'News' : 'Berita') : isEn ? 'Article' : 'Artikel'}
+    </span>
   );
 }
 
@@ -209,109 +64,136 @@ export function ArticlesPage({
   const t = getTranslation(lang);
   const isEn = lang === 'en';
   const [query, setQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<
-    ArticleCategory | 'Semua'
-  >('Semua');
-  const [articlePage, setArticlePage] = useState(1);
-  const [newsPage, setNewsPage] = useState(1);
+  const [activeFilter, setActiveFilter] = useState<UnifiedFilter>('Semua');
+  const [sortBy, setSortBy] = useState<SortOption>('terbaru');
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const artikelSectionRef = useRef<HTMLElement | null>(null);
-  const beritaSectionRef = useRef<HTMLElement | null>(null);
+  const listSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    setArticlePage(1);
-    setNewsPage(1);
-  }, [query, selectedCategory]);
+    setCurrentPage(1);
+  }, [query, activeFilter, sortBy]);
 
-  const filteredArtikel = useMemo(
-    () =>
-      filterArticles(articles, {
-        status: 'terbit',
-        type: 'artikel',
-        category: selectedCategory,
-        query,
-      }),
-    [articles, selectedCategory, query],
+  const allPublished = useMemo(
+    () => filterArticles(articles, { status: 'terbit' }),
+    [articles],
+  );
+  const countArtikel = useMemo(
+    () => allPublished.filter((a) => (a.tipe ?? 'artikel') === 'artikel').length,
+    [allPublished],
+  );
+  const countBerita = useMemo(
+    () => allPublished.filter((a) => a.tipe === 'berita').length,
+    [allPublished],
   );
 
-  const filteredBerita = useMemo(
-    () =>
-      filterArticles(articles, {
-        status: 'terbit',
-        type: 'berita',
-        category: selectedCategory,
-        query,
-      }),
-    [articles, selectedCategory, query],
-  );
+  const filteredItems = useMemo(() => {
+    const base = filterArticles(articles, {
+      status: 'terbit',
+      type:
+        activeFilter === 'artikel' || activeFilter === 'berita'
+          ? activeFilter
+          : undefined,
+      category:
+        activeFilter !== 'Semua' &&
+        activeFilter !== 'artikel' &&
+        activeFilter !== 'berita'
+          ? activeFilter
+          : 'Semua',
+      query,
+    });
 
-  const artikelPaged = useMemo(
-    () => paginateItems(filteredArtikel, articlePage, ITEMS_PER_PAGE),
-    [filteredArtikel, articlePage],
-  );
+    const sorted = [...base];
+    if (sortBy === 'terlama') {
+      sorted.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+    } else if (sortBy === 'judul') {
+      sorted.sort((a, b) => a.judul.localeCompare(b.judul, 'id'));
+    } else {
+      sorted.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+    }
+    return sorted;
+  }, [articles, activeFilter, query, sortBy]);
 
-  const beritaPaged = useMemo(
-    () => paginateItems(filteredBerita, newsPage, ITEMS_PER_PAGE),
-    [filteredBerita, newsPage],
+  const paged = useMemo(
+    () => paginateItems(filteredItems, currentPage, ITEMS_PER_PAGE),
+    [filteredItems, currentPage],
   );
 
   const textsToTranslate = useMemo(
-    () => [
-      ...artikelPaged.pageItems.flatMap((a) => [a.judul, getExcerpt(a.isi, 110)]),
-      ...beritaPaged.pageItems.flatMap((a) => [a.judul, getExcerpt(a.isi, 110)]),
-    ],
-    [artikelPaged.pageItems, beritaPaged.pageItems],
+    () =>
+      paged.pageItems.flatMap((a) => [
+        a.judul,
+        getExcerpt(a.isi, 220),
+        getExcerpt(a.isi, 155),
+        getExcerpt(a.isi, 130),
+      ]),
+    [paged.pageItems],
   );
   const tr = useAutoTranslator(lang, textsToTranslate);
 
   const handleReset = () => {
     setQuery('');
-    setSelectedCategory('Semua');
+    setActiveFilter('Semua');
+    setSortBy('terbaru');
   };
 
-  // Baris 1: 2 kartu ringkas di KIRI + 1 kartu foto lebar di KANAN (dibalik sesuai permintaan)
-  const row1 = artikelPaged.pageItems.slice(0, 3);
-  const row1Wide = row1.length === 3 ? row1[2] : row1[row1.length - 1];
-  const row1Compact = row1.length === 3 ? row1.slice(0, 2) : row1.slice(0, -1);
+  const isFirstEditorialPage = paged.safePage === 1 && paged.pageItems.length >= 1;
+  const leadItem = isFirstEditorialPage ? paged.pageItems[0] : undefined;
+  const spreadItems = isFirstEditorialPage ? paged.pageItems.slice(1, 3) : [];
+  const ledgerItems = isFirstEditorialPage
+    ? paged.pageItems.slice(3)
+    : paged.pageItems;
+  const ledgerStartNumber = isFirstEditorialPage
+    ? 4
+    : (paged.safePage - 1) * ITEMS_PER_PAGE + 1;
 
-  // Baris 2: 1 kartu foto lebar di KIRI + 2 kartu ringkas di KANAN
-  const row2 = artikelPaged.pageItems.slice(3, 6);
-  const row2Wide = row2[0];
-  const row2Compact = row2.slice(1, 3);
+  const openArticle = (slug: string) => (e: React.MouseEvent<HTMLElement>) => {
+    e.preventDefault();
+    onNavigate({ name: 'article-detail', slug });
+  };
 
   return (
-    <div className="editorial-grid-bg min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
-      {/* Banner Header dengan Foto Gedung Jayabaya */}
+    <div className="bg-[#fafbfe] min-h-[calc(100vh-4rem)] text-[var(--color-ink)]">
+      {/* Banner Header Biru Safir */}
       <section className="relative bg-[#0b2358] text-white border-b border-white/15 overflow-hidden">
         <PageHeaderBackdrop
           imageSrc="/images/gedung-kampus-pulomas.png"
           objectPositionClass="object-[center_35%]"
         />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-[108px] sm:pt-[120px] lg:pt-[148px] pb-14 sm:pb-16 animate-fade-up">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[108px] sm:pt-[120px] lg:pt-[148px] pb-14 sm:pb-16 animate-fade-up">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FFE2B5]">
-                {isEn ? 'Articles & Campus News' : 'Artikel & Berita Kampus'}
-              </p>
-              <h1 className="font-display text-3xl sm:text-4xl font-extrabold hero-gradient-text">
-                {t.articlesPage.title}
-              </h1>
-              <p className="text-sm sm:text-[15px] text-[var(--color-soft)]/90 leading-relaxed">
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#ffd166]">
                 {isEn
-                  ? 'Featured faculty articles and official campus news presented in separate sections.'
-                  : 'Tulisan wawasan fakultas dan kabar kegiatan kampus disajikan dalam dua bagian terpisah agar mudah dibaca.'}
+                  ? 'Editorial Desk · Fasilkom Jayabaya'
+                  : 'Rubrik Editorial · Fasilkom Jayabaya'}
+              </p>
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold text-white tracking-[-0.02em] leading-[1.12]">
+                {isEn
+                  ? 'Faculty News & Articles'
+                  : 'Kabar & Artikel Fakultas'}
+              </h1>
+              <p className="text-sm sm:text-[15px] text-blue-100/88 leading-relaxed">
+                {isEn
+                  ? 'Campus dispatches, student achievements, academic essays, and Information Systems perspectives curated in one editorial archive.'
+                  : 'Liputan kegiatan kampus, capaian mahasiswa, tulisan akademik, dan gagasan seputar Sistem Informasi dalam satu arsip terpadu.'}
               </p>
             </div>
 
-            <div className="flex items-center gap-5 font-mono text-xs sm:text-sm text-[#FFE2B5] tabular-nums shrink-0">
+            <div className="flex items-center gap-4 sm:gap-5 font-mono text-xs sm:text-sm text-[#ffe2b5] tabular-nums shrink-0 bg-[#071538]/55 border border-white/15 backdrop-blur-md rounded-2xl px-4 py-2.5">
               <span>
-                <strong className="text-white">{filteredArtikel.length}</strong>{' '}
+                <strong className="text-white">{allPublished.length}</strong>{' '}
+                {isEn ? 'total' : 'kabar'}
+              </span>
+              <span className="h-3.5 w-px bg-white/25" aria-hidden="true" />
+              <span>
+                <strong className="text-white">{countArtikel}</strong>{' '}
                 {isEn ? 'articles' : 'artikel'}
               </span>
-              <span className="h-3.5 w-px bg-white/30" aria-hidden="true" />
+              <span className="h-3.5 w-px bg-white/25" aria-hidden="true" />
               <span>
-                <strong className="text-white">{filteredBerita.length}</strong>{' '}
+                <strong className="text-white">{countBerita}</strong>{' '}
                 {isEn ? 'news' : 'berita'}
               </span>
             </div>
@@ -319,36 +201,53 @@ export function ArticlesPage({
         </div>
       </section>
 
-      {/* Filter Kategori & Pencarian Terpadu */}
-      <div className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Bar Filter, Pencarian & Urutan */}
+      <div className="bg-white border-b border-slate-200/90 shadow-[0_6px_22px_-18px_rgba(11,31,80,0.14)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div
             role="tablist"
-            aria-label={t.articlesPage.title}
-            className="flex items-center gap-6 overflow-x-auto"
+            aria-label={isEn ? 'Filter news and articles' : 'Filter kabar dan artikel'}
+            className="flex items-center gap-x-5 gap-y-2 overflow-x-auto pb-1 xl:pb-0 min-w-0"
           >
-            {(['Semua', ...ARTICLE_CATEGORIES] as const).map((cat) => {
-              const isSelected = selectedCategory === cat;
+            {(
+              [
+                {
+                  key: 'Semua',
+                  label: `${isEn ? 'All' : 'Semua'} (${allPublished.length})`,
+                },
+                {
+                  key: 'artikel',
+                  label: `${isEn ? 'Articles' : 'Artikel'} (${countArtikel})`,
+                },
+                {
+                  key: 'berita',
+                  label: `${isEn ? 'News' : 'Berita'} (${countBerita})`,
+                },
+                ...ARTICLE_CATEGORIES.map((cat) => ({
+                  key: cat,
+                  label: t.articlesPage.catLabels[cat],
+                })),
+              ] as const
+            ).map((item) => {
+              const isSelected = activeFilter === item.key;
               return (
                 <button
-                  key={cat}
+                  key={item.key}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`relative py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  onClick={() => setActiveFilter(item.key)}
+                  className={`relative py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'text-[var(--color-primary-dark)] font-bold'
-                      : 'text-slate-500 hover:text-slate-900 font-medium'
+                      ? 'text-[#0b1f50]'
+                      : 'text-slate-500 hover:text-[#0b1f50]'
                   }`}
                 >
-                  {t.articlesPage.catLabels[cat]}
+                  <span>{item.label}</span>
                   {isSelected && (
-                    <motion.span
-                      layoutId="articles-page-tab-underline"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    <span
                       aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[var(--color-accent)]"
+                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#ff9408]"
                     />
                   )}
                 </button>
@@ -356,336 +255,364 @@ export function ArticlesPage({
             })}
           </div>
 
-          <div className="relative w-full md:w-72">
-            <Search
-              className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              aria-label={t.articlesPage.searchAria}
-              placeholder={
-                isEn ? 'Search articles or news...' : 'Cari artikel atau berita...'
-              }
-              className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-lg border border-slate-300 bg-white text-[var(--color-ink)] placeholder:text-slate-400 focus:border-[var(--color-primary)] outline-none"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+            <div className="relative w-full sm:w-56">
+              <Search
+                className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label={t.articlesPage.searchAria}
+                placeholder={
+                  isEn
+                    ? 'Search articles or news...'
+                    : 'Cari artikel atau berita...'
+                }
+                className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-[#fafbfe] text-[var(--color-ink)] placeholder:text-slate-400 focus:border-[#0b1f50] focus:bg-white outline-none transition-colors"
+              />
+            </div>
+
+            <div className="relative shrink-0">
+              <ArrowUpDown
+                className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label={isEn ? 'Sort updates' : 'Urutkan kabar'}
+                className="w-full sm:w-auto pl-8 pr-7 py-2 text-xs font-bold rounded-xl border border-slate-200 bg-[#fafbfe] text-[#0b1f50] focus:border-[#0b1f50] focus:bg-white outline-none cursor-pointer transition-colors"
+              >
+                <option value="terbaru">{isEn ? 'Newest' : 'Terbaru'}</option>
+                <option value="terlama">{isEn ? 'Oldest' : 'Terlama'}</option>
+                <option value="judul">{isEn ? 'Title A–Z' : 'Judul A–Z'}</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Bagian 1: Artikel Terbaru (Grid Asimetris: Baris 1 kartu lebar di KANAN, Baris 2 di KIRI) */}
+      {/* Isi Majalah Editorial */}
       <section
-        ref={artikelSectionRef}
-        id="artikel-terbaru"
-        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8"
+        ref={listSectionRef}
+        id="kabar-artikel"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16"
       >
-        <ScrollReveal className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-          <div className="space-y-1">
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0e296b]">
-              {isEn ? 'Latest ' : 'Artikel '}
-              <span className="text-[var(--color-accent)]">
-                {isEn ? 'Articles' : 'Terbaru'}
-              </span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
+        {filteredItems.length === 0 ? (
+          <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-3">
+            <p className="font-serif text-lg font-semibold text-[#0b1f50]">
               {isEn
-                ? 'In-depth academic features, student achievements, and opinion pieces.'
-                : 'Tulisan mendalam, sorotan akademik, dan capaian sivitas akademika.'}
+                ? 'No updates match your current filter.'
+                : 'Belum ada kabar atau artikel yang cocok dengan filter ini.'}
             </p>
-          </div>
-          <p className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-            {filteredArtikel.length} {isEn ? 'items' : 'artikel'}
-          </p>
-        </ScrollReveal>
-
-        {filteredArtikel.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-3">
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-xs sm:text-sm text-slate-500">
               {isEn
-                ? 'No articles match your current filter.'
-                : 'Belum ada artikel yang cocok dengan filter atau pencarian ini.'}
+                ? 'Try resetting the filter or using a broader keyword.'
+                : 'Coba reset filter atau gunakan kata kunci pencarian yang lebih umum.'}
             </p>
             <button
               type="button"
               onClick={handleReset}
-              className="btn-pill-cta px-5 py-2 text-xs font-bold cursor-pointer"
+              className="btn-pill-cta px-5 py-2.5 text-xs font-bold cursor-pointer mt-2"
             >
               {t.articlesPage.resetBtn}
             </button>
           </div>
         ) : (
-          <div className="space-y-6">
-            {/* Baris 1: 3 kartu pakai bento asimetris (2 ringkas kiri + 1 lebar kanan); 1–2 kartu tetap memenuhi lebar baris */}
-            {row1.length === 1 && (
-              <div className="grid grid-cols-1 gap-5 lg:gap-6">
-                <WideOverlayCard
-                  article={row1[0]}
-                  catLabel={t.articlesPage.catLabels[row1[0].kategori]}
-                  titleText={tr(row1[0].judul)}
-                  onNavigate={onNavigate}
-                />
-              </div>
-            )}
-            {row1.length === 2 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-                {row1.map((article, idx) => (
-                  <CompactArticleCard
-                    key={article.id}
-                    article={article}
-                    catLabel={t.articlesPage.catLabels[article.kategori]}
-                    titleText={tr(article.judul)}
-                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 1).padStart(2, '0')}
-                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </div>
-            )}
-            {row1.length === 3 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
-                {row1Compact.map((article, idx) => (
-                  <CompactArticleCard
-                    key={article.id}
-                    article={article}
-                    catLabel={t.articlesPage.catLabels[article.kategori]}
-                    titleText={tr(article.judul)}
-                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 1).padStart(2, '0')}
-                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-                {row1Wide && (
-                  <WideOverlayCard
-                    article={row1Wide}
-                    catLabel={t.articlesPage.catLabels[row1Wide.kategori]}
-                    titleText={tr(row1Wide.judul)}
-                    onNavigate={onNavigate}
-                  />
-                )}
-              </div>
-            )}
+          <div>
+            {/* 1. LEAD FEATURE MASTHEAD (Asimetris 7/5 Tanpa Kotak Template) */}
+            {leadItem && (() => {
+              const detailHref = viewToPathname({
+                name: 'article-detail',
+                slug: leadItem.slug,
+              });
+              const isBerita = leadItem.tipe === 'berita';
+              return (
+                <ScrollReveal className="pb-12 border-b-2 border-[#0b1f50]/12">
+                  <article className="group grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-11 items-center">
+                    <a
+                      href={detailHref}
+                      onClick={openArticle(leadItem.slug)}
+                      className="lg:col-span-7 relative block aspect-[16/10] rounded-3xl overflow-hidden bg-slate-100 shadow-[0_24px_60px_-28px_rgba(11,31,80,0.32)]"
+                    >
+                      <ResilientImage
+                        src={leadItem.foto}
+                        alt={leadItem.judul}
+                        className="w-full h-full object-cover group-hover:scale-[1.035] transition-transform duration-700"
+                        fallbackTitle={leadItem.judul}
+                      />
+                      <span className="absolute top-4 left-4 font-mono text-[11px] font-bold uppercase tracking-[0.16em] px-3 py-1 rounded-full bg-[#061332]/82 text-[#ffd166] backdrop-blur-md">
+                        01 · {isBerita ? (isEn ? 'Lead Story' : 'Laporan Utama') : (isEn ? 'Lead Essay' : 'Tulisan Utama')}
+                      </span>
+                    </a>
 
-            {/* Baris 2: 3 kartu pakai bento asimetris (1 lebar kiri + 2 ringkas kanan); 1–2 kartu tetap memenuhi lebar baris */}
-            {row2.length === 1 && (
-              <div className="grid grid-cols-1 gap-5 lg:gap-6">
-                <WideOverlayCard
-                  article={row2[0]}
-                  catLabel={t.articlesPage.catLabels[row2[0].kategori]}
-                  titleText={tr(row2[0].judul)}
-                  onNavigate={onNavigate}
-                />
-              </div>
-            )}
-            {row2.length === 2 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6 items-stretch">
-                {row2.map((article, idx) => (
-                  <CompactArticleCard
-                    key={article.id}
-                    article={article}
-                    catLabel={t.articlesPage.catLabels[article.kategori]}
-                    titleText={tr(article.judul)}
-                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 4).padStart(2, '0')}
-                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </div>
-            )}
-            {row2.length === 3 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
-                {row2Wide && (
-                  <WideOverlayCard
-                    article={row2Wide}
-                    catLabel={t.articlesPage.catLabels[row2Wide.kategori]}
-                    titleText={tr(row2Wide.judul)}
-                    onNavigate={onNavigate}
-                  />
-                )}
-                {row2Compact.map((article, idx) => (
-                  <CompactArticleCard
-                    key={article.id}
-                    article={article}
-                    catLabel={t.articlesPage.catLabels[article.kategori]}
-                    titleText={tr(article.judul)}
-                    indexLabel={String((artikelPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 5).padStart(2, '0')}
-                    readLabel={`${estimateReadMinutes(article.isi)} ${t.articlesPage.readMinutes}`}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </div>
-            )}
+                    <div className="lg:col-span-5 flex flex-col gap-4">
+                      <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                        <TypeLabel isBerita={isBerita} isEn={isEn} />
+                        <span aria-hidden="true" className="text-slate-300">
+                          /
+                        </span>
+                        <span className="text-[#0b1f50]">
+                          {t.articlesPage.catLabels[leadItem.kategori]}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Calendar className="w-3 h-3" aria-hidden="true" />
+                          {formatTanggalIndonesia(leadItem.tanggal)}
+                        </span>
+                      </div>
 
-            <SquarePagination
-              currentPage={artikelPaged.safePage}
-              totalPages={artikelPaged.totalPages}
-              lang={lang}
-              totalItems={filteredArtikel.length}
-              itemLabel={isEn ? 'articles' : 'artikel'}
-              ariaLabel={isEn ? 'Articles pagination' : 'Halaman artikel'}
-              onChange={(nextPage) => {
-                setArticlePage(nextPage);
-                artikelSectionRef.current?.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'start',
-                });
-              }}
-            />
-          </div>
-        )}
-      </section>
+                      <h2 className="font-serif text-2xl sm:text-3xl lg:text-[2.15rem] font-semibold leading-[1.2] text-[#0b1f50] tracking-[-0.015em]">
+                        <a
+                          href={detailHref}
+                          onClick={openArticle(leadItem.slug)}
+                          className="group-hover:text-[var(--color-primary)] transition-colors"
+                        >
+                          {tr(leadItem.judul)}
+                        </a>
+                      </h2>
 
-      {/* Bagian 2: Berita Kampus (Dipisah Tegas dari Artikel) */}
-      <section
-        ref={beritaSectionRef}
-        id="berita-kampus"
-        className="bg-white border-t border-slate-200"
-      >
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-8">
-          <ScrollReveal className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-            <div className="space-y-1">
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0e296b]">
-                {isEn ? 'Campus ' : 'Berita '}
-                <span className="text-[var(--color-accent)]">
-                  {isEn ? 'News' : 'Kampus'}
-                </span>
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600">
-                {isEn
-                  ? 'Latest announcements, activities, and event reports around campus.'
-                  : 'Kabar kegiatan, liputan acara, dan informasi terbaru seputar kampus.'}
-              </p>
-            </div>
-            <p className="font-mono text-xs text-slate-500 tabular-nums shrink-0">
-              {filteredBerita.length} {isEn ? 'news' : 'berita'}
-            </p>
-          </ScrollReveal>
+                      <p className="text-sm sm:text-[15.5px] text-slate-600 leading-[1.72] line-clamp-4">
+                        {tr(getExcerpt(leadItem.isi, 220))}
+                      </p>
 
-          {filteredBerita.length === 0 ? (
-            <div className="bg-[#f8faff] border border-slate-200 rounded-xl p-10 text-center space-y-3">
-              <p className="text-sm font-semibold text-slate-700">
-                {isEn
-                  ? 'No campus news match your current filter.'
-                  : 'Belum ada berita kampus yang cocok dengan filter atau pencarian ini.'}
-              </p>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="btn-pill-cta px-5 py-2 text-xs font-bold cursor-pointer"
-              >
-                {t.articlesPage.resetBtn}
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-6">
-                {beritaPaged.pageItems.map((article, idx) => {
-                  const detailView: AppView = {
+                      <div className="pt-4 border-t border-slate-200/85 flex flex-wrap items-center justify-between gap-4">
+                        <div className="text-xs text-slate-500 font-medium space-y-0.5">
+                          <p className="font-bold text-[#0b1f50]">{leadItem.penulis}</p>
+                          <p className="inline-flex items-center gap-1 tabular-nums">
+                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                            {estimateReadMinutes(leadItem.isi)}{' '}
+                            {isEn ? 'min read' : 'menit baca'}
+                          </p>
+                        </div>
+                        <a
+                          href={detailHref}
+                          onClick={openArticle(leadItem.slug)}
+                          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ff9408] to-[#ffb72b] hover:brightness-105 text-[#071436] text-xs font-extrabold shadow-[0_10px_24px_-12px_rgba(255,148,8,0.8)] transition-all whitespace-nowrap"
+                        >
+                          <span>{isEn ? 'Read Story' : 'Baca Selengkapnya'}</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                </ScrollReveal>
+              );
+            })()}
+
+            {/* 2. SPREAD EDITORIAL 2 KOLOM TERBUKA (Tanpa Kartu Putih Seragam) */}
+            {spreadItems.length > 0 && (
+              <div className="py-12 border-b border-slate-200/90 grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12">
+                {spreadItems.map((article, idx) => {
+                  const detailHref = viewToPathname({
                     name: 'article-detail',
                     slug: article.slug,
-                  };
-                  const detailHref = viewToPathname(detailView);
-                  const openArticle = (e: React.MouseEvent<HTMLAnchorElement>) => {
-                    e.preventDefault();
-                    onNavigate(detailView);
-                  };
-                  const itemNum = String(
-                    (beritaPaged.safePage - 1) * ITEMS_PER_PAGE + idx + 1,
-                  ).padStart(2, '0');
-
+                  });
+                  const isBerita = article.tipe === 'berita';
                   return (
-                    <article
+                    <ScrollReveal
                       key={article.id}
-                      className="ledger-row-accent hover-lift-card group bg-[#f8faff] hover:bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/40 overflow-hidden flex flex-col sm:flex-row items-stretch transition-colors"
+                      delayMs={idx * 70}
+                      className={`group flex flex-col gap-4 ${
+                        idx === 1 ? 'md:pl-10 lg:pl-12 md:border-l md:border-slate-200/85' : ''
+                      }`}
                     >
                       <a
                         href={detailHref}
-                        onClick={openArticle}
-                        className="relative sm:w-48 lg:w-52 aspect-[16/10] sm:aspect-auto bg-slate-100 overflow-hidden shrink-0"
+                        onClick={openArticle(article.slug)}
+                        className="block aspect-[16/9] rounded-2xl overflow-hidden bg-slate-100"
                       >
                         <ResilientImage
                           src={article.foto}
                           alt={article.judul}
-                          className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
                           fallbackTitle={article.judul}
                         />
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-2.5 left-2.5 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#061332]/75 text-[#ffd166] backdrop-blur-sm"
-                        >
-                          {itemNum}
-                        </span>
                       </a>
 
-                      <div className="p-5 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
-                        <div className="space-y-2">
-                          <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wide text-slate-500">
-                            <span className="font-bold text-[var(--color-primary)]">
-                              {t.articlesPage.catLabels[article.kategori]}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span className="tabular-nums">
-                              {formatTanggalIndonesia(article.tanggal)}
-                            </span>
-                          </div>
-
-                          <h3 className="font-display text-base sm:text-[17px] font-bold leading-snug line-clamp-2">
-                            <a
-                              href={detailHref}
-                              onClick={openArticle}
-                              className="text-[var(--color-ink)] hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
-                            >
-                              {tr(article.judul)}
-                            </a>
-                          </h3>
-
-                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
-                            {tr(getExcerpt(article.isi, 105))}
-                          </p>
-                        </div>
-
-                        <div className="pt-3 border-t border-slate-200/75 flex items-center justify-between gap-3 text-xs text-slate-500">
-                          <span className="truncate font-mono text-[11px] tabular-nums">
-                            {estimateReadMinutes(article.isi)}{' '}
-                            {t.articlesPage.readMinutes}
-                          </span>
-                          <a
-                            href={detailHref}
-                            onClick={openArticle}
-                            className="inline-flex items-center gap-1 font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] whitespace-nowrap shrink-0"
-                          >
-                            <span>{isEn ? 'Read' : 'Baca'}</span>
-                            <ArrowRight
-                              className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                              aria-hidden="true"
-                            />
-                          </a>
-                        </div>
+                      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                        <span className="font-mono text-slate-400 tabular-nums">
+                          {String(idx + 2).padStart(2, '0')}
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <TypeLabel isBerita={isBerita} isEn={isEn} />
+                        <span aria-hidden="true" className="text-slate-300">
+                          ·
+                        </span>
+                        <span className="tabular-nums">
+                          {formatTanggalIndonesia(article.tanggal)}
+                        </span>
                       </div>
-                    </article>
+
+                      <h3 className="font-display text-xl sm:text-[1.45rem] font-extrabold leading-[1.26] text-[#0b1f50]">
+                        <a
+                          href={detailHref}
+                          onClick={openArticle(article.slug)}
+                          className="group-hover:text-[var(--color-primary)] transition-colors"
+                        >
+                          {tr(article.judul)}
+                        </a>
+                      </h3>
+
+                      <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                        {tr(getExcerpt(article.isi, 155))}
+                      </p>
+
+                      <div className="mt-auto pt-2 flex items-center justify-between gap-3 text-xs">
+                        <span className="text-slate-500 font-medium truncate">
+                          {article.penulis} · {estimateReadMinutes(article.isi)}{' '}
+                          {isEn ? 'min' : 'mnt'}
+                        </span>
+                        <a
+                          href={detailHref}
+                          onClick={openArticle(article.slug)}
+                          className="inline-flex items-center gap-1 font-extrabold text-[#0b1f50] group-hover:text-[#b45309] transition-colors whitespace-nowrap shrink-0"
+                        >
+                          <span>
+                            {isBerita
+                              ? isEn ? 'Read News' : 'Baca Berita'
+                              : isEn ? 'Read Article' : 'Baca Artikel'}
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </ScrollReveal>
                   );
                 })}
               </div>
+            )}
 
+            {/* 3. INDEKS LEDGER TIPOGRAFI (Baris Elegan Bernomor + Thumbnail Kanan) */}
+            {ledgerItems.length > 0 && (
+              <div className="pt-10">
+                <div className="flex items-center justify-between gap-4 pb-4 border-b border-[#0b1f50]/15">
+                  <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0b1f50]">
+                    {isEn ? 'Archive Index' : 'Indeks Arsip Lengkap'}
+                  </p>
+                  <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    {filteredItems.length} {isEn ? 'entries' : 'publikasi'}
+                  </p>
+                </div>
+
+                <ol className="divide-y divide-slate-200/85">
+                  {ledgerItems.map((article, idx) => {
+                    const indexNumber = String(ledgerStartNumber + idx).padStart(2, '0');
+                    const detailHref = viewToPathname({
+                      name: 'article-detail',
+                      slug: article.slug,
+                    });
+                    const isBerita = article.tipe === 'berita';
+                    return (
+                      <ScrollReveal key={article.id} delayMs={(idx % 4) * 40}>
+                        <li className="group py-7 sm:py-8">
+                          <a
+                            href={detailHref}
+                            onClick={openArticle(article.slug)}
+                            className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-7 items-center"
+                          >
+                            {/* Nomor Indeks Tipografi */}
+                            <div className="hidden md:flex md:col-span-1 items-start self-start pt-1">
+                              <span className="font-mono text-lg font-extrabold text-slate-300 group-hover:text-[#ff9408] tabular-nums transition-colors">
+                                {indexNumber}
+                              </span>
+                            </div>
+
+                            {/* Konten Teks */}
+                            <div className="md:col-span-8 space-y-2 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                                <span className="md:hidden font-mono text-[#ff9408] tabular-nums">
+                                  {indexNumber}
+                                </span>
+                                <TypeLabel isBerita={isBerita} isEn={isEn} />
+                                <span aria-hidden="true" className="text-slate-300">
+                                  ·
+                                </span>
+                                <span className="text-[#0b1f50]">
+                                  {t.articlesPage.catLabels[article.kategori]}
+                                </span>
+                                <span aria-hidden="true" className="text-slate-300">
+                                  ·
+                                </span>
+                                <span className="tabular-nums">
+                                  {formatTanggalIndonesia(article.tanggal)}
+                                </span>
+                              </div>
+
+                              <h3 className="font-display text-lg sm:text-xl font-extrabold leading-snug text-[#0b1f50] group-hover:text-[var(--color-primary)] transition-colors">
+                                {tr(article.judul)}
+                              </h3>
+
+                              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2 max-w-2xl">
+                                {tr(getExcerpt(article.isi, 130))}
+                              </p>
+
+                              <div className="pt-1 flex items-center gap-3 text-xs text-slate-500 font-medium">
+                                <span className="truncate">{article.penulis}</span>
+                                <span aria-hidden="true" className="text-slate-300">
+                                  ·
+                                </span>
+                                <span className="inline-flex items-center gap-1 tabular-nums shrink-0">
+                                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                                  {estimateReadMinutes(article.isi)} {isEn ? 'min' : 'mnt'}
+                                </span>
+                                <span className="ml-2 inline-flex items-center gap-1 font-extrabold text-[#b45309] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0">
+                                  <span>{isEn ? 'Read' : 'Baca'}</span>
+                                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Thumbnail Lanskap Kanan */}
+                            <div className="md:col-span-3">
+                              <div className="aspect-[16/10] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/75">
+                                <ResilientImage
+                                  src={article.foto}
+                                  alt={article.judul}
+                                  className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
+                                  fallbackTitle={article.judul}
+                                />
+                              </div>
+                            </div>
+                          </a>
+                        </li>
+                      </ScrollReveal>
+                    );
+                  })}
+                </ol>
+              </div>
+            )}
+
+            {/* Paginasi */}
+            <div className="pt-10">
               <SquarePagination
-                currentPage={beritaPaged.safePage}
-                totalPages={beritaPaged.totalPages}
+                currentPage={paged.safePage}
+                totalPages={paged.totalPages}
                 lang={lang}
-                totalItems={filteredBerita.length}
-                itemLabel={isEn ? 'news' : 'berita'}
-                ariaLabel={isEn ? 'Campus news pagination' : 'Halaman berita kampus'}
+                totalItems={filteredItems.length}
+                itemLabel={isEn ? 'updates' : 'kabar & artikel'}
+                ariaLabel={
+                  isEn
+                    ? 'News and articles pagination'
+                    : 'Halaman kabar dan artikel'
+                }
                 onChange={(nextPage) => {
-                  setNewsPage(nextPage);
-                  beritaSectionRef.current?.scrollIntoView({
+                  setCurrentPage(nextPage);
+                  listSectionRef.current?.scrollIntoView({
                     behavior: 'smooth',
                     block: 'start',
                   });
                 }}
               />
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </section>
     </div>
   );

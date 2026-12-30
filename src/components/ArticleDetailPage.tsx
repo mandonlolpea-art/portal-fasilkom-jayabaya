@@ -148,7 +148,7 @@ export function ArticleDetailPage({
       <motion.div
         aria-hidden="true"
         style={{ scaleX: readingProgress }}
-        className="fixed top-0 inset-x-0 h-[3px] origin-left bg-gradient-to-r from-[#1e56d9] via-[#ffb72b] to-[#ffd166] z-[70] pointer-events-none"
+        className="fixed top-0 inset-x-0 h-[3px] origin-left accent-rule-blue-gold z-[70] pointer-events-none"
       />
 
       {/* HERO ARTIKEL HORIZONTAL (7/5): Latar atmosferik foto asli artikel + metadata tajam + frame foto utama */}
@@ -181,7 +181,7 @@ export function ArticleDetailPage({
         </div>
         <span
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffb72b]/65 to-transparent"
+          className="absolute inset-x-0 bottom-0 h-[2px] accent-rule-blue-gold opacity-80"
         />
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[108px] sm:pt-[118px] lg:pt-[148px] pb-12 lg:pb-16 animate-fade-up">
@@ -215,7 +215,7 @@ export function ArticleDetailPage({
               </div>
 
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#061332] bg-[#ffb72b] px-2.5 py-1 rounded">
+                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#0a1f4d] bg-gradient-to-r from-[#ffc43d] to-[#ff9814] px-2.5 py-1 rounded">
                   {categoryLabel}
                 </span>
                 <span className="text-xs font-medium text-[#bae6fd]">
@@ -257,7 +257,7 @@ export function ArticleDetailPage({
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="btn-lift inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#061332] bg-[#ffd166] hover:bg-[#ffb72b] transition-colors cursor-pointer"
+                  className="btn-lift inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#0a1f4d] bg-gradient-to-r from-[#ffc43d] to-[#ff9814] hover:brightness-105 transition-all cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -277,14 +277,6 @@ export function ArticleDetailPage({
             {/* Kanan (5 kolom): Bingkai Foto Utama Artikel 16:10 Tajam dengan Siku Emas */}
             <div className="lg:col-span-5">
               <figure className="relative p-2 rounded-2xl bg-white/[0.06] border border-white/18 shadow-[0_24px_56px_-22px_rgba(0,0,0,0.72)]">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-1 -left-1 w-5 h-5 border-l-2 border-t-2 border-[#ffb72b]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-1 -right-1 w-5 h-5 border-r-2 border-b-2 border-[#ffb72b]"
-                />
                 <div className="aspect-[16/10] rounded-xl overflow-hidden bg-[#0b1f50]">
                   <ResilientImage
                     src={article.foto}
@@ -528,7 +520,7 @@ export function ArticleDetailPage({
               <div className="relative overflow-hidden services-hub-bg text-white rounded-2xl border border-white/12 p-6 space-y-3 shadow-[0_14px_30px_-18px_rgba(6,19,50,0.65)]">
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#ffb72b]/80 to-transparent"
+                  className="absolute inset-x-0 top-0 h-[2.5px] accent-rule-blue-gold opacity-85"
                 />
                 <p className="font-mono text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#ffd166]">
                   {isEn ? 'Universitas Jayabaya' : 'Program Studi Unggulan'}

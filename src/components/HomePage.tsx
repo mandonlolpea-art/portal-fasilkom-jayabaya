@@ -10,8 +10,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
   Clock,
   Compass,
+  Download,
   GraduationCap,
   Laptop,
   Library,
@@ -21,6 +23,7 @@ import {
   Phone,
   Quote,
   Search,
+  Star,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -110,11 +113,11 @@ function extractServiceHost(url: string): string {
 function getServiceAccent(kategori: string) {
   if (kategori === 'Pendaftaran PMB') {
     return {
-      bar: 'from-[#ffb72b]/90 via-[#ffd166]/65 to-transparent',
+      bar: 'from-[#1e56d9] via-[#3b82f6] to-[#ff9814]',
       code: 'text-[#ffd166]',
-      iconBorder: 'border-[#ffb72b]/30 group-hover:border-[#ffb72b]/65',
-      title: 'text-white group-hover:text-[#ffe2a8]',
-      dot: 'bg-[#ffb72b]',
+      iconBorder: 'border-[#ffaa22]/40 group-hover:border-[#ffaa22]/80',
+      title: 'text-white group-hover:text-[#ffe08a]',
+      dot: 'bg-[#ffaa22]',
     };
   }
   if (kategori === 'Dosen & Riset') {
@@ -217,6 +220,7 @@ export function HomePage({
   meetingAgendas = MEETING_AGENDAS,
   alumniStories = ALUMNI_STORIES,
   galleryItems = INITIAL_GALLERY_ITEMS,
+  researchItems = [],
   highlights = FACULTY_HIGHLIGHTS,
   visi = FACULTY_VISI,
   misi = FACULTY_MISI,
@@ -229,10 +233,9 @@ export function HomePage({
   const t = getTranslation(lang);
   const isEn = lang === 'en';
 
-  // # State filter & pencarian khusus Artikel & Berita Fakultas
-  const [newsCategory, setNewsCategory] = useState<
-    ArticleCategory | 'Semua'
-  >('Semua');
+  // # State filter & pencarian terpadu Kabar Kampus & Artikel
+  type UnifiedNewsFilter = 'Semua' | 'artikel' | 'berita' | ArticleCategory;
+  const [newsFilter, setNewsFilter] = useState<UnifiedNewsFilter>('Semua');
   const [newsQuery, setNewsQuery] = useState('');
   const [serviceCategory, setServiceCategory] =
     useState<ServiceCategoryFilter>('Semua');
@@ -339,48 +342,54 @@ export function HomePage({
   });
   const deanPortraitY = useTransform(deanScroll, [0, 1], [14, -14]);
 
+  const allPublishedNews = useMemo(
+    () => filterArticles(articles, { status: 'terbit' }),
+    [articles],
+  );
+  const totalPublishedArtikel = useMemo(
+    () => allPublishedNews.filter((a) => (a.tipe ?? 'artikel') === 'artikel').length,
+    [allPublishedNews],
+  );
+  const totalPublishedBerita = useMemo(
+    () => allPublishedNews.filter((a) => a.tipe === 'berita').length,
+    [allPublishedNews],
+  );
+
   const filteredNews = useMemo(
     () =>
       filterArticles(articles, {
         status: 'terbit',
-        category: newsCategory,
+        type:
+          newsFilter === 'artikel' || newsFilter === 'berita'
+            ? newsFilter
+            : undefined,
+        category:
+          newsFilter !== 'Semua' &&
+          newsFilter !== 'artikel' &&
+          newsFilter !== 'berita'
+            ? newsFilter
+            : 'Semua',
         query: newsQuery,
       }),
-    [articles, newsCategory, newsQuery],
+    [articles, newsFilter, newsQuery],
   );
 
-  const visibleArtikel = useMemo(
-    () =>
-      filterArticles(articles, {
-        status: 'terbit',
-        type: 'artikel',
-        category: newsCategory,
-        query: newsQuery,
-      }).slice(0, 3),
-    [articles, newsCategory, newsQuery],
-  );
-  const visibleBerita = useMemo(
-    () =>
-      filterArticles(articles, {
-        status: 'terbit',
-        type: 'berita',
-        category: newsCategory,
-        query: newsQuery,
-      }).slice(0, 3),
-    [articles, newsCategory, newsQuery],
-  );
   const visibleNews = useMemo(
-    () => [...visibleArtikel, ...visibleBerita],
-    [visibleArtikel, visibleBerita],
+    () => filteredNews.slice(0, 6),
+    [filteredNews],
   );
-  const artikelWide =
-    visibleArtikel.length === 3
-      ? visibleArtikel[2]
-      : visibleArtikel[visibleArtikel.length - 1];
-  const artikelCompact =
-    visibleArtikel.length === 3
-      ? visibleArtikel.slice(0, 2)
-      : visibleArtikel.slice(0, -1);
+  const featuredStory = visibleNews[0];
+  const secondaryStory = visibleNews[1];
+  const miniStories = visibleNews.slice(2, 5);
+  const stripStory =
+    visibleNews[5] ??
+    allPublishedNews.find(
+      (item) =>
+        item.id !== featuredStory?.id &&
+        item.id !== secondaryStory?.id &&
+        !miniStories.some((m) => m.id === item.id),
+    ) ??
+    allPublishedNews[0];
 
   // # Urutkan seluruh data beranda dari tanggal/tahun terbaru agar konten baru selalu tampil di depan
   const sortedAnnouncements = useMemo(
@@ -423,8 +432,9 @@ export function HomePage({
       ...goals.slice(0, 2),
       ...visibleNews.flatMap((a) => [
         a.judul,
-        getExcerpt(a.isi, 190),
-        getExcerpt(a.isi, 96),
+        getExcerpt(a.isi, 180),
+        getExcerpt(a.isi, 138),
+        getExcerpt(a.isi, 118),
       ]),
       ...previewGallery.flatMap((g) => [g.judul, g.kategori]),
       ...visibleWorkPrograms.flatMap((p) => [
@@ -607,40 +617,107 @@ export function HomePage({
         lang={lang}
       />
 
-      {/* 4. FOKUS VISI & MISI FAKULTAS — Editorial biru safir arsitektural */}
-      <section id="visi-misi" className="relative py-20 lg:py-24 bg-sapphire-depth text-white overflow-hidden">
+      {/* 4. FOKUS VISI, MISI & TUJUAN UTAMA — Bento kaca biru safir premium dengan aksen emas Jayabaya */}
+      <section
+        id="visi-misi"
+        className="relative py-16 lg:py-20 bg-sapphire-depth text-white overflow-hidden"
+      >
         <div
           aria-hidden="true"
           className="vision-aurora pointer-events-none absolute inset-0"
         />
         <div
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f5b82e]/55 to-transparent pointer-events-none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.14]"
+          style={{
+            backgroundImage:
+              'radial-gradient(rgba(147,197,253,0.45) 1px, transparent 1px)',
+            backgroundSize: '26px 26px',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[46rem] h-[18rem] rounded-full bg-[#1e56d9]/18 blur-[95px]"
+        />
+        <div
+          className="absolute inset-x-0 top-0 h-[2px] accent-rule-blue-gold opacity-85 pointer-events-none"
           aria-hidden="true"
         />
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            <ScrollReveal className="lg:col-span-5 lg:pr-8 lg:border-r lg:border-white/12 flex flex-col gap-7">
-              <div className="relative pl-5 pt-3 pb-2 space-y-4">
+          {/* Header Tengah Elegan */}
+          <ScrollReveal className="max-w-2xl mx-auto text-center space-y-3 mb-10 lg:mb-12">
+            <p className="inline-flex items-center justify-center gap-3 text-[11px] font-bold uppercase tracking-[0.24em] text-[#ffd166]">
+              <span aria-hidden="true" className="w-8 h-px bg-gradient-to-r from-transparent to-[#ffb72b]" />
+              <span className="inline-flex items-center gap-1.5">
+                <Compass className="w-3.5 h-3.5 text-[#ffb72b]" aria-hidden="true" />
+                <span>{isEn ? 'Faculty Vision & Mission' : 'Visi & Misi Fakultas'}</span>
+              </span>
+              <span aria-hidden="true" className="w-8 h-px bg-gradient-to-l from-transparent to-[#ffb72b]" />
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-[-0.025em] text-white leading-[1.12]">
+              {isEn ? 'Vision, Mission & Key Objectives' : 'Visi, Misi & Tujuan Utama'}
+            </h2>
+            <p className="text-sm sm:text-[15.5px] text-blue-100/78 leading-relaxed">
+              {isEn
+                ? 'Strategic direction and commitment of the Faculty of Computer Science, Universitas Jayabaya toward the digital future.'
+                : 'Arah strategis dan komitmen Fakultas Ilmu Komputer Universitas Jayabaya menuju masa depan teknologi digital.'}
+            </p>
+          </ScrollReveal>
+
+          {/* Grid Bento Asimetris */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
+            {/* Kolom Kiri: Kartu Visi + Kartu Tujuan Utama */}
+            <ScrollReveal className="lg:col-span-5 flex flex-col gap-5">
+              {/* Kartu Visi */}
+              <div className="group relative flex-1 rounded-3xl border border-white/12 hover:border-[#ffb72b]/45 bg-[#0c1e4a]/78 backdrop-blur-md p-7 sm:p-8 shadow-[0_24px_60px_-28px_rgba(2,8,28,0.85)] overflow-hidden transition-colors duration-300 flex flex-col justify-between gap-6">
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-0 top-0 w-4 h-4 border-l-2 border-t-2 border-[#f5b82e]/75"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-[4px] bg-gradient-to-b from-[#ffd166] via-[#ff9408] to-[#ff7b00] shadow-[0_0_20px_rgba(255,168,28,0.6)]"
                 />
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f5c451]">
-                  {isEn ? 'Faculty Vision 2030' : 'Visi Fakultas 2030'}
-                </p>
-                <p className="font-serif text-xl sm:text-[1.48rem] leading-[1.55] text-white">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -top-12 w-44 h-44 rounded-full bg-[#ffb72b]/10 blur-3xl group-hover:bg-[#ffb72b]/16 transition-colors duration-500"
+                />
+
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#ffd166]">
+                    <span aria-hidden="true" className="w-5 h-[2px] rounded-full bg-[#ffb72b]" />
+                    <span>{isEn ? 'Faculty Vision' : 'Visi Fakultas'}</span>
+                  </p>
+                  <Quote
+                    className="w-8 h-8 text-[#ffb72b]/35 shrink-0"
+                    aria-hidden="true"
+                  />
+                </div>
+
+                <p className="relative z-10 font-display text-xl sm:text-[1.42rem] lg:text-[1.52rem] font-semibold leading-[1.5] text-white tracking-[-0.01em]">
                   &ldquo;{tr(visi)}&rdquo;
                 </p>
+
+                <div className="relative z-10 pt-4 border-t border-white/10 flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[#ffd166]/85">
+                  <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#ffb72b]" />
+                  <span>{isEn ? 'Universitas Jayabaya · Pulomas' : 'Universitas Jayabaya · Pulomas'}</span>
+                </div>
               </div>
 
-              <div className="pt-6 border-t border-white/12 space-y-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f5c451]">
-                  {isEn ? 'Key Objectives' : 'Tujuan Utama'}
-                </p>
-                <ul className="space-y-3 text-xs sm:text-sm text-slate-200/92 leading-relaxed">
-                  {goals.slice(0, 2).map((goal) => (
-                    <li key={goal} className="flex items-start gap-2.5">
-                      <CheckCircle2 className="w-4 h-4 text-[#f5b82e] shrink-0 mt-0.5" aria-hidden="true" />
+              {/* Kartu Tujuan Utama */}
+              <div className="relative rounded-3xl border border-white/12 hover:border-[#ffb72b]/35 bg-[#0b1b42]/72 backdrop-blur-md p-6 sm:p-7 shadow-[0_18px_48px_-26px_rgba(2,8,28,0.8)] transition-colors duration-300 space-y-4">
+                <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#ffd166]">
+                    {isEn ? 'Key Objectives' : 'Tujuan Utama'}
+                  </p>
+                  <span className="font-mono text-[11px] text-blue-200/70 tabular-nums">
+                    {String(Math.min(goals.length, 3)).padStart(2, '0')} {isEn ? 'pillars' : 'fokus'}
+                  </span>
+                </div>
+                <ul className="space-y-3.5 text-xs sm:text-[13.5px] text-slate-200/92 leading-relaxed">
+                  {goals.slice(0, 3).map((goal) => (
+                    <li key={goal} className="flex items-start gap-3">
+                      <CheckCircle2
+                        className="w-4 h-4 text-[#ffb72b] shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
                       <span>{tr(goal)}</span>
                     </li>
                   ))}
@@ -648,51 +725,58 @@ export function HomePage({
               </div>
             </ScrollReveal>
 
-            <ScrollReveal
-              delayMs={90}
-              className="lg:col-span-7 flex flex-col gap-6"
-            >
-              <div className="flex flex-wrap items-end justify-between gap-4 pb-4 border-b border-white/12">
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f5c451]">
-                    {isEn ? 'Faculty Mission' : 'Misi Fakultas'}
-                  </p>
-                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-white">
-                    {isEn ? 'Faculty of Computer Science Mission' : 'Misi Fakultas Ilmu Komputer'}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'profil' })}
-                  className="btn-lift text-xs font-bold text-[#f5c451] hover:text-white whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {isEn ? 'Full Profile →' : 'Profil Lengkap →'}
-                </button>
-              </div>
-
-              <ol className="divide-y divide-white/10">
-                {misi.map((itemMisi, idx) => (
-                  <motion.li
-                    key={itemMisi}
-                    initial={{ opacity: 0, x: 14 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    transition={{
-                      duration: 0.48,
-                      delay: idx * 0.08,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="group py-4 px-3 -mx-3 first:pt-2 last:pb-2 rounded-xl hover:bg-white/[0.05] flex items-start gap-5 text-sm sm:text-[15.5px] text-slate-100/92 transition-colors"
+            {/* Kolom Kanan: Misi Fakultas model daftar bersih bernomor, sejajar atas-bawah dengan kolom kiri */}
+            <ScrollReveal delayMs={80} className="lg:col-span-7 flex">
+              <div className="w-full h-full flex flex-col justify-between pt-7 sm:pt-8 pb-6 sm:pb-7 px-1 sm:px-3">
+                <div className="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-white/15">
+                  <div className="space-y-1.5">
+                    <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#ffd166]">
+                      <span aria-hidden="true" className="w-5 h-[2px] rounded-full bg-[#ffb72b]" />
+                      <span>{isEn ? 'Faculty Mission' : 'Misi Fakultas'}</span>
+                    </p>
+                    <h3 className="font-display text-2xl sm:text-[1.85rem] font-extrabold text-white tracking-tight">
+                      {isEn
+                        ? 'Faculty of Computer Science Mission'
+                        : 'Misi Fakultas Ilmu Komputer'}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ name: 'profil' })}
+                    className="group/link inline-flex items-center gap-1.5 text-xs font-bold text-[#ffd166] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer pb-1"
                   >
-                    <span className="font-mono text-xs font-bold text-[#f5b82e] group-hover:scale-110 tabular-nums pt-1 shrink-0 transition-transform">
-                      0{idx + 1}
-                    </span>
-                    <span className="leading-relaxed group-hover:translate-x-1 transition-transform duration-200">
-                      {tr(itemMisi)}
-                    </span>
-                  </motion.li>
-                ))}
-              </ol>
+                    <span>{isEn ? 'Full Profile' : 'Profil Lengkap'}</span>
+                    <ArrowRight
+                      className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+
+                <ol className="flex-1 flex flex-col justify-between divide-y divide-white/10 mt-2">
+                  {misi.map((itemMisi, idx) => (
+                    <motion.li
+                      key={itemMisi}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: 0.42,
+                        delay: idx * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="group flex-1 py-5 sm:py-6 px-4 sm:px-5 -mx-4 sm:-mx-5 rounded-2xl hover:bg-white/[0.06] flex items-center gap-4 sm:gap-5 transition-colors duration-200"
+                    >
+                      <span className="font-mono text-xs sm:text-[13px] font-bold text-[#ffd166] tabular-nums shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <p className="text-sm sm:text-[15px] text-slate-100/90 group-hover:text-white leading-[1.68] transition-colors">
+                        {tr(itemMisi)}
+                      </p>
+                    </motion.li>
+                  ))}
+                </ol>
+              </div>
             </ScrollReveal>
           </div>
         </div>
@@ -719,13 +803,13 @@ export function HomePage({
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#f5b82e] to-transparent z-10"
+                className="absolute inset-x-0 top-0 h-[3px] accent-rule-blue-gold z-10"
               />
               <motion.div
                 style={prefersReducedMotion ? undefined : { y: deanPortraitY }}
                 className="relative z-10 flex flex-col items-center w-full will-change-transform"
               >
-                <div className="relative w-56 sm:w-64 lg:w-full max-w-[268px] aspect-[3/4] rounded-2xl overflow-hidden ring-2 ring-[#f5b82e]/70 ring-offset-4 ring-offset-[#0b1f50] shadow-[0_24px_48px_-18px_rgba(0,0,0,0.72)] bg-[#142d6b]">
+                <div className="relative w-56 sm:w-64 lg:w-full max-w-[268px] aspect-[3/4] rounded-2xl overflow-hidden ring-2 ring-[#ffb72b]/70 ring-offset-4 ring-offset-[#0b1f50] shadow-[0_24px_48px_-18px_rgba(4,12,34,0.72)] bg-[#0e296b]">
                   <ResilientImage
                     src={DEAN_PORTRAIT}
                     alt="Dr. Ir. Hendra Wijaya, M.Kom. — Dekan Fakultas Ilmu Komputer"
@@ -750,7 +834,7 @@ export function HomePage({
                       : 'Fakultas Ilmu Komputer · Universitas Jayabaya'}
                   </p>
                   <div
-                    className="w-10 h-[2px] rounded-full bg-[#f5b82e]/80 mx-auto mt-3"
+                    className="w-12 h-[2px] rounded-full accent-rule-blue-gold mx-auto mt-3"
                     aria-hidden="true"
                   />
                 </div>
@@ -811,432 +895,434 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 6. ARTIKEL & BERITA FAKULTAS (Kanvas slate lembut agar ritme visual tegas) */}
+      {/* 6. KABAR KAMPUS & ARTIKEL TERPADU (Bento Editorial Modern + Filter Pintar + Highlight Strip) */}
       <section
         id="artikel"
-        className="relative py-20 lg:py-24 editorial-grid-bg border-b border-slate-200/80 overflow-hidden"
+        className="relative py-20 lg:py-24 bg-[#f5f8fd] editorial-grid-bg border-b border-slate-200/80 overflow-hidden"
       >
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-slate-200 mb-10">
-            <div className="space-y-2">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-primary)]">
-                {t.home.articlesTag}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold heading-jayabaya-blue">
-                {t.home.articlesTitle}
-              </h2>
+          {/* Header Section */}
+          <ScrollReveal className="space-y-2 mb-7">
+            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#b45309]">
+              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#ff9408]" />
+              <span>
+                {isEn
+                  ? 'Latest Updates · Fasilkom Jayabaya'
+                  : 'Update Terkini Fasilkom Jayabaya'}
+              </span>
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.025em] text-[#0b1f50]">
+              {isEn ? 'Campus News & Articles' : 'Kabar Kampus & Artikel'}
+            </h2>
+          </ScrollReveal>
+
+          {/* Baris Filter Terpadu + Pencarian + Lihat Semua Arsip */}
+          <ScrollReveal className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
+            <div
+              role="tablist"
+              aria-label={
+                isEn
+                  ? 'Filter campus news and articles'
+                  : 'Filter kabar kampus dan artikel'
+              }
+              className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0"
+            >
+              {(
+                [
+                  { key: 'Semua', label: isEn ? 'All Updates' : 'Semua Kabar' },
+                  { key: 'artikel', label: isEn ? 'Articles' : 'Artikel' },
+                  { key: 'berita', label: isEn ? 'Campus News' : 'Berita Kampus' },
+                  ...ARTICLE_CATEGORIES.map((cat) => ({
+                    key: cat,
+                    label: t.articlesPage.catLabels[cat],
+                  })),
+                ] as const
+              ).map((item) => {
+                const isSelected = newsFilter === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setNewsFilter(item.key)}
+                    className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer border ${
+                      isSelected
+                        ? 'bg-[#0b1f50] text-[#ffd166] border-[#0b1f50] shadow-[0_6px_18px_-10px_rgba(11,31,80,0.65)]'
+                        : 'bg-white text-slate-600 border-slate-200/90 hover:border-[#1e56d9]/45 hover:text-[#0b1f50]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 lg:gap-6">
-              <div
-                role="tablist"
-                aria-label={isEn ? 'Filter article and news categories' : 'Filter kategori artikel dan berita'}
-                className="flex items-center gap-5 overflow-x-auto"
-              >
-                {(['Semua', ...ARTICLE_CATEGORIES] as const).map((cat) => {
-                  const isSelected = newsCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => setNewsCategory(cat)}
-                      className={`relative pb-2 text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'text-[var(--color-primary-dark)] font-bold'
-                          : 'text-slate-500 hover:text-slate-900 font-medium'
-                      }`}
-                    >
-                      {t.articlesPage.catLabels[cat]}
-                      {isSelected && (
-                        <motion.span
-                          layoutId="home-article-tab-underline"
-                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          aria-hidden="true"
-                          className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[var(--color-accent)]"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
               <div className="relative w-full sm:w-56">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                <Search
+                  className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
                 <input
                   type="search"
                   value={newsQuery}
                   onChange={(e) => setNewsQuery(e.target.value)}
-                  aria-label={isEn ? 'Search articles on home page' : 'Cari artikel di beranda'}
-                  placeholder={isEn ? 'Search news...' : 'Cari berita...'}
-                  className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-[var(--color-ink)] placeholder:text-slate-400 focus:border-[var(--color-primary)] outline-none"
+                  aria-label={
+                    isEn ? 'Search articles on home page' : 'Cari artikel atau berita di beranda'
+                  }
+                  placeholder={
+                    isEn ? 'Search articles, news...' : 'Cari artikel, berita...'
+                  }
+                  className="w-full pl-9 pr-3.5 py-2 text-xs rounded-full border border-slate-200/95 bg-white text-[var(--color-ink)] placeholder:text-slate-400 focus:border-[#1e56d9] outline-none shadow-xs"
                 />
               </div>
+              <button
+                type="button"
+                onClick={() => onNavigate({ name: 'articles' })}
+                className="btn-lift inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-[#0b1f50] bg-white border border-slate-200/95 hover:border-[#ffb72b]/80 hover:bg-[#fffaf0] shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>{isEn ? 'View All Archive' : 'Lihat Semua Arsip'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#d97706]" aria-hidden="true" />
+              </button>
             </div>
           </ScrollReveal>
 
           {filteredNews.length === 0 ? (
-            <ScrollReveal className="bento-surface p-10 text-center space-y-3">
+            <ScrollReveal className="bento-surface p-12 text-center space-y-3">
               <p className="text-sm text-slate-600">
                 {isEn
-                  ? 'No articles or news match that keyword or category yet.'
-                  : 'Belum ada artikel atau berita yang cocok dengan kata kunci atau kategori tersebut.'}
+                  ? 'No articles or news match that keyword or filter yet.'
+                  : 'Belum ada kabar atau artikel yang cocok dengan filter atau kata kunci tersebut.'}
               </p>
               <button
                 type="button"
                 onClick={() => {
-                  setNewsCategory('Semua');
+                  setNewsFilter('Semua');
                   setNewsQuery('');
                 }}
-                className="relative z-10 btn-pill-cta px-5 py-2.5 text-xs font-bold cursor-pointer"
+                className="btn-pill-cta px-5 py-2.5 text-xs font-bold cursor-pointer"
               >
-                {isEn ? 'Show All Articles' : 'Tampilkan Semua Artikel'}
+                {isEn ? 'Show All Updates' : 'Tampilkan Semua Kabar'}
               </button>
             </ScrollReveal>
           ) : (
-            <div className="space-y-12">
-              {/* Sub-bagian 1: Artikel Terbaru (2 Kartu Ringkas Kiri + 1 Kartu Lebar Kanan) */}
-              {visibleArtikel.length > 0 && (
-                <div className="space-y-5">
-                  <div className="flex items-end justify-between gap-4">
-                    <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#0e296b]">
-                      {isEn ? 'Latest ' : 'Artikel '}
-                      <span className="text-[var(--color-accent)]">
-                        {isEn ? 'Articles' : 'Terbaru'}
-                      </span>
-                    </h3>
-                    <span className="text-xs font-mono text-slate-500 tabular-nums">
-                      {visibleArtikel.length} {isEn ? 'items' : 'artikel'}
-                    </span>
-                  </div>
+            <div className="space-y-5">
+              {/* Grid Bento Asimetris: 1 Sorotan Besar Kiri + (1 Horizontal + 3 Mini) Kanan */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+                {/* KIRI: Featured Lead Story */}
+                {featuredStory && (() => {
+                  const detailView: AppView = {
+                    name: 'article-detail',
+                    slug: featuredStory.slug,
+                  };
+                  const detailHref = viewToPathname(detailView);
+                  const isBerita = featuredStory.tipe === 'berita';
+                  const openFeatured = (e: React.MouseEvent<HTMLElement>) => {
+                    e.preventDefault();
+                    onNavigate(detailView);
+                  };
+                  return (
+                    <ScrollReveal className={secondaryStory ? 'lg:col-span-6 flex' : 'lg:col-span-12 flex'}>
+                      <article className="group w-full bg-white rounded-3xl border border-slate-200/90 hover:border-[#ffb72b]/75 shadow-[0_14px_38px_-24px_rgba(11,31,80,0.28)] hover:shadow-[0_24px_50px_-24px_rgba(11,31,80,0.34)] overflow-hidden flex flex-col transition-all duration-300">
+                        <a
+                          href={detailHref}
+                          onClick={openFeatured}
+                          className="relative block flex-1 min-h-[290px] sm:min-h-[340px] lg:min-h-[370px] bg-slate-100 overflow-hidden"
+                        >
+                          <ResilientImage
+                            src={featuredStory.foto}
+                            alt={featuredStory.judul}
+                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                            fallbackTitle={featuredStory.judul}
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061332]/65 via-transparent to-[#061332]/18"
+                          />
+                          <span className="absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#061332]/82 border border-white/20 backdrop-blur-md text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+                            <span>
+                              {isBerita
+                                ? isEn ? 'Top News' : 'Sorotan Utama'
+                                : isEn ? 'Featured Article' : 'Artikel Pilihan'}
+                            </span>
+                            <span className="font-mono text-[#ffd166]">01</span>
+                          </span>
+                          {/* Pill emas hangat menyatu di tepi bawah foto sesuai referensi */}
+                          <span className="absolute bottom-3.5 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#ffbf3c] to-[#ffd973] text-[#4a2100] text-[10.5px] font-extrabold uppercase tracking-[0.08em] shadow-[0_6px_18px_-8px_rgba(7,20,54,0.75)]">
+                            <Star className="w-3 h-3 fill-[#9a3412] text-[#9a3412]" aria-hidden="true" />
+                            <span>{t.articlesPage.catLabels[featuredStory.kategori]}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums">
+                              {formatTanggalIndonesia(featuredStory.tanggal)}
+                            </span>
+                          </span>
+                        </a>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
-                    {artikelCompact.map((article, idx) => {
+                        <div className="p-6 sm:p-7 flex flex-col gap-3">
+                          <h3 className="font-display text-xl sm:text-[1.58rem] font-extrabold leading-[1.24] text-[#0b1f50] line-clamp-2">
+                            <a
+                              href={detailHref}
+                              onClick={openFeatured}
+                              className="hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
+                            >
+                              {tr(featuredStory.judul)}
+                            </a>
+                          </h3>
+
+                          <p className="text-sm text-slate-600 leading-relaxed line-clamp-3">
+                            {tr(getExcerpt(featuredStory.isi, 180))}
+                          </p>
+
+                          <div className="pt-4 mt-1 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <p className="text-xs text-slate-500 font-medium truncate">
+                              <span>{featuredStory.penulis}</span>
+                              <span aria-hidden="true"> · </span>
+                              <span className="tabular-nums">
+                                {estimateReadMinutes(featuredStory.isi)}{' '}
+                                {isEn ? 'min read' : 'mnt baca'}
+                              </span>
+                            </p>
+                            <a
+                              href={detailHref}
+                              onClick={openFeatured}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#ff9408] to-[#ffb72b] hover:brightness-105 text-[#071436] text-xs font-extrabold shadow-[0_8px_20px_-10px_rgba(255,148,8,0.8)] transition-all whitespace-nowrap shrink-0"
+                            >
+                              <span>{isEn ? 'Read More' : 'Baca Selengkapnya'}</span>
+                              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                            </a>
+                          </div>
+                        </div>
+                      </article>
+                    </ScrollReveal>
+                  );
+                })()}
+
+                {/* KANAN: 1 Kartu Horizontal Split + 3 Kartu Mini Grid (Proporsional Tanpa Space Kosong) */}
+                {secondaryStory && (
+                  <div className="lg:col-span-6 flex flex-col gap-5 justify-between">
+                    {(() => {
                       const detailView: AppView = {
                         name: 'article-detail',
-                        slug: article.slug,
+                        slug: secondaryStory.slug,
                       };
                       const detailHref = viewToPathname(detailView);
-                      const openArticle = (
-                        e: React.MouseEvent<HTMLAnchorElement>,
-                      ) => {
+                      const isBerita = secondaryStory.tipe === 'berita';
+                      const openSecondary = (e: React.MouseEvent<HTMLElement>) => {
                         e.preventDefault();
                         onNavigate(detailView);
                       };
                       return (
-                        <article
-                          key={article.id}
-                          className="lg:col-span-1 group relative bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/45 shadow-[0_6px_20px_-16px_rgba(11,31,84,0.2)] hover:shadow-[0_18px_36px_-20px_rgba(11,31,84,0.28)] overflow-hidden flex flex-col transition-all duration-200"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#1e56d9] to-[#ffb72b] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 z-10"
-                          />
-                          <a
-                            href={detailHref}
-                            onClick={openArticle}
-                            className="relative block aspect-[16/10] bg-slate-100 overflow-hidden"
-                          >
-                            <ResilientImage
-                              src={article.foto}
-                              alt={article.judul}
-                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                              fallbackTitle={article.judul}
-                            />
-                            <span
-                              aria-hidden="true"
-                              className="absolute top-3 left-3 font-mono text-[11px] font-bold tabular-nums px-2 py-0.5 rounded bg-[#061332]/75 text-[#ffd166] backdrop-blur-sm"
+                        <ScrollReveal delayMs={60}>
+                          <article className="group bg-white rounded-3xl border border-slate-200/90 hover:border-[#1e56d9]/45 shadow-[0_10px_28px_-22px_rgba(11,31,80,0.22)] hover:shadow-[0_18px_40px_-22px_rgba(11,31,80,0.28)] overflow-hidden grid grid-cols-1 sm:grid-cols-12 transition-all duration-300">
+                            <a
+                              href={detailHref}
+                              onClick={openSecondary}
+                              className="relative sm:col-span-5 block aspect-[16/10] sm:aspect-auto sm:min-h-[212px] bg-slate-100 overflow-hidden"
                             >
-                              {String(idx + 1).padStart(2, '0')}
-                            </span>
-                          </a>
-                          <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
-                            <div className="space-y-1.5">
-                              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                                <span className="text-[var(--color-primary)]">
-                                  {t.articlesPage.catLabels[article.kategori]}
-                                </span>
-                                <span aria-hidden="true"> · </span>
-                                <span className="tabular-nums">
-                                  {formatTanggalIndonesia(article.tanggal)}
-                                </span>
-                              </p>
-                              <h4 className="font-display text-[15px] font-bold leading-snug line-clamp-3">
-                                <a
-                                  href={detailHref}
-                                  onClick={openArticle}
-                                  className="text-[var(--color-ink)] hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
-                                >
-                                  {tr(article.judul)}
-                                </a>
-                              </h4>
-                            </div>
-                            <p className="pt-2 border-t border-slate-100 text-[11px] font-medium text-slate-500 flex items-center justify-between gap-2">
-                              <span className="tabular-nums">
-                                {estimateReadMinutes(article.isi)} {isEn ? 'min read' : 'mnt baca'}
-                              </span>
-                              <ArrowRight
-                                className="w-3.5 h-3.5 text-[var(--color-primary)] opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all"
-                                aria-hidden="true"
+                              <ResilientImage
+                                src={secondaryStory.foto}
+                                alt={secondaryStory.judul}
+                                className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-500"
+                                fallbackTitle={secondaryStory.judul}
                               />
-                            </p>
-                          </div>
-                        </article>
-                      );
-                    })}
-
-                    {artikelWide && (() => {
-                      const detailView: AppView = {
-                        name: 'article-detail',
-                        slug: artikelWide.slug,
-                      };
-                      const detailHref = viewToPathname(detailView);
-                      return (
-                        <article
-                          onMouseMove={handleTiltMove}
-                          onMouseLeave={handleTiltLeave}
-                          className="tilt-3d-card lg:col-span-2 group relative rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#ffb72b]/55 bg-[#0b2358] min-h-[290px] sm:min-h-[320px] shadow-[0_14px_34px_-18px_rgba(11,31,84,0.38)] hover:shadow-[0_24px_48px_-20px_rgba(11,31,84,0.48)] flex flex-col justify-end"
-                        >
-                          <a
-                            href={detailHref}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              onNavigate(detailView);
-                            }}
-                            className="absolute inset-0 block"
-                            aria-label={tr(artikelWide.judul)}
-                          >
-                            <ResilientImage
-                              src={artikelWide.foto}
-                              alt={artikelWide.judul}
-                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                              fallbackTitle={artikelWide.judul}
-                            />
-                            <div
-                              className="absolute inset-0 editorial-photo-scrim"
-                              aria-hidden="true"
-                            />
-                            <div
-                              className="absolute inset-0 tilt-3d-sheen pointer-events-none"
-                              aria-hidden="true"
-                            />
-                          </a>
-                          <div className="relative z-10 p-5 sm:p-7 space-y-2.5 text-white pointer-events-none">
-                            <span
-                              aria-hidden="true"
-                              className="block w-10 h-[2px] rounded-full bg-[#ffb72b]"
-                            />
-                            <p className="text-[11px] font-semibold uppercase tracking-wide text-[#FFE2B5] tabular-nums">
-                              {formatTanggalIndonesia(artikelWide.tanggal)} ·{' '}
-                              {t.articlesPage.catLabels[artikelWide.kategori]}
-                            </p>
-                            <h4 className="font-display text-lg sm:text-2xl font-bold leading-snug line-clamp-2 group-hover:text-[#FFE2B5] transition-colors">
-                              {tr(artikelWide.judul)}
-                            </h4>
-                            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ffd166] pt-1">
-                              <span>{isEn ? 'Read Article' : 'Baca Selengkapnya'}</span>
-                              <ArrowRight
-                                className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                                aria-hidden="true"
-                              />
-                            </p>
-                          </div>
-                        </article>
-                      );
-                    })()}
-                  </div>
-                </div>
-              )}
-
-              {/* Sub-bagian 2: Berita Kampus (Gaya Majalah Editorial: 1 Unggulan + Daftar Bernomor) */}
-              {visibleBerita.length > 0 && (() => {
-                const leadBerita = visibleBerita[0];
-                const restBerita = visibleBerita.slice(1);
-                const leadDetailView: AppView = {
-                  name: 'article-detail',
-                  slug: leadBerita.slug,
-                };
-                const leadDetailHref = viewToPathname(leadDetailView);
-                const hasRest = restBerita.length > 0;
-                return (
-                  <div className="space-y-6 pt-10 border-t border-slate-200/90">
-                    <div className="flex items-end justify-between gap-4">
-                      <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#0e296b]">
-                        {isEn ? 'Campus ' : 'Berita '}
-                        <span className="text-[var(--color-accent)]">
-                          {isEn ? 'News' : 'Kampus'}
-                        </span>
-                      </h3>
-                      <span className="text-xs font-mono text-slate-500 tabular-nums">
-                        {visibleBerita.length} {isEn ? 'news' : 'berita'}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-                      {/* Berita Utama Kiri */}
-                      <ScrollReveal
-                        className={hasRest ? 'lg:col-span-7 h-full' : 'lg:col-span-12 h-full'}
-                      >
-                        <article
-                          onMouseMove={handleTiltMove}
-                          onMouseLeave={handleTiltLeave}
-                          className={`tilt-3d-card relative h-full min-h-[340px] sm:min-h-[380px] rounded-2xl overflow-hidden border border-slate-200/80 hover:border-[#ffb72b]/55 bg-[#061332] shadow-[0_18px_40px_-22px_rgba(11,31,84,0.42)] group flex flex-col justify-end ${
-                            !hasRest ? 'lg:min-h-[360px]' : ''
-                          }`}
-                        >
-                          <a
-                            href={leadDetailHref}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              onNavigate(leadDetailView);
-                            }}
-                            className="absolute inset-0 block"
-                            aria-label={tr(leadBerita.judul)}
-                          >
-                            <ResilientImage
-                              src={leadBerita.foto}
-                              alt={leadBerita.judul}
-                              className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
-                              fallbackTitle={leadBerita.judul}
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0 bg-gradient-to-t from-[#061332]/95 via-[#061332]/50 to-[#061332]/12"
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0 tilt-3d-sheen pointer-events-none"
-                            />
-                          </a>
-
-                          <span
-                            aria-hidden="true"
-                            className="relative z-10 self-start ml-6 sm:ml-8 mt-6 mb-auto font-mono text-[11px] font-bold uppercase tracking-[0.18em] px-2.5 py-1 rounded bg-[#061332]/75 text-[#ffd166] border border-[#ffd166]/30 backdrop-blur-sm pointer-events-none"
-                          >
-                            {isEn ? 'Featured News' : 'Sorotan Utama'} · 01
-                          </span>
-
-                          <div className="relative z-10 p-6 sm:p-8 space-y-3 text-white pointer-events-none">
-                            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#FFE2B5] tabular-nums">
-                              {t.articlesPage.catLabels[leadBerita.kategori]}
-                              <span aria-hidden="true"> · </span>
-                              {formatTanggalIndonesia(leadBerita.tanggal)}
-                            </p>
-                            <h4 className="font-display text-xl sm:text-2xl lg:text-[28px] font-bold leading-tight line-clamp-3 group-hover:text-[#FFE2B5] transition-colors max-w-2xl">
-                              {tr(leadBerita.judul)}
-                            </h4>
-                            <p className="text-sm text-slate-200/90 leading-relaxed line-clamp-2 max-w-xl">
-                              {tr(getExcerpt(leadBerita.isi, 140))}
-                            </p>
-                            <div className="pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-200/90">
-                              <span className="truncate">{leadBerita.penulis}</span>
-                              <span className="inline-flex items-center gap-1.5 font-bold text-[#ffd166]">
-                                <span>{isEn ? 'Read Full Story' : 'Baca Berita'}</span>
-                                <ArrowRight
-                                  className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1"
-                                  aria-hidden="true"
-                                />
+                              <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#061332]/78 text-[#ffd166] text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
+                                {isBerita ? (isEn ? 'News' : 'Berita') : (isEn ? 'Article' : 'Artikel')}
                               </span>
-                            </div>
-                          </div>
-                        </article>
-                      </ScrollReveal>
-
-                      {/* Daftar Berita Horizontal Kanan */}
-                      {hasRest && (
-                        <div className="lg:col-span-5 bg-white/85 backdrop-blur-sm rounded-2xl border border-slate-200/90 shadow-[0_12px_30px_-22px_rgba(11,31,84,0.22)] divide-y divide-slate-200/90 flex flex-col justify-between overflow-hidden">
-                          {restBerita.map((article, idx) => {
-                            const detailView: AppView = {
-                              name: 'article-detail',
-                              slug: article.slug,
-                            };
-                            const detailHref = viewToPathname(detailView);
-                            const openArticle = (
-                              e: React.MouseEvent<HTMLAnchorElement>,
-                            ) => {
-                              e.preventDefault();
-                              onNavigate(detailView);
-                            };
-                            return (
-                              <ScrollReveal
-                                key={article.id}
-                                delayMs={(idx + 1) * 60}
-                                className="flex-1 flex"
-                              >
-                                <article className="group relative flex-1 p-5 sm:p-6 hover:bg-[#f4f7fb]/90 transition-colors flex flex-col justify-center">
-                                  <span
-                                    aria-hidden="true"
-                                    className="absolute inset-y-4 left-0 w-[3px] rounded-r-full bg-[var(--color-accent)] scale-y-0 group-hover:scale-y-100 origin-center transition-transform duration-250"
-                                  />
+                            </a>
+                            <div className="sm:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-2.5">
+                              <div className="space-y-2">
+                                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500 tabular-nums">
+                                  <span className="text-[var(--color-primary)]">
+                                    {t.articlesPage.catLabels[secondaryStory.kategori]}
+                                  </span>
+                                  <span aria-hidden="true"> · </span>
+                                  <span>{formatTanggalIndonesia(secondaryStory.tanggal)}</span>
+                                </p>
+                                <h3 className="font-display text-base sm:text-[17px] font-extrabold leading-snug text-[#0b1f50] line-clamp-2">
                                   <a
                                     href={detailHref}
-                                    onClick={openArticle}
-                                    className="flex items-start gap-4"
+                                    onClick={openSecondary}
+                                    className="hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
                                   >
-                                    <div className="flex-1 min-w-0 space-y-2">
-                                      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                                        <span className="font-mono font-bold text-[#0e296b]/45 tabular-nums">
-                                          {String(idx + 2).padStart(2, '0')}
-                                        </span>
-                                        <span aria-hidden="true" className="text-slate-300">
-                                          /
-                                        </span>
-                                        <span className="text-[var(--color-primary)]">
-                                          {t.articlesPage.catLabels[article.kategori]}
-                                        </span>
-                                      </div>
-                                      <h4 className="font-display text-base font-bold leading-snug text-[var(--color-ink)] group-hover:text-[var(--color-primary)] transition-colors line-clamp-2">
-                                        {tr(article.judul)}
-                                      </h4>
-                                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">
-                                        {tr(getExcerpt(article.isi, 88))}
-                                      </p>
-                                      <div className="pt-1 flex items-center gap-3 text-[11px] text-slate-500 tabular-nums">
-                                        <span>{formatTanggalIndonesia(article.tanggal)}</span>
-                                        <span aria-hidden="true">·</span>
-                                        <span>
-                                          {estimateReadMinutes(article.isi)}{' '}
-                                          {isEn ? 'min' : 'mnt'}
-                                        </span>
-                                        <ArrowRight
-                                          className="w-3.5 h-3.5 ml-auto text-[var(--color-primary)] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all"
-                                          aria-hidden="true"
-                                        />
-                                      </div>
-                                    </div>
-                                    <div className="relative w-24 sm:w-28 aspect-[4/3] shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80">
-                                      <ResilientImage
-                                        src={article.foto}
-                                        alt={article.judul}
-                                        className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500"
-                                        fallbackTitle={article.judul}
-                                      />
-                                    </div>
+                                    {tr(secondaryStory.judul)}
                                   </a>
-                                </article>
-                              </ScrollReveal>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
+                                </h3>
+                                <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed line-clamp-3">
+                                  {tr(getExcerpt(secondaryStory.isi, 138))}
+                                </p>
+                              </div>
+                              <a
+                                href={detailHref}
+                                onClick={openSecondary}
+                                className="mt-1 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0b1f50] hover:text-[#d97706] transition-colors w-fit"
+                              >
+                                <span>
+                                  {isBerita
+                                    ? isEn ? 'Read News' : 'Baca Berita'
+                                    : isEn ? 'Read Article' : 'Baca Artikel'}
+                                </span>
+                                <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
+                              </a>
+                            </div>
+                          </article>
+                        </ScrollReveal>
+                      );
+                    })()}
+
+                    {miniStories.length > 0 && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        {miniStories.map((story, idx) => {
+                          const detailView: AppView = {
+                            name: 'article-detail',
+                            slug: story.slug,
+                          };
+                          const detailHref = viewToPathname(detailView);
+                          const isBerita = story.tipe === 'berita';
+                          const openStory = (e: React.MouseEvent<HTMLElement>) => {
+                            e.preventDefault();
+                            onNavigate(detailView);
+                          };
+                          return (
+                            <ScrollReveal key={story.id} delayMs={(idx + 1) * 60} className="flex">
+                              <article className="group w-full bg-white rounded-2xl border border-slate-200/90 hover:border-[#1e56d9]/45 shadow-[0_8px_22px_-18px_rgba(11,31,80,0.2)] hover:shadow-[0_16px_34px_-20px_rgba(11,31,80,0.26)] overflow-hidden flex flex-col transition-all duration-250">
+                                <a
+                                  href={detailHref}
+                                  onClick={openStory}
+                                  className="relative block aspect-[4/3] bg-slate-100 overflow-hidden"
+                                >
+                                  <ResilientImage
+                                    src={story.foto}
+                                    alt={story.judul}
+                                    className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-500"
+                                    fallbackTitle={story.judul}
+                                  />
+                                </a>
+                                <div className="p-4 flex-1 flex flex-col gap-2">
+                                  <p className="text-[9.5px] font-bold uppercase tracking-[0.04em] text-slate-400 leading-tight tabular-nums whitespace-nowrap overflow-hidden text-ellipsis">
+                                    <span className={isBerita ? 'text-[#b45309]' : 'text-[var(--color-primary)]'}>
+                                      {t.articlesPage.catLabels[story.kategori]}
+                                    </span>
+                                    <span aria-hidden="true"> · </span>
+                                    <span>{formatTanggalIndonesia(story.tanggal)}</span>
+                                  </p>
+                                  <h4 className="font-display text-[13.5px] font-bold leading-snug text-[#0b1f50] line-clamp-3">
+                                    <a
+                                      href={detailHref}
+                                      onClick={openStory}
+                                      className="hover:text-[var(--color-primary)] group-hover:text-[var(--color-primary)] transition-colors"
+                                    >
+                                      {tr(story.judul)}
+                                    </a>
+                                  </h4>
+                                  <p className="text-[11.5px] text-slate-600 leading-relaxed line-clamp-3">
+                                    {tr(getExcerpt(story.isi, 118))}
+                                  </p>
+                                  <a
+                                    href={detailHref}
+                                    onClick={openStory}
+                                    className="mt-auto pt-2.5 inline-flex items-center gap-1 text-[11.5px] font-extrabold text-[#0b1f50] group-hover:text-[#d97706] transition-colors w-fit"
+                                  >
+                                    <span>
+                                      {isBerita
+                                        ? isEn ? 'Read News' : 'Baca Berita'
+                                        : isEn ? 'Read Article' : 'Baca Artikel'}
+                                    </span>
+                                    <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+                                  </a>
+                                </div>
+                              </article>
+                            </ScrollReveal>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                );
-              })()}
+                )}
+              </div>
+
+              {/* Strip Highlight Bawah + Statistik Real */}
+              <ScrollReveal delayMs={100}>
+                <div className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_8px_24px_-18px_rgba(11,31,80,0.2)] p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                  {stripStory && (() => {
+                    const detailView: AppView = {
+                      name: 'article-detail',
+                      slug: stripStory.slug,
+                    };
+                    const detailHref = viewToPathname(detailView);
+                    return (
+                      <a
+                        href={detailHref}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          onNavigate(detailView);
+                        }}
+                        className="group flex items-center gap-4 min-w-0 lg:flex-1"
+                      >
+                        <div className="w-16 h-12 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/80 shrink-0">
+                          <ResilientImage
+                            src={stripStory.foto}
+                            alt={stripStory.judul}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            fallbackTitle={stripStory.judul}
+                          />
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#b45309]">
+                            {t.articlesPage.catLabels[stripStory.kategori]}
+                          </p>
+                          <p className="font-display text-sm font-bold text-[#0b1f50] group-hover:text-[var(--color-primary)] transition-colors truncate">
+                            {tr(stripStory.judul)}
+                          </p>
+                          <p className="text-xs text-slate-500 truncate">
+                            ({formatTanggalIndonesia(stripStory.tanggal)}) — {tr(getExcerpt(stripStory.isi, 92))}
+                          </p>
+                        </div>
+                      </a>
+                    );
+                  })()}
+
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-5 sm:gap-7 lg:pl-6 lg:border-l lg:border-slate-200 shrink-0">
+                    <div className="space-y-0.5">
+                      <p className="font-display text-lg font-extrabold text-[#0b1f50] tabular-nums leading-none">
+                        {totalPublishedArtikel}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {isEn ? 'Published Articles' : 'Artikel Terbit'}
+                      </p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="font-display text-lg font-extrabold text-[#0b1f50] tabular-nums leading-none">
+                        {totalPublishedBerita}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {isEn ? 'Campus News' : 'Berita Kampus'}
+                      </p>
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="font-display text-lg font-extrabold text-[#0b1f50] tabular-nums leading-none">
+                        {researchItems.length > 0 ? researchItems.length : workPrograms.length}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500">
+                        {researchItems.length > 0
+                          ? isEn ? 'Research & PKM' : 'Riset & PKM'
+                          : isEn ? 'Work Programs' : 'Program Kerja'}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ name: 'articles' })}
+                      className="btn-lift inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0b1f50] hover:bg-[#143582] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <span>{isEn ? 'More Updates' : 'Lihat Berita Lainnya'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#ffd166]" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              </ScrollReveal>
             </div>
           )}
-
-          <ScrollReveal delayMs={100} className="mt-9 flex justify-center">
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'articles' })}
-              className="btn-lift inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-[var(--color-primary-dark)] bg-white border border-slate-300 hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] rounded-full shadow-[0_6px_16px_-10px_rgba(11,31,84,0.22)] cursor-pointer"
-            >
-              <span>{t.home.articlesAll}</span>
-              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </ScrollReveal>
         </div>
       </section>
 
@@ -1248,7 +1334,7 @@ export function HomePage({
         >
           <span
             aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/55 to-transparent"
+            className="absolute inset-x-0 top-0 h-[2px] accent-rule-blue-gold opacity-80"
           />
           <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-9 pb-6 border-b border-white/12">
@@ -1264,7 +1350,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onNavigate({ name: 'galeri' })}
-                className="btn-lift inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/8 border border-white/20 hover:bg-[#ffb72b] hover:border-[#ffb72b] hover:text-[#061332] self-start sm:self-auto cursor-pointer shrink-0 transition-colors"
+                className="btn-lift inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 border border-white/25 hover:bg-[#ff9d1a] hover:border-[#ffb72b] hover:text-[#0a1f4d] self-start sm:self-auto cursor-pointer shrink-0 transition-colors"
               >
                 <span>{isEn ? 'All Photos' : 'Lihat Semua Galeri'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1320,7 +1406,7 @@ export function HomePage({
                       </div>
                       <span
                         aria-hidden="true"
-                        className="w-9 h-9 rounded-full border border-white/25 bg-[#061332]/55 text-white flex items-center justify-center shrink-0 opacity-75 group-hover:opacity-100 group-hover:bg-[#ffb72b] group-hover:border-[#ffb72b] group-hover:text-[#061332] transition-all duration-200"
+                        className="w-9 h-9 rounded-full border border-white/28 bg-[#0c2b6f]/65 text-white flex items-center justify-center shrink-0 opacity-80 group-hover:opacity-100 group-hover:bg-[#ff9d1a] group-hover:border-[#ffb72b] group-hover:text-[#0a1f4d] transition-all duration-200"
                       >
                         <ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-200" />
                       </span>
@@ -1494,7 +1580,7 @@ export function HomePage({
             {/* Garis aksen emas tipis di batas atas section */}
             <span
               aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#ffb72b]/50 to-transparent"
+              className="absolute inset-x-0 top-0 h-[2px] accent-rule-blue-gold opacity-80"
             />
             {/* Ilustrasi geometri orbit & node arsitektural statis (ringan 0% CPU, tidak mencolok) */}
             <svg
@@ -1505,7 +1591,7 @@ export function HomePage({
             >
               <circle cx="420" cy="210" r="110" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="4 6" />
               <circle cx="420" cy="210" r="185" stroke="#93c5fd" strokeWidth="1" opacity="0.65" />
-              <circle cx="420" cy="210" r="260" stroke="#ffb72b" strokeWidth="1" strokeDasharray="2 10" opacity="0.55" />
+              <circle cx="420" cy="210" r="260" stroke="#ffaa22" strokeWidth="1" strokeDasharray="2 10" opacity="0.5" />
               <line x1="160" y1="210" x2="640" y2="210" stroke="#93c5fd" strokeWidth="0.75" opacity="0.35" />
               <line x1="420" y1="0" x2="420" y2="480" stroke="#93c5fd" strokeWidth="0.75" opacity="0.35" />
               <circle cx="310" cy="210" r="3.5" fill="#ffd166" />
@@ -1539,7 +1625,7 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={() => onNavigate({ name: 'layanan' })}
-                    className="btn-lift inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/8 border border-white/20 hover:bg-[#ffb72b] hover:border-[#ffb72b] hover:text-[#061332] self-start sm:self-auto cursor-pointer shrink-0 transition-colors"
+                    className="btn-lift inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-white/10 border border-white/25 hover:bg-[#ff9d1a] hover:border-[#ffb72b] hover:text-[#0a1f4d] self-start sm:self-auto cursor-pointer shrink-0 transition-colors"
                   >
                     <span>{t.home.portalAll}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1579,7 +1665,7 @@ export function HomePage({
                             layoutId="home-portal-tab-underline"
                             transition={{ type: 'spring', stiffness: 460, damping: 36 }}
                             aria-hidden="true"
-                            className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[#ffb72b]"
+                            className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full accent-rule-blue-gold"
                           />
                         )}
                       </button>
@@ -1698,74 +1784,225 @@ export function HomePage({
         );
       })()}
 
-      {/* 9. KALENDER AKADEMIK — Buku jadwal bersih di atas kanvas putih */}
-      <section id="kalender-akademik" className="relative py-20 lg:py-24 bg-white border-b border-slate-200/80 overflow-hidden">
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <ScrollReveal className="lg:col-span-4 space-y-4">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-primary)]">
-                {t.calendar.eyebrow}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold heading-jayabaya-blue leading-tight">
-                {tr(academicCalendar.judul)}
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                {tr(academicCalendar.intro)}
-              </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'kalender-akademik' })}
-                  className="btn-pill-cta inline-flex items-center gap-2 px-5 py-3 text-xs font-bold shadow-md cursor-pointer"
-                >
-                  <CalendarDays className="w-4 h-4" aria-hidden="true" />
-                  <span>
-                    {isEn
-                      ? 'Open Full Academic Calendar'
-                      : 'Buka Kalender Akademik Lengkap'}
-                  </span>
-                </button>
-              </div>
-            </ScrollReveal>
+      {/* 9. KALENDER AKADEMIK — Editorial modern tipografi serif & linimasa berkelompok */}
+      {(() => {
+        const subtitleMatch = academicCalendar.judul.match(/Semester\s.+$/i);
+        const calendarSubtitle = subtitleMatch
+          ? subtitleMatch[0]
+          : academicCalendar.subtitle;
+        const praRows = academicCalendar.praSemester.slice(0, 2);
+        const kegRows = academicCalendar.kegiatanAkademik.slice(0, 3);
+        const groups = [
+          {
+            key: 'pra',
+            label: isEn ? 'A. PRE-SEMESTER' : 'A. PRA-SEMESTER',
+            rows: praRows,
+            offset: 0,
+          },
+          {
+            key: 'keg',
+            label: isEn ? 'B. ACADEMIC ACTIVITIES' : 'B. KEGIATAN AKADEMIK',
+            rows: kegRows,
+            offset: praRows.length,
+          },
+        ].filter((g) => g.rows.length > 0);
 
-            <ScrollReveal delayMs={90} className="lg:col-span-8">
-              <ol className="bento-surface relative divide-y divide-slate-200/75 overflow-hidden">
-                {calendarHighlights.map((item, idx) => (
-                  <motion.li
-                    key={item.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{
-                      duration: 0.42,
-                      delay: idx * 0.055,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="group relative z-10 px-6 py-4.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-[var(--color-soft)]/65 transition-colors"
-                  >
-                    <div className="flex items-start gap-4">
-                      <span className="w-8 h-8 rounded-full bg-[#eef4fc] border border-[#1e56d9]/20 group-hover:bg-[#0b1f50] group-hover:border-[#f5b82e] flex items-center justify-center font-mono text-[11px] font-extrabold text-[var(--color-primary)] group-hover:text-[#ffd166] tabular-nums shrink-0 transition-colors">
-                        0{idx + 1}
+        const describeRow = (kegiatan: string, groupKey: string) => {
+          const lower = kegiatan.toLowerCase();
+          if (lower.includes('krs') || lower.includes('rencana studi')) {
+            return isEn
+              ? 'Academic advising and course registration via SIAKAD.'
+              : 'Konsultasi dosen wali dan penginputan mata kuliah melalui SIAKAD.';
+          }
+          if (lower.includes('pembayaran') || lower.includes('biaya')) {
+            return isEn
+              ? 'Deadline for tuition fee settlement for the active semester.'
+              : 'Batas akhir pelunasan UKT/SPP sesuai ketentuan keuangan universitas.';
+          }
+          if (lower.includes('perkuliahan')) {
+            return isEn
+              ? 'Effective lecture period, laboratory sessions, and tutorials.'
+              : 'Masa perkuliahan efektif, praktikum laboratorium, dan responsi.';
+          }
+          if (lower.includes('tengah semester') || lower.includes('uts')) {
+            return isEn
+              ? 'Midterm evaluation conducted on campus and online.'
+              : 'Pelaksanaan evaluasi tengah semester secara luring dan daring.';
+          }
+          if (lower.includes('minggu tenang')) {
+            return isEn
+              ? 'Preparation week leading into final semester exams.'
+              : 'Masa persiapan menjelang Ujian Akhir Semester (UAS).';
+          }
+          return groupKey === 'pra'
+            ? isEn ? 'Mandatory pre-semester administrative stage.' : 'Tahapan administrasi sebelum perkuliahan dimulai.'
+            : isEn ? 'Scheduled faculty academic agenda.' : 'Agenda kegiatan akademik terjadwal di lingkungan fakultas.';
+        };
+
+        const rowCategory = (kegiatan: string, groupKey: string) => {
+          const lower = kegiatan.toLowerCase();
+          if (lower.includes('krs')) return isEn ? 'ACADEMIC REGISTRATION' : 'REGISTRASI AKADEMIK';
+          if (lower.includes('pembayaran') || lower.includes('biaya')) return isEn ? 'STUDENT FINANCE' : 'KEUANGAN MAHASISWA';
+          if (lower.includes('perkuliahan')) return isEn ? 'LECTURES' : 'PERKULIAHAN';
+          if (lower.includes('uts') || lower.includes('uas') || lower.includes('ujian')) return isEn ? 'ACADEMIC EVALUATION' : 'EVALUASI AKADEMIK';
+          if (lower.includes('minggu tenang')) return isEn ? 'PREPARATION' : 'PERSIAPAN';
+          return groupKey === 'pra' ? (isEn ? 'PRE-SEMESTER' : 'PRA-SEMESTER') : (isEn ? 'ACADEMIC' : 'AKADEMIK');
+        };
+
+        return (
+          <section
+            id="kalender-akademik"
+            className="relative py-20 lg:py-24 bg-[#f7f9fc] border-b border-slate-200/80 overflow-hidden"
+          >
+            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                {/* Kolom Kiri Editorial Serif */}
+                <ScrollReveal className="lg:col-span-4 space-y-5">
+                  <div className="space-y-3">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#b45309]">
+                      {isEn
+                        ? 'Academic Calendar · Fasilkom Jayabaya'
+                        : 'Kalender Akademik · Fasilkom Jayabaya'}
+                    </p>
+                    <h2 className="font-serif text-[2.4rem] sm:text-[2.95rem] font-semibold tracking-[-0.02em] text-[#0b1f50] leading-[1.08]">
+                      {isEn ? 'Academic Calendar' : 'Kalender Akademik'}
+                    </h2>
+                    <p className="font-display text-base sm:text-lg font-medium text-slate-600">
+                      {tr(calendarSubtitle)}
+                    </p>
+                  </div>
+
+                  <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-sm">
+                    {tr(academicCalendar.intro)}
+                  </p>
+
+                  {/* Kartu Periode Semester + Unduh PDF */}
+                  <div className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_8px_24px_-18px_rgba(11,31,80,0.18)] p-4 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 rounded-xl bg-[#f1f5fb] border border-slate-200/80 text-[#0b1f50] flex items-center justify-center shrink-0">
+                        <CalendarDays className="w-4 h-4" aria-hidden="true" />
                       </span>
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                          {tr(item.bagian)}
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-medium text-slate-500">
+                          {isEn ? 'Active Period:' : 'Periode Semester:'}
                         </p>
-                        <p className="font-display text-sm sm:text-base font-bold text-[var(--color-ink)] group-hover:text-[var(--color-primary)] mt-0.5 transition-colors">
-                          {tr(item.kegiatan)}
+                        <p className="text-xs sm:text-[13px] font-bold text-[#0b1f50] truncate tabular-nums">
+                          {tr(academicCalendar.praSemester[0]?.periode ?? academicCalendar.subtitle)}
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-xs sm:text-sm font-bold text-[var(--color-primary-dark)] tabular-nums sm:text-right shrink-0 pl-12 sm:pl-0">
-                      {tr(item.periode)}
-                    </span>
-                  </motion.li>
-                ))}
-              </ol>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ name: 'kalender-akademik' })}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#f4f7fc] hover:bg-[#0b1f50] text-[#0b1f50] hover:text-white border border-slate-200/90 hover:border-[#0b1f50] text-[11.5px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <span>{isEn ? 'PDF' : 'Unduh PDF'}</span>
+                      <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onNavigate({ name: 'kalender-akademik' })}
+                      className="btn-lift w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#0b1f50] hover:bg-[#13327c] text-white text-xs sm:text-sm font-bold shadow-[0_12px_28px_-14px_rgba(11,31,80,0.65)] transition-colors cursor-pointer"
+                    >
+                      <CalendarDays className="w-4 h-4 text-[#ffd166]" aria-hidden="true" />
+                      <span>
+                        {isEn
+                          ? 'Open Full Academic Calendar'
+                          : 'Buka Kalender Akademik Lengkap'}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-[#ffd166]" aria-hidden="true" />
+                    </button>
+                  </div>
+                </ScrollReveal>
+
+                {/* Kolom Kanan Linimasa Berkelompok */}
+                <ScrollReveal delayMs={80} className="lg:col-span-8 space-y-6">
+                  {groups.map((group) => (
+                    <div key={group.key} className="space-y-2.5">
+                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 px-1">
+                        {group.label}
+                      </p>
+                      <ol className="bg-white rounded-2xl border border-slate-200/90 shadow-[0_10px_28px_-22px_rgba(11,31,80,0.18)] divide-y divide-slate-200/75 overflow-hidden">
+                        {group.rows.map((item, idx) => {
+                          const globalIdx = group.offset + idx;
+                          const isHighlighted = group.key === 'keg' && idx === 0;
+                          const RowIcon =
+                            globalIdx === 0 ? ClipboardList : isHighlighted ? CalendarDays : Clock;
+                          return (
+                            <motion.li
+                              key={item.id}
+                              initial={{ opacity: 0, y: 10 }}
+                              whileInView={{ opacity: 1, y: 0 }}
+                              viewport={{ once: true, amount: 0.2 }}
+                              transition={{
+                                duration: 0.4,
+                                delay: globalIdx * 0.05,
+                                ease: [0.22, 1, 0.36, 1],
+                              }}
+                              className={`group px-5 sm:px-6 py-4.5 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-5 transition-colors ${
+                                isHighlighted
+                                  ? 'bg-[#fffcf5]/75 hover:bg-[#fff8e8]'
+                                  : 'hover:bg-[#f6f9fe]'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3.5 sm:w-[225px] shrink-0">
+                                <span
+                                  className={`font-mono text-xs font-extrabold tabular-nums w-6 ${
+                                    isHighlighted ? 'text-[#b45309]' : 'text-slate-400'
+                                  }`}
+                                >
+                                  {String(globalIdx + 1).padStart(2, '0')}
+                                </span>
+                                <span
+                                  className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[11.5px] font-bold tabular-nums border whitespace-nowrap ${
+                                    isHighlighted
+                                      ? 'bg-[#fff3d6] text-[#92400e] border-[#fcd34d]/80'
+                                      : 'bg-white text-[#0b1f50] border-slate-200/95'
+                                  }`}
+                                >
+                                  <span>{tr(item.periode)}</span>
+                                </span>
+                                {isHighlighted && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="w-2 h-2 rounded-full bg-[#f59e0b] shrink-0 shadow-[0_0_0_3px_rgba(245,158,11,0.2)]"
+                                  />
+                                )}
+                              </div>
+
+                              <div className="flex-1 min-w-0 sm:pl-4 sm:border-l sm:border-slate-200/75 space-y-0.5">
+                                <p className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                                  {rowCategory(item.kegiatan, group.key)}
+                                </p>
+                                <p className="font-display text-[15px] font-bold text-[#0b1f50] group-hover:text-[var(--color-primary)] leading-snug transition-colors">
+                                  {tr(item.kegiatan)}
+                                </p>
+                                <p className="text-xs text-slate-500 leading-relaxed">
+                                  {describeRow(item.kegiatan, group.key)}
+                                </p>
+                              </div>
+
+                              <span
+                                aria-hidden="true"
+                                className="hidden sm:flex w-8 h-8 rounded-lg bg-[#f4f7fc] border border-slate-200/75 text-slate-400 group-hover:text-[#0b1f50] group-hover:border-[#0b1f50]/25 items-center justify-center shrink-0 transition-colors"
+                              >
+                                <RowIcon className="w-4 h-4" />
+                              </span>
+                            </motion.li>
+                          );
+                        })}
+                      </ol>
+                    </div>
+                  ))}
+                </ScrollReveal>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* 10. KISAH & JEJAK ALUMNI — Showcase editorial biru safir modern yang bersih & berwibawa */}
       <section
@@ -1780,7 +2017,7 @@ export function HomePage({
         className="relative py-20 lg:py-24 bg-sapphire-depth text-white overflow-hidden"
       >
         <div
-          className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#f5b82e]/45 to-transparent pointer-events-none"
+          className="absolute inset-x-0 top-0 h-[2px] accent-rule-blue-gold opacity-75 pointer-events-none"
           aria-hidden="true"
         />
         <img
@@ -1826,7 +2063,7 @@ export function HomePage({
                     type="button"
                     onClick={() => scrollAlumniToIndex(alumniIndex - 1)}
                     aria-label="Profil alumni sebelumnya"
-                    className="w-10 h-10 rounded-full border border-white/18 bg-white/8 hover:border-[#f5b82e]/70 hover:bg-[#f5b82e] text-white hover:text-[#071434] flex items-center justify-center transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full border border-white/22 bg-white/10 hover:border-[#ffb72b] hover:bg-[#ff9d1a] text-white hover:text-[#0a1f4d] flex items-center justify-center transition-all cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -1834,7 +2071,7 @@ export function HomePage({
                     type="button"
                     onClick={() => scrollAlumniToIndex(alumniIndex + 1)}
                     aria-label="Profil alumni berikutnya"
-                    className="w-10 h-10 rounded-full border border-white/18 bg-white/8 hover:border-[#f5b82e]/70 hover:bg-[#f5b82e] text-white hover:text-[#071434] flex items-center justify-center transition-all cursor-pointer"
+                    className="w-10 h-10 rounded-full border border-white/22 bg-white/10 hover:border-[#ffb72b] hover:bg-[#ff9d1a] text-white hover:text-[#0a1f4d] flex items-center justify-center transition-all cursor-pointer"
                   >
                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -1875,7 +2112,7 @@ export function HomePage({
                   <div className="relative z-10 space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <Quote
-                        className="w-7 h-7 text-[#f5b82e]/90"
+                        className="w-7 h-7 text-[#ffc247]"
                         aria-hidden="true"
                       />
                       <span className="font-mono text-[11px] font-semibold tracking-wider text-blue-200/55 tabular-nums">
@@ -1888,7 +2125,7 @@ export function HomePage({
                   </div>
 
                   <div className="relative z-10 pt-5 border-t border-white/12 flex items-center gap-4">
-                    <div className="w-15 h-15 rounded-full overflow-hidden ring-2 ring-[#f5b82e]/65 ring-offset-2 ring-offset-[#102860] bg-[#142d6b] shrink-0 shadow-[0_6px_18px_rgba(4,12,34,0.45)]">
+                    <div className="w-15 h-15 rounded-full overflow-hidden ring-2 ring-[#ffaa22]/75 ring-offset-2 ring-offset-[#12388c] bg-[#143c96] shrink-0 shadow-[0_6px_18px_rgba(6,20,62,0.45)]">
                       <ResilientImage
                         src={resolveAlumniPortrait(alumni)}
                         alt={alumni.nama}
@@ -1934,7 +2171,7 @@ export function HomePage({
                       onClick={() => scrollAlumniToIndex(idx)}
                       className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                         isActive
-                          ? 'w-8 bg-[#f5b82e]'
+                          ? 'w-8 accent-rule-blue-gold'
                           : 'w-2 bg-white/25 hover:bg-white/45'
                       }`}
                     />
@@ -1957,7 +2194,7 @@ export function HomePage({
             <ScrollReveal className="lg:col-span-5 bg-mesh-sapphire text-white rounded-2xl border border-white/14 p-7 sm:p-9 flex flex-col justify-between gap-6 relative overflow-hidden shadow-[0_20px_42px_-20px_rgba(7,20,52,0.58)]">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-[#f5b82e]/90 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-[3px] accent-rule-blue-gold"
               />
               <div className="relative z-10 space-y-3">
                 <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f5c451]">
@@ -1973,9 +2210,9 @@ export function HomePage({
 
               <dl className="relative z-10 space-y-4 text-sm pt-6 border-t border-white/12">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#f5b82e] mt-1 shrink-0" aria-hidden="true" />
+                  <MapPin className="w-4 h-4 text-[#ffc247] mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <dt className="text-xs font-semibold text-[#f5c451]">
+                    <dt className="text-xs font-semibold text-[#ffd166]">
                       {isEn ? 'Pulomas Campus' : 'Kampus Pulomas'}
                     </dt>
                     <dd className="text-white/95 text-xs sm:text-sm mt-0.5 leading-relaxed">
@@ -1984,9 +2221,9 @@ export function HomePage({
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#f5b82e] mt-1 shrink-0" aria-hidden="true" />
+                  <Clock className="w-4 h-4 text-[#ffc247] mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <dt className="text-xs font-semibold text-[#f5c451]">
+                    <dt className="text-xs font-semibold text-[#ffd166]">
                       {isEn ? 'Service Hours' : 'Jam Layanan'}
                     </dt>
                     <dd className="text-xs sm:text-sm text-white/90 mt-0.5">
@@ -1995,9 +2232,9 @@ export function HomePage({
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
-                  <Building2 className="w-4 h-4 text-[#f5b82e] mt-1 shrink-0" aria-hidden="true" />
+                  <Building2 className="w-4 h-4 text-[#ffc247] mt-1 shrink-0" aria-hidden="true" />
                   <div>
-                    <dt className="text-xs font-semibold text-[#f5c451]">
+                    <dt className="text-xs font-semibold text-[#ffd166]">
                       {isEn ? 'Public Transit Access' : 'Akses Transportasi Umum'}
                     </dt>
                     <dd className="text-xs sm:text-sm text-white/90 mt-0.5 leading-relaxed">

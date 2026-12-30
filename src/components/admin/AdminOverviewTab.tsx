@@ -128,7 +128,7 @@ export function AdminOverviewTab({
           <button
             type="button"
             onClick={onOpenArticles}
-            className="btn-lift inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#f5b82e] hover:bg-[#ffc642] text-[#091533] text-xs font-bold shadow-xs whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
+            className="btn-lift inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ffc43d] to-[#ff9814] hover:brightness-105 text-[#0a1f4d] text-xs font-bold shadow-xs whitespace-nowrap shrink-0 cursor-pointer self-start md:self-center"
           >
             <span>Kelola Artikel &amp; Berita</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

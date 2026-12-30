@@ -4,9 +4,21 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
+  Award,
+  BookOpen,
+  Building2,
+  CalendarDays,
   ChevronDown,
+  ClipboardList,
+  Compass,
+  FlaskConical,
+  GraduationCap,
+  Image,
   Menu,
+  Newspaper,
   Search,
+  Sparkles,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -149,6 +161,8 @@ export function Navbar({
   const [searchFocused, setSearchFocused] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const isScrolledRef = useRef(false);
+  const dropdownCloseTimerRef = useRef<number | null>(null);
+  const searchCloseTimerRef = useRef<number | null>(null);
   const inAdmin = currentView.name === 'admin';
 
   const liveSearchResults = useMemo(() => {
@@ -224,6 +238,12 @@ export function Navbar({
     window.addEventListener('resize', handleResize);
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (dropdownCloseTimerRef.current !== null) {
+        window.clearTimeout(dropdownCloseTimerRef.current);
+      }
+      if (searchCloseTimerRef.current !== null) {
+        window.clearTimeout(searchCloseTimerRef.current);
+      }
       document.removeEventListener('mousedown', handleOutside);
       window.removeEventListener('keydown', handleEsc);
       window.removeEventListener('scroll', handleScroll);
@@ -240,7 +260,53 @@ export function Navbar({
     };
   }, [mobileOpen]);
 
+  const clearDropdownCloseTimer = () => {
+    if (dropdownCloseTimerRef.current !== null) {
+      window.clearTimeout(dropdownCloseTimerRef.current);
+      dropdownCloseTimerRef.current = null;
+    }
+  };
+
+  const clearSearchCloseTimer = () => {
+    if (searchCloseTimerRef.current !== null) {
+      window.clearTimeout(searchCloseTimerRef.current);
+      searchCloseTimerRef.current = null;
+    }
+  };
+
+  const openDropdownOnHover = (key: Exclude<DropdownKey, null>) => {
+    clearDropdownCloseTimer();
+    clearSearchCloseTimer();
+    setSearchFocused(false);
+    setOpenDropdown(key);
+  };
+
+  const scheduleDropdownClose = () => {
+    clearDropdownCloseTimer();
+    dropdownCloseTimerRef.current = window.setTimeout(() => {
+      setOpenDropdown(null);
+      dropdownCloseTimerRef.current = null;
+    }, 130);
+  };
+
+  const openSearchOnHover = () => {
+    clearSearchCloseTimer();
+    clearDropdownCloseTimer();
+    setOpenDropdown(null);
+    setSearchFocused(true);
+  };
+
+  const scheduleSearchClose = () => {
+    clearSearchCloseTimer();
+    searchCloseTimerRef.current = window.setTimeout(() => {
+      setSearchFocused(false);
+      searchCloseTimerRef.current = null;
+    }, 130);
+  };
+
   const handleNavClick = (view: AppView, scrollTargetId?: string) => {
+    clearDropdownCloseTimer();
+    clearSearchCloseTimer();
     setMobileOpen(false);
     setOpenDropdown(null);
     setSearchFocused(false);
@@ -248,6 +314,8 @@ export function Navbar({
   };
 
   const toggleDropdown = (key: Exclude<DropdownKey, null>) => {
+    clearDropdownCloseTimer();
+    setSearchFocused(false);
     setOpenDropdown((prev) => (prev === key ? null : key));
   };
 
@@ -395,7 +463,7 @@ export function Navbar({
         mobileOpen ? 'z-50' : 'z-40'
       }`}
     >
-      {/* Tingkat 1: Top Utility Bar (meluncur naik & memudar perlahan mulus murni GPU transform + opacity) */}
+      {/* Tingkat 1: Top Utility Bar sesuai desain asli */}
       <div
         className={`hidden lg:block relative h-9 bg-gradient-to-r from-[#061338] via-[#091d54] to-[#061338] text-[var(--color-soft)] border-b border-[#ffaa2b]/30 overflow-hidden origin-top will-change-[transform,opacity] transition-[transform,opacity] duration-[950ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
           isScrolled
@@ -404,7 +472,6 @@ export function Navbar({
         }`}
         aria-hidden={isScrolled}
       >
-        {/* Sapuan cahaya biru-emas super tipis bergerak di tepi bawah top bar */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] overflow-hidden"
@@ -569,7 +636,7 @@ export function Navbar({
               href="https://pmb.jayabaya.ac.id/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group btn-pill-cta btn-pmb-shimmer inline-flex items-center gap-1 px-3.5 py-0.5 text-xs font-bold shadow-sm hover:shadow-[0_0_16px_rgba(255,152,0,0.45)] transition-shadow whitespace-nowrap shrink-0"
+              className="group btn-pill-cta btn-pmb-shimmer inline-flex items-center gap-1 px-3.5 py-0.5 text-xs font-bold shadow-sm transition-shadow whitespace-nowrap shrink-0"
             >
               <span>{lang === 'en' ? 'Apply PMB' : 'Daftar PMB'}</span>
               <ArrowUpRight
@@ -591,19 +658,20 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Tingkat 2 (Desktop): Header Arsitektural Terpadu (mengikuti top bar perlahan & halus saat scroll) */}
+      {/* Tingkat 2 (Desktop): Desain asli pod miring poligonal + SVG sirkuit bercahaya + font display */}
       <div className="hidden lg:block pointer-events-none w-full">
         <div
           className={`relative w-full flex items-start will-change-transform transition-transform duration-[950ms] ease-[cubic-bezier(0.4,0,0.2,1)] ${
             isScrolled ? '-translate-y-9' : 'translate-y-0'
           }`}
         >
-          {/* Bayangan tipis statis tanpa filter blur GPU agar 60fps di laptop/HP */}
+          {/* Bayangan lembut di bawah tepi kanan navbar */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-[62px] h-4 bg-gradient-to-b from-[#040c22]/38 to-transparent z-0"
           />
-          {/* Sayap Kiri: Pod Brand Miring di Lapisan Depan (z-20) + Garis Sirkuit Tersambung Penuh ke Sayap Kanan */}
+
+          {/* Brand Kiri: Pod Poligonal Asli */}
           <div className="pointer-events-auto relative z-20 shrink-0 h-[80px]">
             <div
               className="relative h-full pl-6 lg:pl-7 xl:pl-10 pr-8 xl:pr-10 flex items-center gap-4 overflow-hidden"
@@ -632,23 +700,22 @@ export function Navbar({
                   alt="Logo Universitas Jayabaya"
                   className="w-12 h-12 object-contain shrink-0 drop-shadow-[0_2px_10px_rgba(255,160,20,0.34)]"
                 />
-                <div className="flex flex-col leading-tight min-w-0">
-                  <span className="font-display text-[15.5px] xl:text-[16.5px] font-extrabold tracking-tight transition-colors whitespace-nowrap text-white group-hover:text-[#FFD27D]">
-                    {t.hero.title}
+                <div className="flex flex-col leading-[1.16] min-w-0">
+                  <span className="font-display text-[17px] xl:text-[18px] font-extrabold tracking-[-0.015em] transition-colors whitespace-nowrap text-white group-hover:text-[#FFD27D] drop-shadow-[0_1px_6px_rgba(0,0,0,0.32)]">
+                    {lang === 'en' ? 'Faculty of Computer Science' : 'Fakultas Ilmu Komputer'}
                   </span>
-                  <span className="text-[11.5px] font-semibold tracking-wide transition-colors whitespace-nowrap text-[#FFE2B5]/90">
+                  <span className="text-[11.5px] font-semibold tracking-[0.04em] transition-colors whitespace-nowrap text-[#FFE2B5]/95 mt-0.5">
                     Universitas Jayabaya
                   </span>
                 </div>
               </button>
-
               <span
                 className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-white/15 via-[#7dd3fc]/30 to-transparent pointer-events-none"
                 aria-hidden="true"
               />
             </div>
 
-            {/* Garis Penghubung cahaya bergerak halus di bawah Pod Brand */}
+            {/* Animasi kilau & glow bar tepi bawah pod */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute bottom-0 left-[26px] right-[35px] h-[2px] overflow-hidden z-40"
@@ -658,8 +725,6 @@ export function Navbar({
                 style={{ ['--sweep-duration' as string]: '4.8s' }}
               />
             </div>
-
-            {/* Sorotan kuning-emas terang di tengah bawah Pod Brand — berada di luar clipPath agar pendar cahaya menyala penuh */}
             <span
               className="pointer-events-none absolute bottom-0 left-[44%] -translate-x-1/2 w-32 h-5 bg-gradient-to-t from-[#ffd84d]/38 via-[#ffb703]/12 to-transparent blur-[5px] z-30"
               aria-hidden="true"
@@ -668,8 +733,6 @@ export function Navbar({
               className="pointer-events-none absolute z-40 bottom-0 left-[44%] -translate-x-1/2 w-28 h-[4.5px] rounded-full bg-gradient-to-r from-[#ff9100] via-[#fff5a8] to-[#ff9100] shadow-[0_0_12px_rgba(255,240,140,0.95),0_0_20px_rgba(255,180,0,0.8)]"
               aria-hidden="true"
             />
-
-            {/* Sambungan Siku Kiri: menyambungkan sudut miring kiri ke garis datar bawah tanpa putus */}
             <svg
               viewBox="0 0 26 24"
               fill="none"
@@ -684,14 +747,10 @@ export function Navbar({
                 strokeLinejoin="round"
               />
             </svg>
-
-            {/* Garis Penghubung Horizontal Penuh di Bawah Sayap Kiri */}
             <span
               className="absolute left-[25px] right-[34px] bottom-[0.1px] h-[1.8px] bg-gradient-to-r from-[#ff9614] via-[#ffb732] to-[#ff8c00] shadow-[0_0_9px_rgba(255,155,15,0.68)] z-30 pointer-events-none"
               aria-hidden="true"
             />
-
-            {/* Jembatan Sirkuit Kanan: diagonal 45° tunggal bergradasi halus dengan lengkung atas lebar ke titik node */}
             <svg
               viewBox="0 0 118 80"
               fill="none"
@@ -699,12 +758,25 @@ export function Navbar({
               aria-hidden="true"
             >
               <defs>
-                <linearGradient id="navCircuitGlowGrad" x1="0" y1="79" x2="108" y2="27.5" gradientUnits="userSpaceOnUse">
+                <linearGradient
+                  id="navCircuitGlowGrad"
+                  x1="0"
+                  y1="79"
+                  x2="108"
+                  y2="27.5"
+                  gradientUnits="userSpaceOnUse"
+                >
                   <stop offset="0%" stopColor="#ff8c00" />
                   <stop offset="48%" stopColor="#ffab2e" />
                   <stop offset="100%" stopColor="#ff9a14" />
                 </linearGradient>
-                <filter id="navCircuitSoftGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <filter
+                  id="navCircuitSoftGlow"
+                  x="-20%"
+                  y="-20%"
+                  width="140%"
+                  height="140%"
+                >
                   <feGaussianBlur stdDeviation="1.3" result="blur" />
                   <feMerge>
                     <feMergeNode in="blur" />
@@ -740,7 +812,7 @@ export function Navbar({
             </svg>
           </div>
 
-          {/* Sayap Kanan: Bar Navigasi Utama (rata penuh sampai tepi kanan tanpa potongan segitiga putih) */}
+          {/* Bilah Kanan: Menu Utama & Pencarian */}
           <div className="pointer-events-auto relative z-10 flex-1 h-[62px] -ml-6">
             <div
               className="absolute inset-0 pointer-events-none"
@@ -754,7 +826,6 @@ export function Navbar({
               className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#7dd3fc]/28 to-white/15 pointer-events-none z-10"
               aria-hidden="true"
             />
-            {/* Cahaya ambient bergerak halus di sepanjang garis bawah Sayap Kanan (GPU transform only) */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute bottom-0 left-[22px] right-0 h-[2px] overflow-hidden z-10"
@@ -764,17 +835,15 @@ export function Navbar({
                 style={{ ['--sweep-duration' as string]: '6.2s' }}
               />
             </div>
-            {/* Garis bingkai halus bawah membentang rapi sampai tepi kanan */}
             <span
-              className="absolute bottom-0 left-[22px] right-0 h-[1px] bg-gradient-to-r from-[#ff9e1b]/32 via-[#7dd3fc]/20 to-[#ff9e1b]/55 pointer-events-none z-10"
+              className="absolute bottom-0 left-[22px] right-0 h-[1px] bg-gradient-to-r from-[#ff9e1b]/32 via-[#38bdf8]/22 to-transparent pointer-events-none z-10"
               aria-hidden="true"
             />
 
-            <div className="relative z-10 h-full pl-[110px] xl:pl-[124px] pr-5 xl:pr-10 flex items-center justify-between gap-3 xl:gap-4">
-              {/* Zone 2: Navigasi Utama Minimalis dengan Indikator Garis Bawah Oranye Jayabaya */}
+            <div className="relative z-20 h-full pl-[116px] xl:pl-[128px] pr-6 lg:pr-10 flex items-center justify-between gap-4 min-w-0">
               <nav
                 aria-label="Navigasi utama"
-                className="flex items-center gap-0.5 xl:gap-2"
+                className="flex items-center gap-0.5 xl:gap-1.5"
               >
                 <button
                   type="button"
@@ -787,7 +856,11 @@ export function Navbar({
                 </button>
 
                 {/* Dropdown: Profil */}
-                <div className="relative">
+                <div
+                  className="relative"
+                  onMouseEnter={() => openDropdownOnHover('tentang')}
+                  onMouseLeave={scheduleDropdownClose}
+                >
                   <button
                     type="button"
                     aria-expanded={openDropdown === 'tentang'}
@@ -816,54 +889,83 @@ export function Navbar({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-0 top-full mt-2 w-64 bg-[#0b1f54]/95 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl py-2 z-50"
+                        className="absolute left-0 top-full pt-3 z-50"
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'profil' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#FFE2B5] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                        >
-                          {t.nav.profilSejarah}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleNavClick({ name: 'home' }, 'tentang-kampus')
-                          }
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.tentangKampus}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleNavClick({ name: 'profil' }, 'profil-visi-misi')
-                          }
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.visiMisi}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'home' }, 'sambutan')}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.sambutanDekan}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'galeri' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.galeri}
-                        </button>
+                        <div className="nav-glass-panel w-[332px] rounded-2xl p-3 space-y-1">
+                          <p className="px-3 pt-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd166]">
+                            {lang === 'en' ? 'Faculty Profile' : 'Profil Fakultas'}
+                          </p>
+                          {[
+                            {
+                              icon: Building2,
+                              label: t.nav.profilSejarah,
+                              desc: lang === 'en' ? 'History, identity & leadership' : 'Sejarah, struktur & pimpinan fakultas',
+                              highlight: true,
+                              onClick: () => handleNavClick({ name: 'profil' }),
+                            },
+                            {
+                              icon: Compass,
+                              label: t.nav.tentangKampus,
+                              desc: lang === 'en' ? 'Pulomas Campus facilities' : 'Sekilas Kampus Pulomas Jakarta Timur',
+                              onClick: () => handleNavClick({ name: 'home' }, 'tentang-kampus'),
+                            },
+                            {
+                              icon: Sparkles,
+                              label: t.nav.visiMisi,
+                              desc: lang === 'en' ? 'Vision, mission & key goals' : 'Arah strategis & komitmen fakultas',
+                              onClick: () => handleNavClick({ name: 'profil' }, 'profil-visi-misi'),
+                            },
+                            {
+                              icon: Users,
+                              label: t.nav.sambutanDekan,
+                              desc: lang === 'en' ? 'Welcome message from the Dean' : 'Pesan akademik Dekan FASILKOM',
+                              onClick: () => handleNavClick({ name: 'home' }, 'sambutan'),
+                            },
+                            {
+                              icon: Image,
+                              label: t.nav.galeri,
+                              desc: lang === 'en' ? 'Campus activities & archives' : 'Dokumentasi kegiatan & fasilitas',
+                              onClick: () => handleNavClick({ name: 'galeri' }),
+                            },
+                          ].map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={item.onClick}
+                                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-3 transition-all cursor-pointer border ${
+                                  item.highlight
+                                    ? 'bg-white/[0.1] hover:bg-white/[0.16] border-white/15'
+                                    : 'border-transparent hover:bg-white/[0.1] hover:border-white/15'
+                                }`}
+                              >
+                                <span className="w-9 h-9 rounded-lg bg-white/[0.1] border border-white/16 flex items-center justify-center shrink-0 mt-0.5 text-[#ffd166]">
+                                  <Icon className="w-4 h-4" aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[13px] font-bold text-white leading-snug">
+                                    {item.label}
+                                  </span>
+                                  <span className="block text-[11px] text-white/75 leading-snug mt-0.5">
+                                    {item.desc}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
 
                 {/* Dropdown: Prodi */}
-                <div className="relative">
+                <div
+                  className="relative"
+                  onMouseEnter={() => openDropdownOnHover('prodi')}
+                  onMouseLeave={scheduleDropdownClose}
+                >
                   <button
                     type="button"
                     aria-expanded={openDropdown === 'prodi'}
@@ -892,22 +994,58 @@ export function Navbar({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-0 top-full mt-2 w-60 bg-[#0b1f54]/95 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl py-2 z-50"
+                        className="absolute left-0 top-full pt-3 z-50"
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'sistem-informasi' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.sistemInformasi}
-                        </button>
+                        <div className="nav-glass-panel w-[320px] rounded-2xl p-3 space-y-1">
+                          <p className="px-3 pt-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd166]">
+                            {lang === 'en' ? 'Study Program' : 'Program Studi'}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick({ name: 'sistem-informasi' })}
+                            className="w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-3 bg-white/[0.1] hover:bg-white/[0.16] border border-white/15 transition-all cursor-pointer"
+                          >
+                            <span className="w-9 h-9 rounded-lg bg-white/[0.1] border border-white/16 flex items-center justify-center shrink-0 mt-0.5 text-[#ffd166]">
+                              <BookOpen className="w-4 h-4" aria-hidden="true" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-[13px] font-bold text-white leading-snug">
+                                {t.nav.sistemInformasi}
+                              </span>
+                              <span className="block text-[11px] text-white/75 leading-snug mt-0.5">
+                                {lang === 'en' ? 'OBE curriculum, labs & career paths' : 'Kurikulum OBE 144 SKS, lab & profil lulusan'}
+                              </span>
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleNavClick({ name: 'dosen' })}
+                            className="w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-3 border border-transparent hover:bg-white/[0.1] hover:border-white/15 transition-all cursor-pointer"
+                          >
+                            <span className="w-9 h-9 rounded-lg bg-white/[0.1] border border-white/16 flex items-center justify-center shrink-0 mt-0.5 text-[#ffd166]">
+                              <Users className="w-4 h-4" aria-hidden="true" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-[13px] font-bold text-white leading-snug">
+                                {lang === 'en' ? 'Faculty & Lecturers' : 'Direktori Dosen'}
+                              </span>
+                              <span className="block text-[11px] text-white/75 leading-snug mt-0.5">
+                                {lang === 'en' ? 'Lecturers & academic expertise' : 'Direktori dosen tetap & praktisi industri'}
+                              </span>
+                            </span>
+                          </button>
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
 
                 {/* Dropdown: Akademik */}
-                <div className="relative">
+                <div
+                  className="relative"
+                  onMouseEnter={() => openDropdownOnHover('akademik')}
+                  onMouseLeave={scheduleDropdownClose}
+                >
                   <button
                     type="button"
                     aria-expanded={openDropdown === 'akademik'}
@@ -936,50 +1074,83 @@ export function Navbar({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-0 top-full mt-2 w-64 bg-[#0b1f54]/95 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl py-2 z-50"
+                        className="absolute left-0 top-full pt-3 z-50"
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'proker' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#FFE2B5] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                        >
-                          {t.nav.prokerFakultas}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'rapat' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-semibold text-[#FFE2B5] hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                        >
-                          {t.nav.rapatFakultas}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'kalender-akademik' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.kalenderAkademik}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'articles' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.artikelBerita}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'penelitian' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.penelitian}
-                        </button>
+                        <div className="nav-glass-panel w-[332px] rounded-2xl p-3 space-y-1">
+                          <p className="px-3 pt-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd166]">
+                            {lang === 'en' ? 'Academic Services' : 'Layanan Akademik'}
+                          </p>
+                          {[
+                            {
+                              icon: ClipboardList,
+                              label: t.nav.prokerFakultas,
+                              desc: lang === 'en' ? 'Strategic initiatives & work plans' : 'Inisiatif strategis dan agenda kerja fakultas',
+                              highlight: true,
+                              onClick: () => handleNavClick({ name: 'proker' }),
+                            },
+                            {
+                              icon: Users,
+                              label: t.nav.rapatFakultas,
+                              desc: lang === 'en' ? 'Senate & coordination schedules' : 'Jadwal rapat senat dan koordinasi internal',
+                              onClick: () => handleNavClick({ name: 'rapat' }),
+                            },
+                            {
+                              icon: CalendarDays,
+                              label: t.nav.kalenderAkademik,
+                              desc: lang === 'en' ? 'Lectures, exams & registration' : 'Jadwal perkuliahan, UTS, UAS, dan registrasi',
+                              onClick: () => handleNavClick({ name: 'kalender-akademik' }),
+                            },
+                            {
+                              icon: Newspaper,
+                              label: t.nav.artikelBerita,
+                              desc: lang === 'en' ? 'News, achievements & articles' : 'Warta, prestasi mahasiswa, dan publikasi umum',
+                              onClick: () => handleNavClick({ name: 'articles' }),
+                            },
+                            {
+                              icon: FlaskConical,
+                              label: t.nav.penelitian,
+                              desc: lang === 'en' ? 'Papers, journals & PKM repository' : 'Repositori karya ilmiah, jurnal, dan PKM dosen',
+                              onClick: () => handleNavClick({ name: 'penelitian' }),
+                            },
+                          ].map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={item.onClick}
+                                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-3 transition-all cursor-pointer border ${
+                                  item.highlight
+                                    ? 'bg-white/[0.1] hover:bg-white/[0.16] border-white/15'
+                                    : 'border-transparent hover:bg-white/[0.1] hover:border-white/15'
+                                }`}
+                              >
+                                <span className="w-9 h-9 rounded-lg bg-white/[0.1] border border-white/16 flex items-center justify-center shrink-0 mt-0.5 text-[#ffd166]">
+                                  <Icon className="w-4 h-4" aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[13px] font-bold text-white leading-snug">
+                                    {item.label}
+                                  </span>
+                                  <span className="block text-[11px] text-white/75 leading-snug mt-0.5">
+                                    {item.desc}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
                 </div>
 
                 {/* Dropdown: Kemahasiswaan */}
-                <div className="relative">
+                <div
+                  className="relative"
+                  onMouseEnter={() => openDropdownOnHover('kemahasiswaan')}
+                  onMouseLeave={scheduleDropdownClose}
+                >
                   <button
                     type="button"
                     aria-expanded={openDropdown === 'kemahasiswaan'}
@@ -1010,29 +1181,60 @@ export function Navbar({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                        className="absolute left-0 top-full mt-2 w-60 bg-[#0b1f54]/95 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl py-2 z-50"
+                        className="absolute right-0 xl:left-0 xl:right-auto top-full pt-3 z-50"
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'ormawa' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.ormawaSenat}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'beasiswa' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {t.nav.beasiswa}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleNavClick({ name: 'alumni' })}
-                          className="w-full text-left px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-[#FFE2B5] transition-colors cursor-pointer"
-                        >
-                          {lang === 'en' ? 'Alumni Association' : 'Ikatan Alumni'}
-                        </button>
+                        <div className="nav-glass-panel w-[320px] rounded-2xl p-3 space-y-1">
+                          <p className="px-3 pt-1.5 pb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffd166]">
+                            {lang === 'en' ? 'Student Affairs' : 'Kemahasiswaan'}
+                          </p>
+                          {[
+                            {
+                              icon: Users,
+                              label: t.nav.ormawaSenat,
+                              desc: lang === 'en' ? 'Student senate & organizations' : 'Senat mahasiswa, IMSII & komunitas kampus',
+                              highlight: true,
+                              onClick: () => handleNavClick({ name: 'ormawa' }),
+                            },
+                            {
+                              icon: Award,
+                              label: t.nav.beasiswa,
+                              desc: lang === 'en' ? 'Scholarship tracks & requirements' : 'Informasi beasiswa prestasi & bantuan UKT',
+                              onClick: () => handleNavClick({ name: 'beasiswa' }),
+                            },
+                            {
+                              icon: GraduationCap,
+                              label: lang === 'en' ? 'Alumni Association' : 'Ikatan Alumni',
+                              desc: lang === 'en' ? 'IKA FIK Unjaya career network' : 'Jejaring alumni IKA FIK Unjaya & karier',
+                              onClick: () => handleNavClick({ name: 'alumni' }),
+                            },
+                          ].map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <button
+                                key={item.label}
+                                type="button"
+                                onClick={item.onClick}
+                                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-3 transition-all cursor-pointer border ${
+                                  item.highlight
+                                    ? 'bg-white/[0.1] hover:bg-white/[0.16] border-white/15'
+                                    : 'border-transparent hover:bg-white/[0.1] hover:border-white/15'
+                                }`}
+                              >
+                                <span className="w-9 h-9 rounded-lg bg-white/[0.1] border border-white/16 flex items-center justify-center shrink-0 mt-0.5 text-[#ffd166]">
+                                  <Icon className="w-4 h-4" aria-hidden="true" />
+                                </span>
+                                <span className="min-w-0">
+                                  <span className="block text-[13px] font-bold text-white leading-snug">
+                                    {item.label}
+                                  </span>
+                                  <span className="block text-[11px] text-white/75 leading-snug mt-0.5">
+                                    {item.desc}
+                                  </span>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -1041,7 +1243,11 @@ export function Navbar({
 
               {/* Zone 3: Kotak Pencarian Langsung di Kanan Sayap */}
               {!inAdmin && (
-                <div className="relative shrink-0">
+                <div
+                  className="relative shrink-0"
+                  onMouseEnter={openSearchOnHover}
+                  onMouseLeave={scheduleSearchClose}
+                >
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -1087,13 +1293,14 @@ export function Navbar({
                     )}
                   </form>
 
-                  {/* Live Search Quick Dropdown */}
+                  {/* Live Search Quick Dropdown (Frosted Glass Editorial Panel) */}
                   {searchFocused && (
-                    <div className="animate-fade-up absolute right-0 top-full mt-2.5 w-[23rem] bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden z-50 text-[var(--color-ink)]">
+                    <div className="absolute right-0 top-full pt-2.5 z-50">
+                      <div className="animate-fade-up nav-glass-panel w-[23rem] rounded-2xl overflow-hidden text-white">
                       {!headerQuery.trim() ? (
                         <div className="p-4 space-y-3">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Pencarian Cepat
+                          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#ffe2b5]/85">
+                            {lang === 'en' ? 'Quick Search' : 'Pencarian Cepat'}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {QUICK_HEADER_SUGGESTIONS.map((item) => (
@@ -1101,7 +1308,7 @@ export function Navbar({
                                 key={item}
                                 type="button"
                                 onClick={() => setHeaderQuery(item)}
-                                className="px-2.5 py-1.5 rounded-lg bg-[var(--color-soft)] hover:bg-[var(--color-primary)] text-xs font-semibold text-[var(--color-primary)] hover:text-white transition-colors cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg bg-white/[0.1] hover:bg-[#ff9d1a] border border-white/18 hover:border-[#ffb72b] text-xs font-semibold text-white/95 hover:text-[#0a1f4d] transition-colors cursor-pointer"
                               >
                                 {item}
                               </button>
@@ -1113,21 +1320,21 @@ export function Navbar({
                               setSearchFocused(false);
                               onOpenSearch('');
                             }}
-                            className="w-full pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-primary-dark)] cursor-pointer"
+                            className="w-full pt-2.5 border-t border-white/14 flex items-center justify-between text-xs font-bold text-white/95 hover:text-[#ffd166] transition-colors cursor-pointer"
                           >
-                            <span>Buka Pencarian Lengkap</span>
+                            <span>{lang === 'en' ? 'Open Full Search' : 'Buka Pencarian Lengkap'}</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       ) : (
                         <div>
-                          <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                          <div className="px-4 py-2.5 bg-white/[0.06] border-b border-white/12 flex items-center justify-between text-[11px] text-blue-100/80">
                             <span>
-                              Ditemukan{' '}
-                              <strong className="font-mono text-[var(--color-ink)] tabular-nums">
+                              {lang === 'en' ? 'Found ' : 'Ditemukan '}
+                              <strong className="font-mono text-[#ffd166] tabular-nums">
                                 {liveSearchResults.length}
                               </strong>{' '}
-                              hasil
+                              {lang === 'en' ? 'results' : 'hasil'}
                             </span>
                             <button
                               type="button"
@@ -1135,18 +1342,20 @@ export function Navbar({
                                 setSearchFocused(false);
                                 onOpenSearch(headerQuery.trim());
                               }}
-                              className="font-bold text-[var(--color-primary)] hover:underline cursor-pointer"
+                              className="font-bold text-[#ffd166] hover:text-white transition-colors cursor-pointer"
                             >
-                              Lihat semua &rarr;
+                              {lang === 'en' ? 'View all →' : 'Lihat semua →'}
                             </button>
                           </div>
 
                           {liveSearchResults.length === 0 ? (
-                            <div className="p-4 text-xs text-slate-600 text-center">
-                              Tidak ada hasil untuk &ldquo;{headerQuery.trim()}&rdquo;.
+                            <div className="p-4 text-xs text-blue-100/80 text-center">
+                              {lang === 'en'
+                                ? `No results for "${headerQuery.trim()}".`
+                                : `Tidak ada hasil untuk "${headerQuery.trim()}".`}
                             </div>
                           ) : (
-                            <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                            <div className="divide-y divide-white/10 max-h-72 overflow-y-auto">
                               {liveSearchResults.slice(0, 5).map((item) => (
                                 <button
                                   key={`${item.type}-${item.id}`}
@@ -1155,19 +1364,19 @@ export function Navbar({
                                     setHeaderQuery('');
                                     handleNavClick(item.view, item.sectionId);
                                   }}
-                                  className="w-full text-left px-4 py-3 hover:bg-[var(--color-soft)]/70 transition-colors flex items-start justify-between gap-3 cursor-pointer group"
+                                  className="w-full text-left px-4 py-3 hover:bg-white/[0.08] transition-colors flex items-start justify-between gap-3 cursor-pointer group"
                                 >
                                   <div className="min-w-0 space-y-0.5">
-                                    <p className="text-[11px] font-bold text-[var(--color-primary)]">
+                                    <p className="text-[11px] font-bold text-[#ffd166]">
                                       {item.type}
                                     </p>
-                                    <p className="text-xs font-bold text-[var(--color-ink)] group-hover:text-[var(--color-primary)] line-clamp-1">
+                                    <p className="text-xs font-bold text-white group-hover:text-[#ffe2b5] line-clamp-1">
                                       <HighlightedText
                                         text={item.title}
                                         query={headerQuery}
                                       />
                                     </p>
-                                    <p className="text-[11px] text-slate-500 line-clamp-1">
+                                    <p className="text-[11px] text-blue-100/75 line-clamp-1">
                                       <HighlightedText
                                         text={item.matchedSnippet || item.subtitle}
                                         query={headerQuery}
@@ -1175,7 +1384,7 @@ export function Navbar({
                                     </p>
                                   </div>
                                   <ArrowRight
-                                    className="w-3.5 h-3.5 text-slate-400 group-hover:text-[var(--color-primary)] shrink-0 mt-1"
+                                    className="w-3.5 h-3.5 text-white/50 group-hover:text-[#ffd166] shrink-0 mt-1"
                                     aria-hidden="true"
                                   />
                                 </button>
@@ -1184,6 +1393,7 @@ export function Navbar({
                           )}
                         </div>
                       )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -1193,7 +1403,7 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Tingkat 2 (Mobile < lg): Bar Satu Baris Ringkas, Kaca Safir & Rapi */}
+      {/* Tingkat 2 (Mobile < lg): Bar Satu Baris Ringkas sesuai desain asli */}
       <div className="lg:hidden pointer-events-auto relative z-20 h-[70px] bg-[#0b225d]/95 backdrop-blur-md border-b border-[#ff9d1a]/35 shadow-lg">
         <span
           aria-hidden="true"
@@ -1213,7 +1423,7 @@ export function Navbar({
             />
             <div className="flex flex-col leading-tight min-w-0">
               <span className="font-display text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
-                {t.hero.title}
+                {lang === 'en' ? 'Faculty of Computer Science' : 'Fakultas Ilmu Komputer'}
               </span>
               <span className="text-[10.5px] font-semibold text-[#FFE2B5]">
                 Universitas Jayabaya
@@ -1283,10 +1493,10 @@ export function Navbar({
                       className="w-9 h-9 object-contain"
                     />
                     <div className="flex flex-col leading-tight">
-                      <span className="font-display text-sm font-bold text-white">
-                        {t.hero.title}
+                      <span className="font-display text-sm font-extrabold tracking-tight text-white">
+                        {lang === 'en' ? 'Faculty of Computer Science' : 'Fakultas Ilmu Komputer'}
                       </span>
-                      <span className="text-[11px] font-semibold text-[#FFE2B5]">
+                      <span className="text-[10.5px] font-semibold text-[#FFE2B5]">
                         Universitas Jayabaya
                       </span>
                     </div>

@@ -29,7 +29,7 @@ export function HeroCardBlueprintCorners() {
           strokeLinecap="round"
         />
         <rect x="6.5" y="6.5" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1" opacity="0.7" />
-        <circle cx="10" cy="10" r="1.4" fill="#ff9a1f" opacity="0.9" />
+        <circle cx="10" cy="10" r="1.4" fill="#ffaa22" opacity="0.85" />
         <circle cx="42" cy="2.5" r="2.2" stroke="currentColor" strokeWidth="1.05" />
         <circle cx="42" cy="2.5" r="0.8" fill="currentColor" />
       </svg>
@@ -336,7 +336,7 @@ export function HeroCardCircuitTraces() {
           strokeWidth="0.9"
           fill="rgba(30, 86, 217, 0.32)"
         />
-        <circle cx="8" cy="12" r="1.3" fill="#ff9a1f" opacity="0.88" />
+        <circle cx="8" cy="12" r="1.3" fill="#ffaa22" opacity="0.82" />
         <path d="M-3.5 6.5 H0 M-3.5 12 H0 M-3.5 17.5 H0 M16 6.5 H19.5 M16 12 H19.5 M16 17.5 H19.5" stroke="rgba(191, 219, 254, 0.54)" strokeWidth="1" />
       </g>
 
@@ -448,7 +448,7 @@ export function HeroCenterCircuitBridge() {
           <path d="M28 0 H60" stroke="rgba(191, 219, 254, 0.38)" strokeWidth="1.15" strokeLinecap="round" />
           <circle cx="-64" cy="0" r="2.6" stroke="rgba(191, 219, 254, 0.5)" strokeWidth="1.1" />
           <circle cx="64" cy="0" r="2.6" stroke="rgba(191, 219, 254, 0.5)" strokeWidth="1.1" />
-          <circle cx="64" cy="0" r="1" fill="#ff9a1f" />
+          <circle cx="64" cy="0" r="1" fill="#ffaa22" />
 
           {/* Substrat IC luar */}
           <rect
@@ -489,8 +489,8 @@ export function HeroCenterCircuitBridge() {
             strokeWidth="1.1"
             fill="rgba(255, 154, 31, 0.25)"
           />
-          <circle cx="0" cy="0" r="1.8" fill="#ff9a1f" />
-          <circle cx="-16.5" cy="-16.5" r="1.2" fill="#ff9a1f" opacity="0.9" />
+          <circle cx="0" cy="0" r="1.8" fill="#ffaa22" />
+          <circle cx="-16.5" cy="-16.5" r="1.2" fill="#ffaa22" opacity="0.85" />
         </g>
 
         {/* Pulsa sinyal */}

@@ -132,7 +132,7 @@ export function DosenPage({
                       className="bento-surface top-rule-sweep hover-lift-card p-6 flex flex-col justify-between gap-5 group"
                     >
                       <div className="flex flex-col items-center text-center">
-                        <div className="w-24 h-24 rounded-full overflow-hidden ring-2 ring-slate-200 group-hover:ring-[#ffb72b] ring-offset-2 ring-offset-white bg-slate-100 mb-4 shrink-0 transition-all duration-200">
+                        <div className="w-24 h-24 rounded-full overflow-hidden ring-2 ring-slate-200 group-hover:ring-[#ffaa22] ring-offset-2 ring-offset-white bg-slate-100 mb-4 shrink-0 transition-all duration-200">
                           <ResilientImage
                             src={lecturer.foto?.trim() || SAMPLE_AI_PORTRAIT}
                             alt={lecturer.nama}

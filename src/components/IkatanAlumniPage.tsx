@@ -267,7 +267,7 @@ export function IkatanAlumniPage({
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#0b1f54] border-b-2 border-transparent hover:border-[#f59e0b] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+                className="py-2.5 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-[#0e296b] border-b-2 border-transparent hover:border-[#ff9814] whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
                 {isEn ? item.enLabel : item.idLabel}
               </button>
