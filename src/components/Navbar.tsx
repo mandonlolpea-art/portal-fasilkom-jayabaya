@@ -550,30 +550,6 @@ export function Navbar({
 
           {/* Kanan: Tautan Sekunder + SIAKAD + Tombol Daftar PMB */}
           <div className="flex items-center gap-4 xl:gap-5">
-            <button
-              type="button"
-              onClick={() => handleNavClick({ name: 'articles' })}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                currentView.name === 'articles' ||
-                currentView.name === 'article-detail'
-                  ? 'text-[var(--color-accent)] font-semibold'
-                  : 'text-white/90 hover:text-[var(--color-accent)]'
-              }`}
-            >
-              {lang === 'en' ? 'Articles' : 'Artikel'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick({ name: 'penelitian' })}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                currentView.name === 'penelitian'
-                  ? 'text-[var(--color-accent)] font-semibold'
-                  : 'text-white/90 hover:text-[var(--color-accent)]'
-              }`}
-            >
-              {lang === 'en' ? 'Publications' : 'Publikasi'}
-            </button>
 
             <button
               type="button"
@@ -597,18 +573,6 @@ export function Navbar({
               }`}
             >
               {t.nav.layanan}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleNavClick({ name: 'beasiswa' })}
-              className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                currentView.name === 'beasiswa'
-                  ? 'text-[var(--color-accent)] font-semibold'
-                  : 'text-white/90 hover:text-[var(--color-accent)]'
-              }`}
-            >
-              {t.nav.beasiswa}
             </button>
 
             <button
