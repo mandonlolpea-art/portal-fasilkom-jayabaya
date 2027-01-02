@@ -3,7 +3,9 @@
 Portal fakultas *full-stack* berbasis **Next.js 16**, **React 19**, **TypeScript**, dan **PostgreSQL 15+** yang dilengkapi **Portal Admin CMS (`/admin`)**, **pencarian global (`Ctrl+K`)**, **halaman `404` pintar**, **dwibahasa ID ↔ EN**, serta **ekspor kalender PDF berkop & `.ics`**.
 
 - **Demo Online (Juri):** [https://portal-fasilkom-jayabaya.vercel.app/](https://portal-fasilkom-jayabaya.vercel.app/)
+- **Repositori GitHub:** [https://github.com/qyurarrr/portal-fasilkom-jayabaya](https://github.com/qyurarrr/portal-fasilkom-jayabaya)
 - **Panel Admin CMS:** [https://portal-fasilkom-jayabaya.vercel.app/admin](https://portal-fasilkom-jayabaya.vercel.app/admin)
+- **Akun Demo Master (`/admin`):** ID `masteruj@jayabaya.ac.id` · Password `masteruj2026` *(huruf kecil semua, tanpa spasi)*
 - **Peserta:** Qais Alfatih (`mandonlolpea@gmail.com`)
 - **Stack Utama:** `Next.js 16.5` · `React 19.3` · `TypeScript 7` · `Tailwind CSS v4` · `Motion 15` · `Drizzle ORM` · `PostgreSQL 15+`
 
@@ -47,8 +49,8 @@ Informasi akademik di lingkungan fakultas sering tersebar di berbagai grup pesan
 | **Profil & Prodi** | `/profil`, `/prodi/sistem-informasi` | Visi, misi, tujuan, sejarah fakultas, fokus keilmuan S1 Sistem Informasi, dan prospek karier. |
 | **Kalender Akademik** | `/kalender-akademik` | Mode Daftar & Bulanan, tab kategori A–E + kustom admin, **ekspor PDF berkop surat**, dan **unduh `.ics`**. |
 | **Publikasi** | `/artikel`, `/artikel/[slug]`, `/penelitian` | Filter kategori, paginasi otomatis, halaman baca editorial dengan progres baca, serta sinkronisasi atomik *Pengabdian* → PKM. |
-| **Operasional** | `/proker`, `/rapat` | Program kerja (seluruh area kartu & gambar dapat diklik) dan agenda rapat terfilter lengkap status pelaksanaan. |
-| **Komunitas** | `/dosen`, `/alumni`, `/ormawa`, `/beasiswa` | Direktori dosen, kisah lulusan & IKA FIK, grid ringkas Ormawa (SEMA, BPM, HMSI — 0 tautan mati), dan info beasiswa. |
+| **Operasional** | `/proker`, `/rapat` | **10 program kerja** (halaman `1 & 2`, seluruh kartu dapat diklik) dan agenda rapat terfilter. |
+| **Komunitas** | `/dosen`, `/alumni`, `/ormawa`, `/beasiswa` | **10 dosen dalam 1 halaman penuh**, kisah lulusan & IKA FIK, Ormawa (SEMA, BPM, HMSI — 0 tautan mati), dan beasiswa. |
 | **Media & Info** | `/galeri`, `/layanan`, `/kontak` | Album multi-foto dengan *lightbox*, tautan eksternal layanan kampus, dan peta interaktif Google Maps Kampus Pulomas. |
 | **Utilitas Pintar** | `Ctrl+K`, `/*` (`404`) | Pencarian global lintas modul serta halaman 404 yang menebak salah ketik alamat (mis. `/admim` → `/admin`). |
 
@@ -111,12 +113,14 @@ Mengusung konsep ***Modern Academic-Tech Portal*** — memadukan gaya website te
 │   └── utils/           # Utilitas bersama (validasi, routing/404, ekspor PDF/ICS, & 8 file tes)
 ├── public/              # Logo Universitas Jayabaya dan aset gambar statis
 ├── scripts/             # Skrip pendukung server pengembangan
-├── 02_Database/         # database_postgresql.sql (16 tabel aktif) & database.sql (arsip MySQL)
-├── 03_Dokumentasi/      # dokumentasi.pdf (13 halaman: Tujuan, Fitur, Struktur, Teknologi, Uji Coba & Peta Jalan)
-├── 04_Screenshot/       # 19 tangkapan layar terbaru (desktop, admin, mobile, & 404 pintar)
-├── 06_Presentasi/       # presentasi.pdf (10 slide: Kesimpulan & Terima Kasih dipisah)
-├── .env.example         # Template variabel environment (tanpa kredensial rahasia)
-└── README.md            # Dokumentasi ringkas utama proyek
+├── 02_Database/                 # database_postgresql.sql (16 tabel aktif) & database.sql (arsip MySQL)
+├── 03_Dokumentasi/              # dokumentasi.pdf (17 hal.: FE, BE, Keamanan, OWASP ZAP & GitHub)
+├── 04_Screenshot/               # 19 tangkapan layar terbaru (desktop, admin, mobile, & 404 pintar)
+├── 06_Presentasi/               # presentasi.pdf (12 slide termasuk Keamanan, OWASP ZAP & Akun Demo)
+├── 08_Struktur_Folder_dan_File/ # Peta lengkap folder/file & panduan ubah tampilan cepat
+├── 09_Naskah_Presentasi_Juri/   # Naskah video demo & kalimat presentasi juri
+├── .env.example                 # Template variabel environment (tanpa kredensial rahasia)
+└── README.md                    # Dokumentasi ringkas utama proyek
 ```
 
 ---
@@ -226,7 +230,10 @@ Dewan juri dapat langsung mencoba seluruh fitur inti secara online di [https://p
 3. **Kalender Akademik (`/kalender-akademik`):** Coba beralih antara mode **Daftar** dan **Bulanan**, filter kategori A–E, lalu uji tombol **Unduh PDF** (dokumen berkop surat) dan **Simpan `.ics`** (impor Google/Apple Calendar).
 4. **Dwibahasa ID ↔ EN:** Klik tombol bendera **ID / EN** di sudut kiri atas navbar; istilah kampus, gelar akademik, email, dan URL tetap terjaga utuh berkat cache terjemahan ber-hash `SHA-256`.
 5. **Halaman `404` Pintar (uji typo URL):** Buka alamat yang sengaja salah ketik seperti **`/admim`** atau **`/kalender`** — sistem otomatis menyarankan rute terdekat (`/admin` / `/kalender-akademik`) lengkap dengan pencarian global.
-6. **Sinkronisasi Berita ↔ PKM & Panel Admin (`/admin`):** Buka `/artikel` dan `/penelitian` untuk melihat hasil sinkronisasi otomatis kategori *Pengabdian*, lalu kunjungi **`/admin`** untuk meninjau login aman ber-CAPTCHA dan struktur 3 tingkat hak akses (`master`, `admin`, `viewer`).
+6. **Sinkronisasi Berita ↔ PKM & Panel Admin (`/admin`):** Buka `/artikel` dan `/penelitian` untuk melihat hasil sinkronisasi otomatis kategori *Pengabdian*, lalu masuk ke **`/admin`** menggunakan **Akun Demo Master**:
+   - **ID / Email:** `masteruj@jayabaya.ac.id` *(huruf kecil semua, tanpa spasi)*
+   - **Password:** `masteruj2026` *(huruf kecil semua, tanpa spasi)*
+   *(Dilindungi CAPTCHA sekali pakai, honeypot, dan 3 tingkat hak akses: `master`, `admin`, `viewer`.)*
 
 ---
 
@@ -249,13 +256,15 @@ Sebanyak **19 tangkapan layar lengkap** tersimpan di **`04_Screenshot/`**:
 
 ```text
 NAMA_MAHASISWA/
-├── 01_Source_Code/          # Kode proyek (tanpa node_modules/, .next/, dan .env)
-├── 02_Database/             # database_postgresql.sql (16 tabel aktif) & database.sql (arsip)
-├── 03_Dokumentasi/          # dokumentasi.pdf (13 halaman)
-├── 04_Screenshot/           # 19 file tangkapan layar terbaru
-├── 05_Video_Demo/           # demo.mp4 (rekaman demo oleh peserta)
-├── 06_Presentasi/           # presentasi.pdf (10 slide ringkas & visual; Kesimpulan & Terima Kasih terpisah)
-└── README.md                # File panduan ini
+├── 01_Source_Code/              # Hanya file inti web (src/, public/, scripts/, config, package*.json, .env.example, README.md)
+├── 02_Database/                 # database_postgresql.sql (16 tabel aktif) & database.sql (arsip)
+├── 03_Dokumentasi/              # dokumentasi.pdf (17 halaman)
+├── 04_Screenshot/               # 19 file tangkapan layar terbaru
+├── 05_Video_Demo/               # demo.mp4 (rekaman demo oleh peserta)
+├── 06_Presentasi/               # presentasi.pdf (12 slide ringkas & visual)
+├── 08_Struktur_Folder_dan_File/ # Panduan struktur folder/file & cheat-sheet edit cepat
+├── 09_Naskah_Presentasi_Juri/   # Naskah video demo & kalimat presentasi juri
+└── README.md                    # File panduan utama ini
 ```
 
 ---
