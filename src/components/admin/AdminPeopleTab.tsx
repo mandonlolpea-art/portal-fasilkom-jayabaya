@@ -34,6 +34,19 @@ import {
 
 type PeopleSubView = 'semua' | 'dosen' | 'alumni' | 'ikatan';
 
+function getPersonInitials(name: string): string {
+  const skipTitles = new Set(['prof', 'dr', 'ir', 'h', 'hj', 'drs', 'dra']);
+  const words = name
+    .split(',')[0]
+    .replace(/\./g, ' ')
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter((w) => w.length > 0 && !skipTitles.has(w.toLowerCase()));
+  if (words.length === 0) return 'DK';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
 export function AdminPeopleTab({
   lecturers,
   alumniStories,
@@ -502,13 +515,26 @@ export function AdminPeopleTab({
                 className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                    <ResilientImage
-                      src={dsn.foto}
-                      alt={dsn.nama}
-                      className="w-full h-full object-cover"
-                      fallbackTitle="Kosong"
-                    />
+                  <div
+                    className="w-12 h-12 rounded-full overflow-hidden border border-blue-200/80 bg-blue-50 text-[#0e296b] shrink-0 flex items-center justify-center"
+                    title={
+                      dsn.foto?.trim()
+                        ? dsn.nama
+                        : 'Belum ada foto khusus — klik Ubah untuk mengunggah foto'
+                    }
+                  >
+                    {dsn.foto?.trim() ? (
+                      <ResilientImage
+                        src={dsn.foto.trim()}
+                        alt={dsn.nama}
+                        className="w-full h-full object-cover object-top"
+                        fallbackTitle={getPersonInitials(dsn.nama)}
+                      />
+                    ) : (
+                      <span className="text-xs font-extrabold tracking-wide select-none">
+                        {getPersonInitials(dsn.nama)}
+                      </span>
+                    )}
                   </div>
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-sm font-semibold text-slate-900">
@@ -770,13 +796,26 @@ export function AdminPeopleTab({
                 className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
-                    <ResilientImage
-                      src={al.foto}
-                      alt={al.nama}
-                      className="w-full h-full object-cover"
-                      fallbackTitle="Kosong"
-                    />
+                  <div
+                    className="w-12 h-12 rounded-full overflow-hidden border border-blue-200/80 bg-blue-50 text-[#0e296b] shrink-0 flex items-center justify-center"
+                    title={
+                      al.foto?.trim()
+                        ? al.nama
+                        : 'Belum ada foto khusus — klik Ubah untuk mengunggah foto'
+                    }
+                  >
+                    {al.foto?.trim() ? (
+                      <ResilientImage
+                        src={al.foto.trim()}
+                        alt={al.nama}
+                        className="w-full h-full object-cover object-top"
+                        fallbackTitle={getPersonInitials(al.nama)}
+                      />
+                    ) : (
+                      <span className="text-xs font-extrabold tracking-wide select-none">
+                        {getPersonInitials(al.nama)}
+                      </span>
+                    )}
                   </div>
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-sm font-semibold text-slate-900">

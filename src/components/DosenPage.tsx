@@ -1,18 +1,16 @@
-// # File halaman Dosen (/dosen): direktori dosen dengan kartu Bento, paginasi otomatis, dan tautan email resmi
-import { useEffect, useMemo, useRef, useState } from 'react';
+// # File halaman Dosen (/dosen): direktori dosen 1 halaman penuh dengan kartu Bento dan tautan email resmi
+import { useMemo, useState } from 'react';
 import { Mail, Search } from 'lucide-react';
 import { LECTURERS } from '../data/facultyData';
 import type { Lecturer } from '../types/faculty';
-import { filterLecturers, paginateItems } from '../utils/articleStore';
+import { filterLecturers } from '../utils/articleStore';
 import { getTranslation, type SiteLang } from '../utils/i18n';
 import { SiliconChipWatermark, TechCornerSheen } from './CircuitBackdrop';
 import { PageHeaderBackdrop } from './PageHeaderBanner';
 import { ResilientImage } from './ResilientImage';
 import { ScrollReveal } from './ScrollReveal';
-import { SquarePagination } from './SquarePagination';
 
 const SAMPLE_AI_PORTRAIT = '/images/dekan-hendra-wijaya.jpg';
-const DOSEN_PER_PAGE = 8;
 
 interface DosenPageProps {
   lang?: SiteLang;
@@ -26,12 +24,6 @@ export function DosenPage({
   const t = getTranslation(lang);
   const isEn = lang === 'en';
   const [query, setQuery] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const gridSectionRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [query]);
 
   const filtered = useMemo(
     () =>
@@ -39,11 +31,6 @@ export function DosenPage({
         query,
       }),
     [lecturers, query],
-  );
-
-  const paged = useMemo(
-    () => paginateItems(filtered, currentPage, DOSEN_PER_PAGE),
-    [filtered, currentPage],
   );
 
   return (
@@ -69,10 +56,7 @@ export function DosenPage({
 
       <section className="relative overflow-hidden">
         <SiliconChipWatermark />
-        <div
-          ref={gridSectionRef}
-          className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
-        >
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <ScrollReveal>
             <div className="bento-surface rounded-[1.5rem] p-4 sm:p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <p className="text-xs sm:text-sm text-slate-600">
@@ -124,9 +108,8 @@ export function DosenPage({
                 </button>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {paged.pageItems.map((lecturer) => (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {filtered.map((lecturer) => (
                     <article
                       key={lecturer.id}
                       className="bento-surface top-rule-sweep hover-lift-card p-6 flex flex-col justify-between gap-5 group"
@@ -166,26 +149,7 @@ export function DosenPage({
                         </a>
                       </div>
                     </article>
-                  ))}
-                </div>
-
-                <SquarePagination
-                  currentPage={paged.safePage}
-                  totalPages={paged.totalPages}
-                  lang={lang}
-                  totalItems={filtered.length}
-                  itemLabel={isEn ? 'lecturers' : 'dosen'}
-                  ariaLabel={
-                    isEn ? 'Lecturers pagination' : 'Halaman direktori dosen'
-                  }
-                  onChange={(nextPage) => {
-                    setCurrentPage(nextPage);
-                    gridSectionRef.current?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                  }}
-                />
+                ))}
               </div>
             )}
           </ScrollReveal>
