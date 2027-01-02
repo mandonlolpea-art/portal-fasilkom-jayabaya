@@ -708,11 +708,11 @@ export function HomePage({
                     {isEn ? 'Key Objectives' : 'Tujuan Utama'}
                   </p>
                   <span className="font-mono text-[11px] text-blue-200/70 tabular-nums">
-                    {String(Math.min(goals.length, 3)).padStart(2, '0')} {isEn ? 'pillars' : 'fokus'}
+                    {String(Math.min(goals.length, 2)).padStart(2, '0')} {isEn ? 'pillars' : 'fokus'}
                   </span>
                 </div>
                 <ul className="space-y-3.5 text-xs sm:text-[13.5px] text-slate-200/92 leading-relaxed">
-                  {goals.slice(0, 3).map((goal) => (
+                  {goals.slice(0, 2).map((goal) => (
                     <li key={goal} className="flex items-start gap-3">
                       <CheckCircle2
                         className="w-4 h-4 text-[#ffb72b] shrink-0 mt-0.5"

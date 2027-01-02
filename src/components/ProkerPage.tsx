@@ -11,7 +11,7 @@ import { ResilientImage } from './ResilientImage';
 import { ScrollReveal } from './ScrollReveal';
 import { SquarePagination } from './SquarePagination';
 
-const PROKER_PER_PAGE = 7;
+const PROKER_PER_PAGE = 6;
 
 interface ProkerPageProps {
   lang?: SiteLang;

@@ -106,7 +106,7 @@ async function runIdempotentSeed(): Promise<void> {
     }
 
     const existingSettings = await tx
-      .select({ id: facultySettings.id })
+      .select({ id: facultySettings.id, payload: facultySettings.payload })
       .from(facultySettings)
       .where(eq(facultySettings.settingKey, 'portal_main'))
       .limit(1);
@@ -119,6 +119,34 @@ async function runIdempotentSeed(): Promise<void> {
           payload: DEFAULT_FACULTY_SETTINGS as unknown as Record<string, unknown>,
         })
         .onConflictDoNothing({ target: facultySettings.settingKey });
+      await tx
+        .insert(portalCounters)
+        .values({ counterKey: 'seed_goals_v2_2', totalCount: 1 })
+        .onConflictDoNothing({ target: portalCounters.counterKey });
+    } else {
+      // # Sinkronisasi satu kali daftar Tujuan Utama menjadi 2 fokus ringkas
+      const goalsFlag = await tx
+        .select({ id: portalCounters.id })
+        .from(portalCounters)
+        .where(eq(portalCounters.counterKey, 'seed_goals_v2_2'))
+        .limit(1);
+      if (goalsFlag.length === 0) {
+        const currentPayload = (existingSettings[0]?.payload ?? {}) as Record<
+          string,
+          unknown
+        >;
+        await tx
+          .update(facultySettings)
+          .set({
+            payload: { ...currentPayload, goals: FACULTY_GOALS },
+            updatedAt: new Date(),
+          })
+          .where(eq(facultySettings.settingKey, 'portal_main'));
+        await tx
+          .insert(portalCounters)
+          .values({ counterKey: 'seed_goals_v2_2', totalCount: 1 })
+          .onConflictDoNothing({ target: portalCounters.counterKey });
+      }
     }
 
     const existingArticles = await tx
@@ -253,6 +281,43 @@ async function runIdempotentSeed(): Promise<void> {
           })),
         )
         .onConflictDoNothing();
+      await tx
+        .insert(portalCounters)
+        .values({ counterKey: 'seed_proker_v2_10', totalCount: 1 })
+        .onConflictDoNothing({ target: portalCounters.counterKey });
+    } else {
+      // # Isi tambahan 4 program kerja (pk-7 s.d. pk-10) satu kali saja
+      const prokerFlag = await tx
+        .select({ id: portalCounters.id })
+        .from(portalCounters)
+        .where(eq(portalCounters.counterKey, 'seed_proker_v2_10'))
+        .limit(1);
+      if (prokerFlag.length === 0) {
+        const extraIds = new Set(['pk-7', 'pk-8', 'pk-9', 'pk-10']);
+        const extraProker = WORK_PROGRAMS.filter((p) => extraIds.has(p.id));
+        if (extraProker.length > 0) {
+          await tx
+            .insert(workPrograms)
+            .values(
+              extraProker.map((p) => ({
+                externalId: p.id,
+                judul: p.judul,
+                bidang: p.bidang,
+                tanggal: p.tanggal,
+                status: p.status,
+                foto: p.foto,
+                ringkasan: p.ringkasan,
+                penanggungJawab: p.penanggungJawab,
+                targetPeserta: p.targetPeserta,
+              })),
+            )
+            .onConflictDoNothing();
+        }
+        await tx
+          .insert(portalCounters)
+          .values({ counterKey: 'seed_proker_v2_10', totalCount: 1 })
+          .onConflictDoNothing({ target: portalCounters.counterKey });
+      }
     }
 
     const existingMeetings = await tx
@@ -302,6 +367,52 @@ async function runIdempotentSeed(): Promise<void> {
           })),
         )
         .onConflictDoNothing();
+      await tx
+        .insert(portalCounters)
+        .values({ counterKey: 'seed_lecturers_v2_10', totalCount: 1 })
+        .onConflictDoNothing({ target: portalCounters.counterKey });
+    } else {
+      // # Isi tambahan 6 dosen (dsn-5 s.d. dsn-10) satu kali saja
+      const lecturerFlag = await tx
+        .select({ id: portalCounters.id })
+        .from(portalCounters)
+        .where(eq(portalCounters.counterKey, 'seed_lecturers_v2_10'))
+        .limit(1);
+      if (lecturerFlag.length === 0) {
+        const extraIds = new Set([
+          'dsn-5',
+          'dsn-6',
+          'dsn-7',
+          'dsn-8',
+          'dsn-9',
+          'dsn-10',
+        ]);
+        const extraLecturers = LECTURERS.filter((l) => extraIds.has(l.id));
+        if (extraLecturers.length > 0) {
+          await tx
+            .insert(lecturers)
+            .values(
+              extraLecturers.map((l) => ({
+                externalId: l.id,
+                nama: l.nama,
+                nidn: l.nidn || '',
+                jabatan: l.jabatan,
+                prodi: l.prodi,
+                konsentrasi: l.konsentrasi,
+                keahlian: l.keahlian,
+                pendidikan: l.pendidikan,
+                email: l.email,
+                foto: l.foto,
+                risetFokus: l.risetFokus || '',
+              })),
+            )
+            .onConflictDoNothing();
+        }
+        await tx
+          .insert(portalCounters)
+          .values({ counterKey: 'seed_lecturers_v2_10', totalCount: 1 })
+          .onConflictDoNothing({ target: portalCounters.counterKey });
+      }
     }
 
     const existingAlumni = await tx

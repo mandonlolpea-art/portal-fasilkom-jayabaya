@@ -1,7 +1,49 @@
 import type { Metadata, Viewport } from 'next';
+import {
+  Bricolage_Grotesque,
+  JetBrains_Mono,
+  Lora,
+  Plus_Jakarta_Sans,
+} from 'next/font/google';
 import type { ReactNode } from 'react';
 import '../index.css';
 import { resolveSiteUrl } from '../utils/siteUrl.ts';
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
+  display: 'swap',
+});
+
+const lora = Lora({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-lora',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-jetbrains',
+  display: 'swap',
+});
+
+const fontVariables = [
+  bricolageGrotesque.variable,
+  plusJakartaSans.variable,
+  lora.variable,
+  jetbrainsMono.variable,
+].join(' ');
 
 const SITE_URL = resolveSiteUrl(process.env['APP_URL']);
 
@@ -80,18 +122,8 @@ const UNIVERSITY_JSON_LD = JSON.stringify({
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="id">
+    <html lang="id" className={fontVariables}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
         <script
           type="application/ld+json"
           // Aman: seluruh isi berasal dari konstanta statis terverifikasi

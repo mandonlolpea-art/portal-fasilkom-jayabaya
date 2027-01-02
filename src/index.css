@@ -1,11 +1,11 @@
 /* # File CSS global: Tailwind CSS v4, palet FASILKOM (Deep Sapphire #0e296b, Primary #1e56d9, Amber #ff9408 / #ffb72b) & utilitas gerak */
 @import "tailwindcss";
 
-@theme {
-  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "Lora", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+@theme inline {
+  --font-display: var(--font-bricolage), var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
   --color-primary: #1e56d9;
   --color-primary-dark: #0e296b;
   --color-soft: #f2f6ff;

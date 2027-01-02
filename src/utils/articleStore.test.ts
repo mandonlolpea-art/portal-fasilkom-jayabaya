@@ -402,7 +402,7 @@ test('3-metric highlights match layout, prodi career COBIT search works, and /pr
   );
   assert.equal(FACULTY_HIGHLIGHTS[2].label, 'Total SKS');
   assert.ok(FACULTY_HISTORY_MILESTONES.length >= 4);
-  assert.ok(FACULTY_GOALS.length >= 4);
+  assert.equal(FACULTY_GOALS.length, 2);
   assert.ok(ALUMNI_STORIES.length >= 4);
 
   const cobitMatches = searchSiteContent(

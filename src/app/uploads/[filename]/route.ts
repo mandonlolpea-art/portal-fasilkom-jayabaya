@@ -16,7 +16,9 @@ const MIME_BY_EXT: Record<string, string> = {
 const SECURITY_HEADERS = {
   'Cache-Control': 'public, max-age=604800, immutable',
   'X-Content-Type-Options': 'nosniff',
-  'Content-Security-Policy': "default-src 'none'; sandbox",
+  'X-Frame-Options': 'DENY',
+  'Content-Security-Policy':
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; sandbox",
 };
 
 export async function GET(
